@@ -213,7 +213,7 @@ def hamoor():
     return page("هامور شابك", b, "hamoor")
 
 try:
-    c = sqlite3.connect(timeout=30, DB if "DB" in globals() else "shabik.db")
+    c = sqlite3.connect(DB if "DB" in globals() else "shabik.db", timeout=30)
     for col in ["last_seen INTEGER DEFAULT 0", "pts INTEGER DEFAULT 0", "is_private INTEGER DEFAULT 0", "topic TEXT DEFAULT ''", "avatar TEXT DEFAULT ''"]:
         try: c.execute("ALTER TABLE users ADD COLUMN " + col)
         except: pass
