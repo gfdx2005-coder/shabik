@@ -211,5 +211,14 @@ def hamoor():
     top_h = "".join([f"<div class='row'><span><b>{x['username']}</b> ({SHIPS[x['ship']][0]})</span><span style='color:#d97706;font-weight:bold'>🪙 {x['gold']:,}</span></div>" for x in c.execute("SELECT username,gold,ship FROM users ORDER BY gold DESC LIMIT 5").fetchall()])
     b = f"<div class='box' style='background:linear-gradient(180deg,#0c4a6e,#0369a1);color:#fff;padding:16px'><div style='display:flex;justify-content:space-between'><span>🚤 <b>{sname}</b></span><span>🪙 <b>{me['gold']:,}</b> | 🐟 <b>{me['fish']:,}</b></span></div><div style='background:rgba(0,0,0,0.25);padding:12px;border-radius:8px;margin:12px 0;text-align:center'>{'🐋 ظهر الحوت الصيني الأسطوري في المحيط!' if whale else '🌊 المحيط هادئ.. ابدأ الصيد وبع في البورصة'}<br><small>سعر البورصة الحالي للسمكة: <b>{price} ذهب</b></small></div><form method='POST'><button name='act' value='fish' class='btn' style='background:#f59e0b;color:#000'>🎣 ابدأ الصيد الآن</button><button name='act' value='sell' class='btn b-wht' style='margin-top:8px'>💰 بيع كل السمك في البورصة ({me['fish']*price:,} ذهب)</button><button name='act' value='up' class='btn b-purp' style='margin-top:8px'>⬆️ {nxt}</button></form></div><div class='box'><div style='background:#e2e8f0;padding:8px 14px;font-weight:bold'>🏆 هوامير شابك (الأغنى ذهباً)</div>{top_h}</div>"
     return page("هامور شابك", b, "hamoor")
+
+try:
+    c = sqlite3.connect(DB if "DB" in globals() else "shabik.db")
+    for col in ["last_seen INTEGER DEFAULT 0", "pts INTEGER DEFAULT 0", "is_private INTEGER DEFAULT 0", "topic TEXT DEFAULT ''", "avatar TEXT DEFAULT ''"]:
+        try: c.execute("ALTER TABLE users ADD COLUMN " + col)
+        except: pass
+    c.commit(); c.close()
+except: pass
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
