@@ -4,7 +4,7 @@ app = Flask(__name__)
 app.secret_key = "shabik_360_final"
 DB = "/tmp/shabik360.db"
 def db():
-    c = sqlite3.connect(timeout=30, DB)
+    c = sqlite3.connect(DB, timeout=30)
     c.row_factory = sqlite3.Row
     c.executescript("""
     CREATE TABLE IF NOT EXISTS users(pin TEXT PRIMARY KEY,username TEXT UNIQUE,pw TEXT,topic TEXT DEFAULT 'متصل الآن في شابك',sub TEXT DEFAULT 'عضو جديد',avatar TEXT DEFAULT '',locked INT DEFAULT 0,pts INT DEFAULT 0,online INT DEFAULT 0,room INT DEFAULT 0,last_seen REAL DEFAULT 0,gold INT DEFAULT 0,fish INT DEFAULT 0,ship INT DEFAULT 0);
