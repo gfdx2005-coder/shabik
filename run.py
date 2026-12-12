@@ -220,5 +220,11 @@ try:
     c.commit(); c.close()
 except: pass
 
+
+import traceback
+@app.errorhandler(Exception)
+def show_err(e):
+    return "<pre dir=ltr>" + traceback.format_exc() + "</pre>", 200
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
