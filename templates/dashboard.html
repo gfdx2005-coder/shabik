@@ -138,7 +138,7 @@
         <h3 style="color:#ffd700; margin-bottom:8px;">أسطول شابك</h3>
         <div class="gold-pill">الذهب: <span id="goldVal">{{ user['gold'] }}</span></div>
         <div style="font-size:50px; margin:8px 0;">🚢</div>
-        <h4 id="shipName" style="color:#fff; margin-bottom:10px;">{{ ship_name }}</h4>
+        <h4 id="shipName" style="color:#fff; margin-bottom:10px;">{{ ships[user["ship_level"]][0] }}</h4>
         <button class="btn-gold" onclick="gameAction('sail')">إبحار وجمع الذهب</button>
         <button class="btn-gold" style="background:#d90429; color:#fff;" onclick="gameAction('sell')">بيع سفينة</button>
         <div class="card-box" style="margin-top:12px; text-align:right;">
@@ -154,7 +154,7 @@
         <h3 style="color:#ffd700; margin-bottom:10px;">لوحة تحكم المالك ({{ user['nickname'] }})</h3>
         <div style="display:flex; gap:6px; margin-bottom:12px;"><input type="text" id="bcastMsg" placeholder="رسالة إذاعة لجميع الـ 15 روم..." style="margin:0;"><button onclick="sendBroadcast()" class="btn-gold" style="margin:0;">إرسال</button></div>
         <h4 style="color:#ffd700; margin-bottom:8px;">إدارة الأعضاء</h4>
-        {% for u in all_users %}{% if u['role'] != 'owner' %}<div class="shop-row"><span>{{ u['nickname'] }} (PIN: {{ u['pin'] }})</span><a href="/toggle_ban/{{ u['id'] }}" style="color:#ff4d8d; font-weight:bold;">{{ 'فك الحظر' if u['banned'] else 'حظر' }}</a></div>{% endif %}{% endfor %}
+        {% for u in players %}{% if u['role'] != 'owner' %}<div class="shop-row"><span>{{ u['nickname'] }} (PIN: {{ u['pin'] }})</span><a href="/toggle_ban/{{ u['id'] }}" style="color:#ff4d8d; font-weight:bold;">{{ 'فك الحظر' if u['banned'] else 'حظر' }}</a></div>{% endif %}{% endfor %}
     </div>
 </div>
 {% endif %}
