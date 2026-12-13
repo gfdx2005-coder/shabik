@@ -141,7 +141,7 @@
     </div>
 </div>
 <div id="rooms" class="panel">
-    <div id="roomsGrid" class="rooms-grid">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h4 style="color:#ffd700;">💬 غرف الشات (15)</h4><button onclick="openNav('profile')" class="btn-gold" style="padding:5px 12px; font-size:11px;">⬅️ رجوع</button></div><div id="roomsGrid" class="rooms-grid">
         {% for r in rooms %}
         <div class="room-item" style="background:{{ r['bg'] }}; border:1.5px solid {{ r['border'] }};" onclick="joinRoom({{ r['id'] }}, '{{ r['name'] }}')">
             <div style="font-size:28px; margin-bottom:5px; animation:pulseGold 2s infinite;">
@@ -366,7 +366,7 @@
     </div>
 </div>
 <div id="rooms" class="panel">
-    <div id="roomsGrid" class="rooms-grid">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h4 style="color:#ffd700;">💬 غرف الشات (15)</h4><button onclick="openNav('profile')" class="btn-gold" style="padding:5px 12px; font-size:11px;">⬅️ رجوع</button></div><div id="roomsGrid" class="rooms-grid">
         {% for r in rooms %}
         <div class="room-item" style="background:{{ r['bg'] }}; border:1.5px solid {{ r['border'] }};" onclick="joinRoom({{ r['id'] }}, '{{ r['name'] }}')">
             <div style="font-size:28px; margin-bottom:5px; animation:pulseGold 2s infinite;">
@@ -534,7 +534,7 @@
     <button class="b-btn" onclick="openNav('wall', this)">📝 النشرة</button>
 </div>
 
-<div class="bottom-nav"><button class="b-btn active" onclick="openNav('profile', this)">👤 البروفايل</button><button class="b-btn" onclick="openNav('rooms', this)">💬 شات</button><button class="b-btn" onclick="openNav('game', this)">⚓ التطبيقات</button><button class="b-btn" onclick="openNav('wall', this)">📝 النشرة</button></div>
+
 <script>
     let curRoom = null, timer = null, isBusy = false, lastSent = '';
     function clearRoom() { if(curRoom) fetch('/api/room/' + curRoom + '/clear', {method:'POST'}).then(loadMsgs); }
@@ -726,5 +726,7 @@ function startBridge() {
 document.addEventListener('DOMContentLoaded', ()=>{ navalAct('init'); startBridge(); setInterval(()=>{ if(nData && nData.rem > 0) navalAct('init'); }, 3000); });
 
 </script>
+</div></div></div>
+<div class="bottom-nav"><button class="b-btn active" onclick="openNav('profile', this)">👤 البروفايل</button><button class="b-btn" onclick="openNav('rooms', this)">💬 شات</button><button class="b-btn" onclick="openNav('game', this)">⚓ التطبيقات</button><button class="b-btn" onclick="openNav('wall', this)">📝 النشرة</button></div>
 </body>
 </html>
