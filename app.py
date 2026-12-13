@@ -193,5 +193,10 @@ def toggle_ban(tid):
         c.close()
     return redirect('/dashboard')
 
+@app.errorhandler(500)
+def err500(e):
+    import traceback
+    return "<pre>" + traceback.format_exc() + "</pre>", 500
+
 if __name__ == '__main__':
     socketio.run(app, host='0.0.0.0', port=5000)
