@@ -6,24 +6,27 @@
 <title>شابك - ش</title>
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: Tahoma, Arial, sans-serif; background: #0f0c29; color: #f1f1f1; padding-bottom: 65px; }
-    .top-bar { background: linear-gradient(90deg, #1a1a2e, #240046); color: #ffd700; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; border-bottom: 1.5px solid #ffd700; }
+    body { font-family: Tahoma, Arial, sans-serif; background: #0f0c29; color: #f1f1f1; padding-bottom: 68px; }
+    .top-bar { background: linear-gradient(90deg, #1a1a2e, #240046); color: #ffd700; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; border-bottom: 1.5px solid #ffd700; position: sticky; top: 0; z-index: 90; }
+    .gear-btn { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; text-decoration: none; }
     .panel { display: none; padding: 12px; max-width: 600px; margin: auto; }
     .panel.active { display: block; }
     .profile-card { background: linear-gradient(145deg, #1a1a2e, #16213e); border: 1.5px solid #ffd700; border-radius: 16px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
-    .cover-photo { width: 100%; height: 110px; background: linear-gradient(135deg, #240046, #7b2cbf, #d4af37); object-fit: cover; display: block; }
+    .cover-photo { width: 100%; height: 115px; background: linear-gradient(135deg, #240046, #7b2cbf, #d4af37); object-fit: cover; display: block; }
     .avatar-box { display: flex; align-items: center; padding: 10px 14px; gap: 12px; }
     .avatar-img { width: 70px; height: 70px; border-radius: 50%; border: 3px solid #ffd700; background: linear-gradient(135deg, #240046, #5a189a); object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 32px; flex-shrink: 0; }
     .action-pair { display: flex; gap: 8px; margin-bottom: 12px; }
     .action-pair button { flex: 1; padding: 11px; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer; border: 1.5px solid #ffd700; }
     .opt-list { background: #1a1a2e; border: 1px solid #3c096c; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
-    .opt-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; border-bottom: 1px solid #2a2a4a; cursor: pointer; font-size: 13px; }
+    .opt-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; border-bottom: 1px solid #2a2a4a; cursor: pointer; font-size: 13px; transition: 0.2s; }
+    .opt-row:hover { background: #240046; }
     .opt-row:last-child { border-bottom: none; }
+    .ico-badge { width: 32px; height: 32px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; margin-left: 10px; }
     .card-box { background: #1a1a2e; border: 1px solid #3c096c; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .rooms-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @keyframes pulseGold { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
     .room-item { padding: 14px 8px; border-radius: 14px; text-align: center; cursor: pointer; color: #fff; }
-    .r-svg { width: 40px; height: 40px; margin: 0 auto 6px; display: block; }
+    .r-svg { width: 42px; height: 42px; margin: 0 auto 6px; display: block; }
     .r-title { font-weight: bold; font-size: 14px; color: #ffd700; display: block; }
     .r-desc { font-size: 10px; color: #eee; display: block; margin: 4px 0 6px; }
     .r-cap { font-size: 10px; background: rgba(0,0,0,0.5); border: 1px solid #ffd700; color: #ffd700; padding: 2px 10px; border-radius: 12px; }
@@ -40,7 +43,11 @@
 <body>
 <div class="top-bar">
     <div><strong>ش</strong> | <span style="color:{{ '#00b4d8' if user['gender']=='male' else '#ff4d8d' }}">{{ '♂' if user['gender']=='male' else '♀' }}</span> {{ user['nickname'] }} {% if user['role']=='owner' %}👑{% endif %}</div>
-    <div>PIN: {{ user['pin'] }} | <a href="/logout" style="color:#ffd700; text-decoration:none;">خروج</a></div>
+    <div style="display:flex; align-items:center; gap:8px;">
+        <span>PIN: {{ user['pin'] }}</span>
+        <button onclick="openNav('settings')" class="gear-btn" title="الإعدادات">⚙️</button>
+        <a href="/logout" style="color:#ffd700; text-decoration:none; font-size:12px;">خروج</a>
+    </div>
 </div>
 
 <div id="profile" class="panel active">
@@ -66,12 +73,15 @@
     </div>
 
     <div class="opt-list">
-        <div class="opt-row" onclick="openNav('settings')"><span>⚙️ الإعدادات وتعديل الملف (الصور، الزخرفة، القفل، الحظر)</span><span>❯</span></div>
-        <div class="opt-row" onclick="openNav('friends')"><span>👥 الأصدقاء ({{ friends|length }})</span><span>❯</span></div>
-        <div class="opt-row" onclick="openNav('wall')"><span>📝 الحالة والجدار ({{ wall|length }})</span><span>❯</span></div>
-        <div class="opt-row" onclick="openNav('fame')"><span>🏆 مشاهير شابك (الصدارة)</span><span>❯</span></div>
-        <div class="opt-row" onclick="openNav('visitors')"><span>👁️ آخر الزوار ({{ visitors|length }})</span><span>❯</span></div>
-        {% if user['role'] == 'owner' %}<div class="opt-row" onclick="openNav('owner')" style="color:#ffd700;"><span>👑 لوحة تحكم المالك</span><span>❯</span></div>{% endif %}
+        <div class="opt-row" onclick="openNav('visitors')"><div><span class="ico-badge" style="background:#2a9d8f;">🔔</span>التنبيهات وآخر الزوار ({{ visitors|length }})</div><span>❯</span></div>
+        <div class="opt-row" onclick="openNav('rooms')"><div><span class="ico-badge" style="background:#f4a261;">💬</span>غرف الشات (15)</div><span>❯</span></div>
+        <div class="opt-row" onclick="openNav('friends')"><div><span class="ico-badge" style="background:#00b4d8;">➕</span>إضافة صديق والأصدقاء ({{ friends|length }})</div><span>❯</span></div>
+        <div class="opt-row" onclick="copyInvite()"><div><span class="ico-badge" style="background:#48cae4;">💌</span>دعوة الأصدقاء</div><span>❯</span></div>
+        <div class="opt-row" onclick="openNav('search_users')"><div><span class="ico-badge" style="background:#3a86ff;">🔍</span>بحث عن أصدقاء جدد ومن بالجوار</div><span>❯</span></div>
+        <div class="opt-row" onclick="openNav('fame')"><div><span class="ico-badge" style="background:#9b5de5;">🏆</span>مشاهير شابك</div><span>❯</span></div>
+        <div class="opt-row" onclick="openNav('wall')"><div><span class="ico-badge" style="background:#ffbe0b;">🖼️</span>أشهر الصور والجدار ({{ wall|length }})</div><span>❯</span></div>
+        <div class="opt-row" onclick="openNav('rooms')"><div><span class="ico-badge" style="background:#ff006e;">👥</span>القروبات والمجالس</div><span>❯</span></div>
+        {% if user['role'] == 'owner' %}<div class="opt-row" onclick="openNav('owner')" style="color:#ffd700;"><div><span class="ico-badge" style="background:#ffd700; color:#000;">👑</span>لوحة تحكم المالك</div><span>❯</span></div>{% endif %}
     </div>
 </div>
 
@@ -121,7 +131,7 @@
         {% for r in rooms %}
         <div class="room-item" style="background:{{ r['bg'] }}; border:1.5px solid {{ r['border'] }};" onclick="joinRoom({{ r['id'] }}, '{{ r['name'] }}')">
             <div style="font-size:28px; margin-bottom:5px; animation:pulseGold 2s infinite;">
-👑
+                {% if r['svg']=='center' %}🏰{% elif r['svg']=='west' %}🕋{% elif r['svg']=='east' %}🌊{% elif r['svg']=='south' %}⛰️{% elif r['svg']=='north' %}🏜️{% elif r['svg']=='emblem' %}🌴{% elif r['svg']=='poem' %}✒️{% elif r['svg']=='coffee' %}☕{% elif r['svg']=='bolt' %}⚡{% elif r['svg']=='night' %}🌙{% elif r['svg']=='fire' %}🔥{% elif r['svg']=='bulb' %}🧠{% elif r['svg']=='star' %}🎯{% elif r['svg']=='heart' %}❤️{% else %}👑{% endif %}
             </div>
             <span class="r-title">{{ r['name'] }}</span>
             <span class="r-desc">{{ r['desc'] }}</span>
@@ -137,7 +147,7 @@
         <div class="chat-window" id="chatWin"></div>
         <div style="display:flex; gap:6px;">
             <input type="text" id="whisperTarget" placeholder="همس لـ (اختياري)" style="width:110px; margin:0; font-size:11px;">
-            <input type="text" id="chatMsg" placeholder="اكتب رسالتك هنا..." style="margin:0;" onkeypress="if(event.key==='Enter') sendRoomMsg()">
+            <input type="text" id="chatMsg" placeholder="اكتب رسالتك..." style="margin:0;" onkeypress="if(event.key==='Enter') sendRoomMsg()">
             <button onclick="sendRoomMsg()" class="btn-gold" style="margin:0;">إرسال</button>
         </div>
     </div>
@@ -158,9 +168,21 @@
     </div>
 </div>
 
+<div id="search_users" class="panel">
+    <div class="card-box">
+        <h4 style="color:#ffd700; margin-bottom:8px;">🔍 بحث عن أصدقاء جدد ومن بالجوار</h4>
+        {% for u in all_users %}{% if u['id'] != user['id'] %}
+        <div class="opt-row" style="padding:8px 0;">
+            <span>{{ '♂' if u['gender']=='male' else '♀' }} {{ u['nickname'] }} (PIN: {{ u['pin'] }})</span>
+            <span style="color:#00f5d4; font-size:11px;">{{ u['status'] }}</span>
+        </div>
+        {% endif %}{% endfor %}
+    </div>
+</div>
+
 <div id="wall" class="panel">
     <div class="card-box">
-        <h4 style="color:#ffd700; margin-bottom:8px;">📝 جدار البروفايل (بصمة الزوار)</h4>
+        <h4 style="color:#ffd700; margin-bottom:8px;">🖼️ أشهر الصور والجدار</h4>
         <form action="/add_wall" method="POST" style="display:flex; gap:6px; margin-bottom:10px;">
             <input type="text" name="comment" placeholder="اكتب بصمة جميلة..." required style="margin:0;">
             <button type="submit" class="btn-gold" style="margin:0;">نشر</button>
@@ -196,7 +218,7 @@
 
 <div id="visitors" class="panel">
     <div class="card-box">
-        <h4 style="color:#ffd700; margin-bottom:8px;">👁️ آخر زوار ملفك الشخصي</h4>
+        <h4 style="color:#ffd700; margin-bottom:8px;">🔔 التنبيهات وآخر الزوار</h4>
         {% for v in visitors %}<div class="opt-row" style="padding:8px 0;"><span>{{ '♂' if v['gender']=='male' else '♀' }} {{ v['nickname'] }}</span><span>PIN: {{ v['pin'] }}</span></div>{% else %}<p style="font-size:12px; color:#aaa;">لا يوجد زوار بعد</p>{% endfor %}
     </div>
 </div>
@@ -228,7 +250,7 @@
     <button class="b-btn" onclick="openNav('wall', this)">📝 النشرة</button>
     <button class="b-btn" onclick="openNav('rooms', this)">💬 شات</button>
     <button class="b-btn" onclick="openNav('game', this)">⚓ التطبيقات</button>
-    <button class="b-btn active" onclick="openNav('profile', this)">👤 استكشاف</button>
+    <button class="b-btn active" onclick="openNav('profile', this)">👤 البروفايل</button>
 </div>
 
 <script>
@@ -238,6 +260,10 @@
         document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
         document.getElementById(id).classList.add('active');
         if(btn) { document.querySelectorAll('.b-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    }
+    function copyInvite() {
+        navigator.clipboard.writeText(window.location.origin);
+        alert('تم نسخ رابط الدعوة لمشاركته مع أصدقائك: ' + window.location.origin);
     }
     function decorateNick() {
         const inp = document.getElementById('nickInput');
