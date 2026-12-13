@@ -158,39 +158,6 @@
             <span class="r-cap">100 عضو</span>
         </div>
         {% endfor %}
-    </div>{% endfor %}
-    </div>
-    <div id="chatContainer" style="display:none;">
-        <h4 id="roomHeading" style="margin:5px 0; color:#800080;"></h4>
-        <div class="chat-window" id="chatWindow"></div>
-        <div style="display:flex; gap:5px;">
-            <input type="text" id="chatInput" placeholder="اكتب رسالتك..." style="flex:1; padding:10px; border:1px solid #ccc;" onkeypress="if(event.key==='Enter') sendChat()">
-            <button onclick="sendChat()" style="padding:10px 18px; background:#800080; color:#fff; border:none;">إرسال</button>
-        </div>
-    </div>
-</div>
-        {% if user['role'] != 'owner' %}
-        <form action="/change_pin" method="POST" style="padding:12px; background:#fafafa; border-bottom:1px solid #ddd;">
-            <h4 style="margin:0 0 5px; font-size:13px;">تغيير رمز PIN (كل 3 أشهر فقط)</h4>
-            <div style="display:flex; gap:5px;">
-                <input type="text" name="new_pin" placeholder="PIN جديد (4-8 أرقام)" style="flex:1; padding:8px;">
-                <button type="submit" style="padding:8px 12px; background:#333; color:#fff; border:none;">تحديث</button>
-            </div>
-        </form>
-        {% endif %}
-        <div style="padding:12px;">
-            <h4 style="margin:0 0 8px; color:#800080;">جدار البروفايل</h4>
-            <form action="/post_wall" method="POST" style="display:flex; gap:5px; margin-bottom:10px;">
-                <input type="text" name="content" placeholder="اترك بصمة..." required style="flex:1; padding:8px; border:1px solid #ccc;">
-                <button type="submit" style="padding:8px 15px; background:#800080; color:#fff; border:none;">نشر</button>
-            </form>
-            {% for w in wall %}<div style="padding:6px; border-bottom:1px solid #eee; font-size:13px;"><strong>{{ w['author_name'] }}:</strong> {{ w['content'] }}</div>{% endfor %}
-        </div>
-    </div>
-</div>
-<div id="rooms" class="panel">
-    <div class="rooms-grid">
-        {% for r in rooms %}<div class="room-item" onclick="joinRoom({{ r['id'] }}, '{{ r['name'] }}')"><span class="r-icon">{{ r['icon'] }}</span><span class="r-title">{{ r['name'] }}</span><span class="r-desc">{{ r['desc'] }}</span><span class="r-cap">100 عضو</span></div>{% endfor %}
     </div>
     <div id="chatContainer" style="display:none;">
         <h4 id="roomHeading" style="margin:5px 0; color:#800080;"></h4>
