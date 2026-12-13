@@ -260,3 +260,101 @@
 </script>
 </body>
 </html>
+            <svg class="r-svg" viewBox="0 0 64 64"><polygon points="6,52 24,20 42,52" fill="#2d6a4f"/><polygon points="24,52 42,16 58,52" fill="#40916c"/><circle cx="20" cy="16" r="6" fill="#fff" opacity="0.85" style="animation: waveMove 3s infinite;"/></svg>
+            {% elif r['svg'] == 'west' or r['svg'] == 'east' %}
+            <svg class="r-svg" viewBox="0 0 64 64"><circle cx="32" cy="24" r="10" fill="#ffd166" style="animation: pulseGold 3s infinite;"/><path d="M6 40 Q18 32 32 40 T58 40" stroke="#90e0ef" stroke-width="4" fill="none" style="animation: waveMove 2s infinite;"/></svg>
+            {% elif r['svg'] == 'center' %}
+            <svg class="r-svg" viewBox="0 0 64 64"><rect x="29" y="26" width="6" height="28" fill="#8d5524"/><g style="transform-origin: 32px 26px; animation: sway 3s ease-in-out infinite;"><path d="M32 26 Q14 14 10 26" stroke="#52b788" stroke-width="4" fill="none"/><path d="M32 26 Q50 14 54 26" stroke="#52b788" stroke-width="4" fill="none"/></g></svg>
+            {% else %}
+            <svg class="r-svg" viewBox="0 0 64 64" style="animation: pulseGold 2.5s infinite;"><polygon points="32,8 52,32 32,56 12,32" fill="#ffd700" stroke="#fff" stroke-width="2"/><circle cx="32" cy="32" r="7" fill="#1a1a2e"/></svg>
+            {% endif %}
+            <span class="r-title">{{ r['name'] }}</span>
+            <span class="r-desc">{{ r['desc'] }}</span>
+            <span class="r-cap">100 عضو</span>
+        </div>
+        {% endfor %}
+    </div>
+    <div id="chatContainer" style="display:none;">
+        <h4 id="roomHeading" style="margin:6px 0; color:#ffd700;"></h4>
+        <div class="chat-window" id="chatWindow"></div>
+        <div style="display:flex; gap:6px;"><input type="text" id="chatInput" placeholder="اكتب رسالتك..." style="margin:0;" onkeypress="if(event.key==='Enter') sendChat()"><button onclick="sendChat()" class="btn-gold" style="margin:0;">إرسال</button></div>
+    </div>
+</div>
+<div id="friends" class="panel">
+    <div class="card-box">
+        <h4 style="color:#ffd700; margin-bottom:8px;">إضافة صديق برمز PIN</h4>
+        <form action="/add_friend" method="POST" style="display:flex; gap:6px;"><input type="text" name="pin" placeholder="أدخل رمز PIN" required style="margin:0;"><button type="submit" class="btn-gold" style="margin:0;">إضافة</button></form>
+    </div>
+    <div class="card-box">
+        <h4 style="color:#ffd700; margin-bottom:8px;">قائمة الأصدقاء</h4>
+        {% for f in friends %}<div class="shop-row"><span>{{ '♂' if f['gender']=='male' else '♀' }} {{ f['nickname'] }} (PIN: {{ f['pin'] }})</span><span style="color:#00f5d4;">{{ f['status'] }}</span></div>{% endfor %}
+    </div>
+</div>
+
+<div id="game" class="panel">
+    <div class="sea-arena">
+        <h3 style="color:#ffd700; margin-bottom:8px;">أسطول شابك</h3>
+        <div class="gold-pill">الذهب: <span id="goldVal">{{ user['gold'] }}</span></div>
+        <div style="font-size:50px; margin:8px 0;">🚢</div>
+        <h4 id="shipName" style="color:#fff; margin-bottom:10px;">{{ ship }}</h4>
+        <button class="btn-gold" onclick="gameAction('sail')">إبحار وجمع الذهب</button>
+        <button class="btn-gold" style="background:#d90429; color:#fff;" onclick="gameAction('sell')">بيع سفينة</button>
+        <div class="card-box" style="margin-top:12px; text-align:right;">
+            <h4 style="color:#ffd700; margin-bottom:8px;">ترسانة السفن</h4>
+            {% for lvl, data in ships.items() %}{% if lvl > 1 %}<div class="shop-row"><span>{{ data[0] }} ({{ "{:,}".format(data[1]) }})</span><button class="btn-gold" style="padding:4px 10px;" onclick="gameAction('buy', {{ lvl }})">شراء</button></div>{% endif %}{% endfor %}
+        </div>
+    </div>
+</div>
+
+{% if user['role'] == 'owner' %}
+<div id="owner" class="panel">
+    <div class="card-box" style="border-color:#ffd700;">
+        <h3 style="color:#ffd700; margin-bottom:10px;">لوحة تحكم المالك ({{ user['nickname'] }})</h3>
+        <div style="display:flex; gap:6px; margin-bottom:12px;"><input type="text" id="bcastMsg" placeholder="رسالة إذاعة لجميع الـ 15 روم..." style="margin:0;"><button onclick="sendBroadcast()" class="btn-gold" style="margin:0;">إرسال</button></div>
+        <h4 style="color:#ffd700; margin-bottom:8px;">إدارة الأعضاء</h4>
+        {% for u in all_users %}{% if u['role'] != 'owner' %}<div class="shop-row"><span>{{ u['nickname'] }} (PIN: {{ u['pin'] }})</span><a href="/toggle_ban/{{ u['id'] }}" style="color:#ff4d8d; font-weight:bold;">{{ 'فك الحظر' if u['banned'] else 'حظر' }}</a></div>{% endif %}{% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<script>
+    const socket = io();
+    let currentRoom = null;
+    function showTab(id, btn) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+    }
+    function joinRoom(id, name) {
+        currentRoom = id;
+        document.getElementById('chatContainer').style.display = 'block';
+        document.getElementById('roomHeading').innerText = 'أنت الآن في: ' + name;
+        document.getElementById('chatWindow').innerHTML = '';
+        socket.emit('join_room', {room: id});
+    }
+    function sendChat() {
+        const inp = document.getElementById('chatInput');
+        if(inp.value.trim() && currentRoom) { socket.emit('send_msg', {room: currentRoom, msg: inp.value}); inp.value = ''; }
+    }
+    socket.on('chat_history', msgs => { msgs.forEach(m => appendMsg(m)); });
+    socket.on('incoming_msg', m => { appendMsg(m); });
+    socket.on('global_broadcast', d => { alert('📢 إذاعة الإدارة: ' + d.msg); });
+    function appendMsg(m) {
+        const win = document.getElementById('chatWindow');
+        const crown = m.role === 'owner' ? '👑 ' : '';
+        const color = m.gender === 'male' ? '#00b4d8' : '#ff4d8d';
+        win.innerHTML += `<div class="chat-msg"><small style="color:#888;">[${m.timestamp}]</small> ${crown}<strong style="color:${color};">${m.nickname}:</strong> ${m.content}</div>`;
+        win.scrollTop = win.scrollHeight;
+    }
+    function gameAction(act, lvl=1) {
+        fetch('/game_action', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: act, level: lvl})})
+        .then(r => r.json()).then(d => { if(d.error) alert(d.error); else { document.getElementById('goldVal').innerText = d.gold; document.getElementById('shipName').innerText = d.ship; } });
+    }
+    function sendBroadcast() {
+        const txt = document.getElementById('bcastMsg').value;
+        if(txt.trim()) { socket.emit('owner_broadcast', {msg: txt}); document.getElementById('bcastMsg').value = ''; alert('تم إرسال الإذاعة!'); }
+    }
+</script>
+</body>
+</html>
