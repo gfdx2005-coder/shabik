@@ -4,128 +4,94 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>شابك - ش</title>
+<script src="https://cloudflare.com"></script>
 <style>
-    * { box-sizing: border-box; }
-    body { font-family: Tahoma, Arial, sans-serif; background: #0f0c29; color: #f1f1f1; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Tahoma, Arial, sans-serif; background: #0f0c29; color: #f1f1f1; }
     .top-bar { background: linear-gradient(90deg, #1a1a2e, #240046); color: #ffd700; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; border-bottom: 1.5px solid #ffd700; }
-    .nav-tabs { display: flex; flex-direction: row; background: #16162a; border-bottom: 1px solid #3c096c; width: 100%; }
-    .tab-btn { flex: 1; padding: 11px 4px; border: none; background: transparent; color: #ddd; font-weight: bold; font-size: 11px; cursor: pointer; text-align: center; }
+    .nav-tabs { display: flex; background: #16162a; border-bottom: 1px solid #3c096c; width: 100%; }
+    .tab-btn { flex: 1; padding: 12px 4px; border: none; background: transparent; color: #ddd; font-weight: bold; font-size: 11px; cursor: pointer; text-align: center; }
     .tab-btn.active { background: linear-gradient(180deg, #5a189a, #3c096c); color: #ffd700; border-bottom: 2.5px solid #ffd700; }
     .panel { display: none; padding: 12px; max-width: 600px; margin: auto; }
     .panel.active { display: block; }
     .profile-card { background: linear-gradient(145deg, #1a1a2e, #16213e); border: 1.5px solid #ffd700; border-radius: 16px; overflow: hidden; margin-bottom: 14px; box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
-    .cover-photo { width: 100%; height: 125px; object-fit: cover; background: linear-gradient(135deg, #240046, #7b2cbf, #d4af37); display: block; }
-    .avatar-box { display: flex; align-items: center; padding: 10px 14px; gap: 12px; margin-top: -38px; position: relative; }
-    .avatar-img { width: 76px; height: 76px; border-radius: 50%; border: 3px solid #ffd700; background: #1a1a2e; object-fit: cover; box-shadow: 0 0 15px rgba(255,215,0,0.6); flex-shrink: 0; }
-    .gender-male { color: #00b4d8; font-weight: bold; }
-    .gender-female { color: #ff4d8d; font-weight: bold; }
+    .cover-photo { width: 100%; height: 115px; background: linear-gradient(135deg, #240046, #7b2cbf, #d4af37); object-fit: cover; display: block; }
+    .status-strip { background: rgba(0,0,0,0.5); padding: 6px 14px; display: flex; justify-content: space-between; font-size: 12px; color: #ffd700; }
+    .avatar-box { display: flex; align-items: center; padding: 12px 14px; gap: 14px; }
+    .avatar-img { width: 72px; height: 72px; border-radius: 50%; border: 3px solid #ffd700; background: linear-gradient(135deg, #240046, #5a189a); object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 34px; flex-shrink: 0; box-shadow: 0 0 12px rgba(255,215,0,0.5); }
+    .card-box { background: #1a1a2e; border: 1px solid #3c096c; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .rooms-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
     @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
     @keyframes steam { 0% { opacity: 0.2; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } 100% { opacity: 0.2; transform: translateY(-7px); } }
     @keyframes waveMove { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
     @keyframes pulseGold { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 3px gold); } 50% { transform: scale(1.1); filter: drop-shadow(0 0 8px gold); } }
-    .room-item { padding: 14px 8px; border-radius: 14px; text-align: center; cursor: pointer; box-shadow: 0 6px 15px rgba(0,0,0,0.4); transition: 0.25s; color: #fff; }
+    .room-item { padding: 14px 8px; border-radius: 14px; text-align: center; cursor: pointer; box-shadow: 0 6px 15px rgba(0,0,0,0.4); color: #fff; }
     .r-svg { width: 42px; height: 42px; margin: 0 auto 6px; display: block; }
     .r-title { font-weight: bold; font-size: 14px; color: #ffd700; display: block; }
     .r-desc { font-size: 10px; color: #f1f1f1; display: block; margin: 5px 0 8px; line-height: 1.4; }
     .r-cap { font-size: 10px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,215,0,0.5); color: #ffd700; padding: 2px 10px; border-radius: 12px; display: inline-block; }
-    .chat-window { background: #16162a; border: 1px solid #3c096c; height: 300px; overflow-y: auto; padding: 10px; margin-bottom: 8px; border-radius: 10px; color: #fff; }
+    .chat-window { background: #16162a; border: 1px solid #3c096c; height: 300px; overflow-y: auto; padding: 10px; margin-bottom: 8px; border-radius: 10px; }
     .chat-msg { padding: 6px 0; border-bottom: 1px solid #242442; font-size: 13px; }
-    .sea-arena { background: linear-gradient(180deg, #0b192c, #1e3e62); color: #fff; padding: 15px; border-radius: 14px; text-align: center; border: 1.5px solid #ffd700; }
+    .sea-arena { background: linear-gradient(180deg, #0b192c, #1e3e62); padding: 15px; border-radius: 14px; text-align: center; border: 1.5px solid #ffd700; }
     .gold-pill { background: rgba(0,0,0,0.5); border: 1.5px solid #ffd700; color: #ffd700; padding: 6px 20px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 10px; }
-    .ship-display { font-size: 55px; margin: 10px 0; }
     .btn-gold { background: linear-gradient(90deg, #ffd700, #ffb703); color: #000; border: none; padding: 9px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; margin: 3px; }
-    .shop-card { background: #1a1a2e; color: #f1f1f1; border: 1px solid #3c096c; border-radius: 10px; padding: 12px; margin-top: 12px; text-align: right; }
+    .btn-purple { background: linear-gradient(90deg, #7b2cbf, #ff2a85); color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; }
     .shop-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #2a2a4a; font-size: 13px; }
-    input, select { background: #121225 !important; color: #fff !important; border: 1px solid #5a189a !important; border-radius: 8px !important; }
+    input, select { width: 100%; padding: 9px; margin-bottom: 8px; background: #121225; color: #fff; border: 1px solid #5a189a; border-radius: 8px; }
 </style>
 </head>
 <body>
-{% with messages = get_flashed_messages() %}
-  {% if messages %}
-    {% for msg in messages %}<div class="flash-msg">{{ msg }}</div>{% endfor %}
-  {% endif %}
-{% endwith %}
-<div class="top-header">
-    <div>
-        <strong>ش</strong> |
-        {% if user['gender'] == 'female' %}<span class="gender-female" style="color:#ff99cc;">♀</span>{% else %}<span class="gender-male" style="color:#66d9ff;">♂</span>{% endif %}
-        {{ user['nickname'] }} {% if user['role'] == 'owner' %}<span class="crown-anim">👑</span>{% endif %}
-    </div>
-    <div style="font-size: 12px;">PIN: <strong>{{ user['pin'] }}</strong> | <a href="/logout" style="color:#ffd700; text-decoration:none;">خروج</a></div>
+<div class="top-bar">
+    <div><strong>ش</strong> | <span style="color:{{ '#00b4d8' if user['gender']=='male' else '#ff4d8d' }}">{{ '♂' if user['gender']=='male' else '♀' }}</span> {{ user['nickname'] }} {% if user['role']=='owner' %}👑{% endif %}</div>
+    <div>PIN: {{ user['pin'] }} | <a href="/logout" style="color:#ffd700; text-decoration:none;">خروج</a></div>
 </div>
-<div class="tabs-bar">
-    <div class="tab-btn active" onclick="openPanel('profile', this)">ملفي</div>
-    <div class="tab-btn" onclick="openPanel('rooms', this)">الرومات (15)</div>
-    <div class="tab-btn" onclick="openPanel('friends', this)">الأصدقاء والخاص</div>
-    <div class="tab-btn" onclick="openPanel('hamoor', this)">أسطول شابك</div>
-    {% if user['role'] == 'owner' %}
-    <div class="tab-btn" onclick="openPanel('ownerPanel', this)" style="color:#ffd700;">لوحة المالك</div>
-    {% endif %}
+<div class="nav-tabs">
+    <button class="tab-btn active" onclick="showTab('profile', this)">ملفي</button>
+    <button class="tab-btn" onclick="showTab('rooms', this)">الرومات (15)</button>
+    <button class="tab-btn" onclick="showTab('friends', this)">الأصدقاء</button>
+    <button class="tab-btn" onclick="showTab('game', this)">أسطول شابك</button>
+    {% if user['role'] == 'owner' %}<button class="tab-btn" onclick="showTab('owner', this)" style="color:#ffd700;">لوحة المالك</button>{% endif %}
 </div>
+
 <div id="profile" class="panel active">
-    <div class="classic-profile">
-        <div class="cover-area" style="{% if user['cover_img'] %}background-image: url('/static/uploads/{{ user['cover_img'] }}');{% endif %}"></div>
-        <div class="p-bar">
-            <span>{{ user['status'] }}</span>
-            <span>رمز PIN: {{ user['pin'] }}</span>
-        </div>
-        <div class="p-info-row">
-            <img src="/static/uploads/{{ user['avatar'] }}" onerror="this.src='https://placeholder.com'" class="classic-avatar">
+    <div class="profile-card">
+        {% if user['cover'] and user['cover'] != 'cover.png' %}<img src="/static/uploads/{{ user['cover'] }}" class="cover-photo">{% else %}<div class="cover-photo"></div>{% endif %}
+        <div class="status-strip"><span>{{ user['status'] }}</span><span>رمز PIN: {{ user['pin'] }}</span></div>
+        <div class="avatar-box">
+            {% if user['avatar'] and user['avatar'] != 'default.png' %}<img src="/static/uploads/{{ user['avatar'] }}" class="avatar-img">{% else %}<div class="avatar-img">{% if user['role']=='owner' %}👑{% elif user['gender']=='female' %}👩🏻‍💼{% else %}🧔🏻‍♂️{% endif %}</div>{% endif %}
             <div>
-                <div style="font-weight:bold; font-size:15px;">
-                    {% if user['gender'] == 'female' %}<span class="gender-female">♀</span>{% else %}<span class="gender-male">♂</span>{% endif %}
-                    {{ user['nickname'] }} {% if user['role'] == 'owner' %}<span class="crown-anim">👑</span>{% endif %}
-                </div>
-                <div style="color:#555; font-size:13px; margin:4px 0;">{{ user['topic'] }}</div>
-                <div style="font-size:11px; color:#800080;">النقاط: {{ user['points'] }}</div>
+                <h3 style="color:#ffd700; margin-bottom:4px;">{{ user['nickname'] }} {% if user['role']=='owner' %}👑{% endif %}</h3>
+                <p style="font-size:12px; color:#ccc; margin-bottom:4px;">{{ user['bio'] }}</p>
+                <span style="font-size:12px; color:#00f5d4; font-weight:bold;">النقاط: {{ user['points'] }}</span>
             </div>
         </div>
-        <div class="ranks-bar">
-            <span style="font-size:12px; color:#666;">المستوى:</span>
-            <div>
-                {% if user['role'] == 'owner' %}<span class="crown-anim">👑</span>{% endif %}
-                {% if user['points'] >= 500 %}<span class="sun-anim">☀️</span>{% endif %}
-                {% if user['points'] >= 100 %}<span>🌙🌙🌙</span>{% endif %}
-                <span class="star-anim">⭐⭐⭐⭐⭐</span>
-            </div>
+        <div style="padding:10px 14px; border-top:1px solid #2a2a4a; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; color:#aaa;">المستوى والأوسمة:</span>
+            <span style="font-size:16px;">{{ badges }}</span>
         </div>
-        <form action="/update_profile" method="POST" enctype="multipart/form-data" style="padding:12px; border-bottom:1px solid #ddd;">
-            <h4 style="margin:0 0 8px; color:#800080;">تعديل الملف الشخصي</h4>
-            <input type="text" name="nickname" value="{{ user['nickname'] }}" {% if user['role'] == 'owner' %}readonly{% endif %} placeholder="الاسم المستعار" style="width:100%; padding:8px; margin-bottom:6px; box-sizing:border-box;">
-            <input type="text" name="topic" value="{{ user['topic'] }}" placeholder="التوبيك (الحالة)" style="width:100%; padding:8px; margin-bottom:6px; box-sizing:border-box;">
-            <div style="display:flex; gap:6px; margin-bottom:8px;">
-                <select name="gender" style="flex:1; padding:8px;">
-                    <option value="male" {% if user['gender'] == 'male' %}selected{% endif %}>ذكر (♂)</option>
-                    <option value="female" {% if user['gender'] == 'female' %}selected{% endif %}>أنثى (♀)</option>
-                </select>
-                <select name="status" style="flex:1; padding:8px;">
-                    <option value="متصل" {% if user['status'] == 'متصل' %}selected{% endif %}>متصل</option>
-                    <option value="مشغول" {% if user['status'] == 'مشغول' %}selected{% endif %}>مشغول</option>
-                    <option value="بالخارج" {% if user['status'] == 'بالخارج' %}selected{% endif %}>بالخارج</option>
-                </select>
+    </div>
+    <div class="card-box">
+        <h4 style="color:#ffd700; margin-bottom:10px;">تعديل الملف الشخصي</h4>
+        <form action="/update_profile" method="POST" enctype="multipart/form-data">
+            <input type="text" name="nickname" value="{{ user['nickname'] }}" placeholder="الاسم المستعار">
+            <input type="text" name="bio" value="{{ user['bio'] }}" placeholder="الحالة الشخصية">
+            <div style="display:flex; gap:8px;">
+                <select name="gender"><option value="male" {{ 'selected' if user['gender']=='male' }}>ذكر (♂)</option><option value="female" {{ 'selected' if user['gender']=='female' }}>أنثى (♀)</option></select>
+                <select name="status"><option value="متصل">متصل</option><option value="مشغول">مشغول</option><option value="بالخارج">بالخارج</option></select>
             </div>
-            <div style="font-size:12px; margin-bottom:6px;"><label>الصورة الشخصية:</label><input type="file" name="avatar" accept="image/*"></div>
-            <div style="font-size:12px; margin-bottom:8px;"><label>صورة خلفية الملف:</label><input type="file" name="cover_img" accept="image/*"></div>
-            <button type="submit" style="width:100%; padding:10px; background:linear-gradient(90deg,#7b2cbf,#ff2a85); color:#fff; border-radius:8px; font-weight:bold; border:none; border-radius:4px; font-weight:bold;">حفظ التعديلات</button>
+            <label style="font-size:11px; color:#ccc;">الصورة الشخصية:</label><input type="file" name="avatar" accept="image/*">
+            <label style="font-size:11px; color:#ccc;">صورة الغلاف:</label><input type="file" name="cover" accept="image/*">
+            <button type="submit" class="btn-purple">حفظ التعديلات</button>
         </form>
-        {% if user['role'] != 'owner' %}
-        <form action="/change_pin" method="POST" style="padding:12px; background:#fafafa; border-bottom:1px solid #ddd;">
-            <h4 style="margin:0 0 5px; font-size:13px;">تغيير رمز PIN (كل 3 أشهر فقط)</h4>
-            <div style="display:flex; gap:5px;">
-                <input type="text" name="new_pin" placeholder="PIN جديد (4-8 أرقام)" style="flex:1; padding:8px;">
-                <button type="submit" style="padding:8px 12px; background:#333; color:#fff; border:none;">تحديث</button>
-            </div>
+    </div>
+    <div class="card-box">
+        <h4 style="color:#ffd700; margin-bottom:8px;">جدار البروفايل (بصمة الزوار)</h4>
+        <form action="/add_wall" method="POST" style="display:flex; gap:6px; margin-bottom:10px;">
+            <input type="hidden" name="target_id" value="{{ user['id'] }}">
+            <input type="text" name="comment" placeholder="اترك بصمة جميلة..." required style="margin:0;">
+            <button type="submit" class="btn-gold" style="margin:0;">نشر</button>
         </form>
-        {% endif %}
-        <div style="padding:12px;">
-            <h4 style="margin:0 0 8px; color:#800080;">جدار البروفايل (بصمة الزوار)</h4>
-            <form action="/post_wall" method="POST" style="display:flex; gap:5px; margin-bottom:10px;">
-                <input type="text" name="content" placeholder="اترك بصمة..." required style="flex:1; padding:8px; border:1px solid #ccc;">
-                <button type="submit" style="padding:8px 15px; background:linear-gradient(90deg,#7b2cbf,#ff2a85); color:#fff; border-radius:8px; font-weight:bold; border:none;">نشر</button>
-            </form>
-            {% for w in wall %}<div style="padding:6px; border-bottom:1px solid #eee; font-size:13px;"><strong>{{ w['author_name'] }}:</strong> {{ w['content'] }}</div>{% endfor %}
-        </div>
+        {% for w in wall %}<div class="shop-row"><span><strong style="color:#ffd700;">{{ w['nickname'] }}:</strong> {{ w['comment'] }}</span><small style="color:#888;">{{ w['timestamp'] }}</small></div>{% endfor %}
     </div>
 </div>
 <div id="rooms" class="panel">
@@ -133,133 +99,8 @@
         {% for r in rooms %}
         <div class="room-item" style="background: {{ r['bg'] }}; border: 1.5px solid {{ r['border'] }};" onclick="joinRoom({{ r['id'] }}, '{{ r['name'] }}')">
             {% if r['svg'] == 'north' %}
-            <svg class="r-svg" viewBox="0 0 64 64"><path d="M8 50 L32 18 L56 50 Z" fill="#d97706" stroke="#fde68a" stroke-width="2"/><path d="M26 50 L32 32 L38 50 Z" fill="#451a03"/><path d="M28 14 Q32 8 28 4" stroke="#fff" stroke-width="2" fill="none" style="animation: steam 2s infinite;"/><path d="M35 14 Q39 8 35 4" stroke="#fff" stroke-width="2" fill="none" style="animation: steam 2.5s infinite;"/></svg>
+            <svg class="r-svg" viewBox="0 0 64 64"><path d="M8 50 L32 18 L56 50 Z" fill="#d97706" stroke="#fde68a" stroke-width="2"/><path d="M26 50 L32 32 L38 50 Z" fill="#451a03"/><path d="M28 14 Q32 8 28 4" stroke="#fff" stroke-width="2" fill="none" style="animation: steam 2s infinite;"/></svg>
             {% elif r['svg'] == 'south' %}
-            <svg class="r-svg" viewBox="0 0 64 64"><polygon points="6,52 24,20 42,52" fill="#2d6a4f"/><polygon points="24,52 42,16 58,52" fill="#40916c"/><circle cx="20" cy="16" r="6" fill="#fff" opacity="0.85" style="animation: waveMove 3s infinite;"/><circle cx="27" cy="16" r="5" fill="#fff" opacity="0.85" style="animation: waveMove 3s infinite;"/></svg>
-            {% elif r['svg'] == 'west' or r['svg'] == 'east' %}
-            <svg class="r-svg" viewBox="0 0 64 64"><circle cx="32" cy="24" r="10" fill="#ffd166" style="animation: pulseGold 3s infinite;"/><path d="M6 40 Q18 32 32 40 T58 40" stroke="#90e0ef" stroke-width="4" fill="none" style="animation: waveMove 2s infinite;"/><path d="M6 50 Q18 42 32 50 T58 50" stroke="#00b4d8" stroke-width="4" fill="none" style="animation: waveMove 2.5s infinite;"/></svg>
-            {% elif r['svg'] == 'center' %}
-            <svg class="r-svg" viewBox="0 0 64 64"><rect x="29" y="26" width="6" height="28" fill="#8d5524"/><g style="transform-origin: 32px 26px; animation: sway 3s ease-in-out infinite;"><path d="M32 26 Q14 14 10 26" stroke="#52b788" stroke-width="4" fill="none"/><path d="M32 26 Q50 14 54 26" stroke="#52b788" stroke-width="4" fill="none"/><path d="M32 26 Q18 8 16 18" stroke="#74c69d" stroke-width="4" fill="none"/><path d="M32 26 Q46 8 48 18" stroke="#74c69d" stroke-width="4" fill="none"/></g></svg>
-            {% elif r['svg'] == 'royal' %}
-            <svg class="r-svg" viewBox="0 0 64 64" style="animation: pulseGold 2.5s infinite;"><polygon points="32,8 52,32 32,56 12,32" fill="#ffd700" stroke="#fff" stroke-width="2"/><circle cx="32" cy="32" r="7" fill="#1a1a2e"/></svg>
-            {% else %}
-            <svg class="r-svg" viewBox="0 0 64 64" style="animation: pulseGold 2s infinite;"><circle cx="32" cy="32" r="16" fill="none" stroke="#ffd700" stroke-width="3" stroke-dasharray="6 4"/><circle cx="32" cy="32" r="7" fill="#ffbe0b"/></svg>
-            {% endif %}
-            <span class="r-title">{{ r['name'] }}</span>
-            <span class="r-desc">{{ r['desc'] }}</span>
-            <span class="r-cap">100 عضو</span>
-        </div>
-        {% endfor %}
-    </div>
-    <div id="chatContainer" style="display:none;">
-        <h4 id="roomHeading" style="margin:5px 0; color:#800080;"></h4>
-        <div class="chat-window" id="chatWindow"></div>
-        <div style="display:flex; gap:5px;">
-            <input type="text" id="chatInput" placeholder="اكتب رسالتك..." style="flex:1; padding:10px; border:1px solid #ccc;" onkeypress="if(event.key==='Enter') sendChat()">
-            <button onclick="sendChat()" style="padding:10px 18px; background:linear-gradient(90deg,#7b2cbf,#ff2a85); color:#fff; border-radius:8px; font-weight:bold; border:none;">إرسال</button>
-        </div>
-    </div>
-</div>
-<div id="friends" class="panel">
-    <form action="/add_friend" method="POST" style="display:flex; gap:5px; margin-bottom:12px;">
-        <input type="text" name="pin" placeholder="أدخل رمز PIN لإضافة صديق..." required style="flex:1; padding:10px; border:1px solid #ccc;">
-        <button type="submit" style="padding:10px 15px; background:linear-gradient(90deg,#7b2cbf,#ff2a85); color:#fff; border-radius:8px; font-weight:bold; border:none;">إضف</button>
-    </form>
-    <div style="background:#1a1a2e; color:#fff; border-color:#3c096c; padding:10px; border:1px solid #ccc; margin-bottom:12px;">
-        <h4 style="margin-top:0;">الأصدقاء</h4>
-        {% for f in friends %}
-        <div style="padding:8px 0; border-bottom:1px solid #eee;">
-            <span>{% if f['gender'] == 'female' %}<span class="gender-female">♀</span>{% else %}<span class="gender-male">♂</span>{% endif %} <strong>{{ f['nickname'] }}</strong> (PIN: {{ f['pin'] }})</span>
-            <form action="/send_pm" method="POST" style="display:flex; gap:5px; margin-top:5px;">
-                <input type="hidden" name="receiver_id" value="{{ f['id'] }}">
-                <input type="text" name="content" placeholder="رسالة خاصة..." required style="flex:1; padding:5px;">
-                <button type="submit" style="padding:5px 10px; background:#333; color:#fff; border:none;">إرسال</button>
-            </form>
-        </div>
-        {% else %}<p style="color:#777;">لا يوجد أصدقاء بعد</p>{% endfor %}
-    </div>
-    <div style="background:#1a1a2e; color:#fff; border-color:#3c096c; padding:10px; border:1px solid #ccc;">
-        <h4 style="margin-top:0;">الرسائل الخاصة</h4>
-        {% for pm in pms %}<div style="padding:6px; border-bottom:1px solid #eee;"><strong>{{ pm['sender_name'] }}:</strong> {{ pm['content'] }}</div>{% endfor %}
-    </div>
-</div>
-<div id="hamoor" class="panel">
-    <div class="sea-arena">
-        <h3 style="margin:0 0 10px;">أسطول شابك</h3>
-        <div class="gold-pill">الذهب: <span id="goldVal">{{ user['gold'] }}</span></div>
-        <div class="ship-display" id="shipEmoji">{{ ships[user['ship_level']]['icon'] }}</div>
-        <div id="shipTitle" style="font-weight:bold; margin-bottom:10px;">{{ ships[user['ship_level']]['name'] }}</div>
-        <div>
-            <button class="btn-gold" onclick="sailAction()">إبحار وجمع الذهب</button>
-            <button class="btn-gold" onclick="sellShipAction()" style="background:#ffccd5;">بيع سفينة</button>
-        </div>
-        <div class="shop-card">
-            <h4 style="margin:0 0 8px; color:#800080;">ترسانة السفن</h4>
-            {% for lvl, s in ships.items() %}{% if lvl > 1 %}
-            <div class="shop-row"><span>{{ s['icon'] }} <strong>{{ s['name'] }}</strong> ({{ "{:,}".format(s['cost']) }})</span><button class="btn-gold" onclick="buyShipAction({{ lvl }})">شراء</button></div>
-            {% endif %}{% endfor %}
-        </div>
-        <div class="shop-card">
-            <h4 style="margin:0 0 8px; color:#d90429;">الهجوم البحري</h4>
-            {% for p in players %}<div class="shop-row"><span>{{ p['nickname'] }} (مستوى {{ p['ship_level'] }})</span><button class="btn-gold" style="background:#d90429; color:#fff;" onclick="attackAction({{ p['id'] }})">هجوم</button></div>{% endfor %}
-        </div>
-    </div>
-</div>
-{% if user['role'] == 'owner' %}
-<div id="ownerPanel" class="panel">
-    <div style="background:#1a1a2e; color:#fff; border-color:#3c096c; padding:15px; border:2px solid #d90429;">
-        <h3 style="margin-top:0; color:#d90429;">لوحة تحكم المالك (مغلق س)</h3>
-        <div style="margin-bottom:15px;">
-            <label style="font-weight:bold; font-size:13px;">إذاعة عامة لجميع الـ 15 روم:</label>
-            <div style="display:flex; gap:5px; margin-top:5px;">
-                <input type="text" id="broadcastInput" placeholder="رسالة الإدارة..." style="flex:1; padding:8px;">
-                <button onclick="sendBroadcast()" style="padding:8px 15px; background:#d90429; color:#fff; border:none;">إرسال</button>
-            </div>
-        </div>
-        <h4>إدارة الأعضاء</h4>
-        {% for p in players %}
-        <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #eee; font-size:13px;">
-            <span><strong>{{ p['nickname'] }}</strong> (PIN: {{ p['pin'] }}) {% if p['is_banned'] %}[محظور]{% endif %}</span>
-            <form action="/owner/action" method="POST" style="display:flex; gap:4px;">
-                <input type="hidden" name="target_id" value="{{ p['id'] }}">
-                <button name="action" value="ban" style="background:#d90429; color:#fff; border:none; padding:4px 8px;">حظر</button>
-                <button name="action" value="unban" style="background:#2b9348; color:#fff; border:none; padding:4px 8px;">فك</button>
-            </form>
-        </div>
-        {% endfor %}
-    </div>
-</div>
-{% endif %}
-<script>
-    const socket = io(); let currentRoom = 1;
-    function openPanel(id, btn) {
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.getElementById(id).classList.add('active'); btn.classList.add('active');
-    }
-    function joinRoom(id, name) {
-        currentRoom = id; document.getElementById('chatContainer').style.display = 'block';
-        document.getElementById('roomHeading').innerText = name; socket.emit('join_room_event', { room: id });
-    }
-    socket.on('chat_history', msgs => { const w = document.getElementById('chatWindow'); w.innerHTML = ''; msgs.forEach(m => renderMsg(m)); });
-    socket.on('incoming_msg', m => renderMsg(m));
-    function renderMsg(m) {
-        const w = document.getElementById('chatWindow');
-        const gIcon = m.gender === 'female' ? '<span class="gender-female">♀</span>' : '<span class="gender-male">♂</span>';
-        const badge = m.role === 'owner' ? '👑' : (m.points >= 500 ? '☀️' : '⭐');
-        const color = m.role === 'owner' ? '#d90429' : '#800080';
-        w.innerHTML += `<div class="chat-msg">${gIcon}<strong style="color:${color}">${m.nickname} ${badge}:</strong> ${m.content} <small style="color:#999; float:left;">${m.timestamp}</small></div>`;
-        w.scrollTop = w.scrollHeight;
-    }
-    function sendChat() { const inp = document.getElementById('chatInput'); if (inp.value.trim()) { socket.emit('send_chat_msg', { room: currentRoom, text: inp.value }); inp.value = ''; } }
-    function sendBroadcast() { const inp = document.getElementById('broadcastInput'); if (inp.value.trim()) { socket.emit('owner_broadcast', { text: inp.value }); inp.value = ''; alert('تم الإرسال'); } }
-    function sailAction() { fetch('/hamoor/sail', { method: 'POST' }).then(r => r.json()).then(d => { document.getElementById('goldVal').innerText = d.gold; }); }
-    function buyShipAction(lvl) { fetch('/hamoor/buy_ship/' + lvl, { method: 'POST' }).then(r => r.json()).then(d => { if (d.success) { document.getElementById('goldVal').innerText = d.gold; document.getElementById('shipEmoji').innerText = d.ship.icon; document.getElementById('shipTitle').innerText = d.ship.name; alert('تم الشراء!'); } else alert(d.msg); }); }
-    function sellShipAction() { fetch('/hamoor/sell_ship', { method: 'POST' }).then(r => r.json()).then(d => { if (d.success) { document.getElementById('goldVal').innerText = d.gold; document.getElementById('shipEmoji').innerText = d.ship.icon; document.getElementById('shipTitle').innerText = d.ship.name; alert('تم البيع واسترجاع ' + d.refund); } else alert(d.msg); }); }
-    function attackAction(id) { fetch('/hamoor/attack/' + id, { method: 'POST' }).then(r => r.json()).then(d => { alert(d.msg); location.reload(); }); }
-</script>
-</body>
-</html>
             <svg class="r-svg" viewBox="0 0 64 64"><polygon points="6,52 24,20 42,52" fill="#2d6a4f"/><polygon points="24,52 42,16 58,52" fill="#40916c"/><circle cx="20" cy="16" r="6" fill="#fff" opacity="0.85" style="animation: waveMove 3s infinite;"/></svg>
             {% elif r['svg'] == 'west' or r['svg'] == 'east' %}
             <svg class="r-svg" viewBox="0 0 64 64"><circle cx="32" cy="24" r="10" fill="#ffd166" style="animation: pulseGold 3s infinite;"/><path d="M6 40 Q18 32 32 40 T58 40" stroke="#90e0ef" stroke-width="4" fill="none" style="animation: waveMove 2s infinite;"/></svg>
@@ -280,6 +121,7 @@
         <div style="display:flex; gap:6px;"><input type="text" id="chatInput" placeholder="اكتب رسالتك..." style="margin:0;" onkeypress="if(event.key==='Enter') sendChat()"><button onclick="sendChat()" class="btn-gold" style="margin:0;">إرسال</button></div>
     </div>
 </div>
+
 <div id="friends" class="panel">
     <div class="card-box">
         <h4 style="color:#ffd700; margin-bottom:8px;">إضافة صديق برمز PIN</h4>
