@@ -280,6 +280,224 @@
 </div>
 
 <div id="game" class="panel">
+    <div style="background:linear-gradient(145deg,#09121d,#112236); border:1.5px solid #00f5d4; border-radius:16px; overflow:hidden; margin-bottom:10px; box-shadow:0 10px 30px rgba(0,245,212,0.15);">
+        <div style="background:#060c14; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #00f5d4;">
+            <div><span style="color:#00f5d4; font-weight:bold; font-size:13px;">⚓ القيادة البحرية</span><br><small id="nFleetName" style="color:#ffd700;">زورق دورية (مستوى 1)</small></div>
+            <div style="text-align:left;"><span style="color:#ffd700; font-weight:bold; font-size:13px;">💰 <span id="nGold">{{ user['gold'] }}</span></span><br><small style="color:#aaa;">انتصارات: <span id="nWins">0</span> | 🐋 <span id="nWhales">0</span></small></div>
+        </div>
+        <div id="nAlert" style="background:rgba(0,245,212,0.1); color:#00f5d4; font-size:11px; text-align:center; padding:6px; border-bottom:1px solid #1d3557;">الرادار نشط — اختر مهمة استكشاف أو أطلق ضربة صاروخية</div>
+        <div style="position:relative; height:220px; background:radial-gradient(circle,#0b2538 0%,#050d17 100%); display:flex; align-items:center; justify-content:center;">
+            <canvas id="radarCanvas" width="360" height="220" style="width:100%; height:220px; display:block;"></canvas>
+        </div>
+        <div style="padding:8px 12px; background:#08121e; display:flex; gap:10px; font-size:11px; border-top:1px solid #1d3557;">
+            <div style="flex:1;">الهيكل (HP): <strong id="nHpTxt" style="color:#06d6a0;">100/100</strong><div style="height:5px; background:#1d3557; border-radius:4px; margin-top:3px;"><div id="nHpBar" style="height:100%; width:100%; background:#06d6a0; border-radius:4px;"></div></div></div>
+            <div style="flex:1;">الدرع (Shield): <strong id="nShTxt" style="color:#00b4d8;">100%</strong><div style="height:5px; background:#1d3557; border-radius:4px; margin-top:3px;"><div id="nShBar" style="height:100%; width:100%; background:#00b4d8; border-radius:4px;"></div></div></div>
+        </div>
+        <div style="padding:10px; display:grid; grid-template-columns:repeat(2,1fr); gap:7px; background:#0b1726;">
+            <button id="btnPatrol" onclick="navalAct('mission',{kind:'patrol'})" class="btn-gold" style="background:linear-gradient(90deg,#00b4d8,#0077b6); color:#fff; font-size:11px;">📡 دورية سريعة (12ث)</button>
+            <button id="btnDeep" onclick="navalAct('mission',{kind:'deep'})" class="btn-gold" style="background:linear-gradient(90deg,#ffd700,#f77f00); color:#000; font-size:11px;">🐋 صيد الأعماق (25ث)</button>
+            <button id="btnUpFleet" onclick="navalAct('upgrade')" class="btn-gold" style="background:#240046; color:#ffd700; border:1px solid #ffd700; font-size:11px;">⬆️ ترقية الأسطول</button>
+            <button onclick="navalAct('repair')" class="btn-gold" style="background:#1b4332; color:#06d6a0; border:1px solid #06d6a0; font-size:11px;">🛡️ إصلاح وشحن (400)</button>
+        </div>
+    </div>
+
+    <div class="card-box" style="border-color:#ff4d8d;">
+        <h4 style="color:#ff4d8d; margin-bottom:8px;">🎯 رادار الأهداف المعادية (هجوم صاروخي)</h4>
+        <div id="nTargetsList"></div>
+    </div>
+
+    <div class="card-box" style="border-color:#ffd700;">
+        <h4 style="color:#ffd700; margin-bottom:8px;">🏆 لوحة شرف القادة البحريين & أخبار المعارك</h4>
+        <div id="nLogsBox" style="font-size:11px; color:#ffb703; margin-bottom:8px; border-bottom:1px solid #2a2a4a; padding-bottom:6px;"></div>
+        <div id="nRankBox"></div>
+    </div>
+</div>
+
+{% if user['role'] == 'owner' %}<div class="opt-row" onclick="openNav('owner')" style="color:#ffd700;"><div><span class="ico-badge" style="background:#ffd700; color:#000;">👑</span>لوحة تحكم المالك</div><span>❯</span></div>{% endif %}
+    </div>
+</div>
+
+<div id="settings" class="panel">
+    <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h4 style="color:#ffd700;">⚙️ الإعدادات وتعديل الملف</h4>
+            <button onclick="openNav('profile')" class="btn-gold" style="padding:4px 10px; font-size:11px;">رجوع</button>
+        </div>
+        <form action="/update_settings" method="POST" enctype="multipart/form-data">
+            <label style="font-size:11px; color:#ffd700;">الاسم المستعار (مع زخرفة تلقائية):</label>
+            <div style="display:flex; gap:6px;">
+                <input type="text" id="nickInput" name="nickname" value="{{ user['nickname'] }}" required>
+                <button type="button" onclick="decorateNick()" class="btn-gold" style="margin-bottom:8px; white-space:nowrap;">✨ زخرفة</button>
+            </div>
+            <label style="font-size:11px; color:#ffd700;">الحالة الشخصية:</label>
+            <input type="text" name="topic" value="{{ user['topic'] }}">
+            <div style="display:flex; gap:8px;">
+                <select name="gender"><option value="male" {{ 'selected' if user['gender']=='male' }}>ذكر (♂)</option><option value="female" {{ 'selected' if user['gender']=='female' }}>أنثى (♀)</option></select>
+                <select name="status">
+                    <option value="متصل" {{ 'selected' if user['status']=='متصل' }}>متصل</option>
+                    <option value="مشغول" {{ 'selected' if user['status']=='مشغول' }}>مشغول</option>
+                    <option value="بالخارج" {{ 'selected' if user['status']=='بالخارج' }}>بالخارج</option>
+                    <option value="غير متصل" {{ 'selected' if user['status']=='غير متصل' }}>غير متصل</option>
+                </select>
+            </div>
+            <label style="font-size:11px; color:#ccc;">تغيير الصورة الشخصية:</label><input type="file" name="avatar" accept="image/*">
+            <label style="font-size:11px; color:#ccc;">تغيير صورة الغلاف:</label><input type="file" name="cover" accept="image/*">
+            <label style="display:flex; align-items:center; gap:8px; margin:8px 0; font-size:13px; color:#ffd700;">
+                <input type="checkbox" name="is_locked" {{ 'checked' if user['is_locked'] }} style="width:auto; margin:0;"> 🔒 تقفيل البروفايل (للأصدقاء فقط)
+            </label>
+            <button type="submit" class="btn-gold" style="width:100%;">حفظ الإعدادات</button>
+        </form>
+    </div>
+    <div class="card-box">
+        <h4 style="color:#ff4d8d; margin-bottom:8px;">🚫 حظر شخص برمز PIN</h4>
+        <form action="/action_pin" method="POST" style="display:flex; gap:6px; margin-bottom:10px;">
+            <input type="hidden" name="act" value="block">
+            <input type="text" name="pin" placeholder="أدخل رمز PIN للحظر" required style="margin:0;">
+            <button type="submit" class="btn-gold" style="background:#d90429; color:#fff; margin:0;">حظر</button>
+        </form>
+        {% for b in blocks %}<div class="opt-row" style="padding:8px 0;"><span>{{ b['nickname'] }} ({{ b['pin'] }})</span><a href="/unblock/{{ b['id'] }}" style="color:#00f5d4;">فك الحظر</a></div>{% endfor %}
+    </div>
+</div>
+<div id="rooms" class="panel">
+    <div id="roomsGrid" class="rooms-grid">
+        {% for r in rooms %}
+        <div class="room-item" style="background:{{ r['bg'] }}; border:1.5px solid {{ r['border'] }};" onclick="joinRoom({{ r['id'] }}, '{{ r['name'] }}')">
+            <div style="font-size:28px; margin-bottom:5px; animation:pulseGold 2s infinite;">
+                {% if r['svg']=='center' %}🏰{% elif r['svg']=='west' %}🕋{% elif r['svg']=='east' %}🌊{% elif r['svg']=='south' %}⛰️{% elif r['svg']=='north' %}🏜️{% elif r['svg']=='emblem' %}🌴{% elif r['svg']=='poem' %}✒️{% elif r['svg']=='coffee' %}☕{% elif r['svg']=='bolt' %}⚡{% elif r['svg']=='night' %}🌙{% elif r['svg']=='fire' %}🔥{% elif r['svg']=='bulb' %}🧠{% elif r['svg']=='star' %}🎯{% elif r['svg']=='heart' %}❤️{% else %}👑{% endif %}
+            </div>
+            <span class="r-title">{{ r['name'] }}</span>
+            <span class="r-desc">{{ r['desc'] }}</span>
+            <span class="r-cap">100 عضو</span>
+        </div>
+        {% endfor %}
+    </div>
+    <div id="chatBox" class="shabik-room" style="display:none;">
+        <div class="room-hdr">
+            <div><span id="roomTitle"></span> <small id="onlineCount" style="background:#1a1a2e; color:#ffd700; padding:2px 7px; border-radius:10px; font-size:10px;">1</small></div>
+            <div style="display:flex; gap:5px;">
+                {% if user['role']=='owner' %}<button onclick="clearRoom()">🧹 تنظيف</button>{% endif %}
+                <button onclick="toggleOnline()">👥 المتواجدون</button>
+                <button onclick="leaveRoom()">🚪 خروج</button>
+            </div>
+        </div>
+        <div id="onlineDrawer" class="online-drawer"></div>
+        <div class="chat-window" id="chatWin"></div>
+        <div id="whisperBar" style="display:none; background:#240046; color:#ffd700; padding:5px 10px; font-size:11px; justify-content:space-between; align-items:center;">
+            <span>🤫 تهمس الآن لـ: <strong id="wName"></strong></span>
+            <button onclick="clearWhisper()" style="background:none; border:none; color:#ff4d8d; font-weight:bold; cursor:pointer;">✖ إلغاء</button>
+        </div>
+        <div class="room-tools">
+            <span class="tool-chip" onclick="sendAction('قام بصب القهوة للجميع ☕')">☕ قهوة</span>
+            <span class="tool-chip" onclick="sendAction('يرحّب بالجميع أجمل ترحيب 🌹')">🌹 ترحيب</span>
+            <span class="tool-chip" onclick="addEmoji('😂')">😂</span>
+            <span class="tool-chip" onclick="addEmoji('❤️')">❤️</span>
+            <span class="tool-chip" onclick="addEmoji('👑')">👑</span>
+            <span class="tool-chip" onclick="addEmoji('🔥')">🔥</span>
+            <span class="tool-chip" onclick="addEmoji('👏')">👏</span>
+        </div>
+        <div style="display:flex; gap:6px; padding:8px; background:#120e21;">
+            <input type="hidden" id="whisperTarget">
+            <input type="text" id="chatMsg" placeholder="اكتب رسالتك في الغرفة..." style="margin:0; border-color:#ff7b00;" onkeypress="if(event.key==='Enter') sendRoomMsg()">
+            <button onclick="sendRoomMsg()" class="btn-gold" style="margin:0; background:linear-gradient(90deg,#ff6d00,#ff9e00); color:#000;">إرسال</button>
+        </div>
+    </div>
+</div>
+
+<div id="friends" class="panel">
+    <div class="card-box">
+        <h4 style="color:#ffd700; margin-bottom:8px;">➕ إضافة صديق أو تصويت برمز PIN</h4>
+        <form action="/action_pin" method="POST" style="display:flex; gap:6px;">
+            <input type="text" name="pin" placeholder="أدخل رمز PIN" required style="margin:0;">
+            <select name="act" style="width:115px; margin:0;"><option value="friend">إضافة صديق</option><option value="vote">تصويت ⭐</option></select>
+            <button type="submit" class="btn-gold" style="margin:0;">تنفيذ</button>
+        </form>
+    </div>
+    <div class="card-box">
+        <h4 style="color:#ffd700; margin-bottom:8px;">قائمة الأصدقاء</h4>
+        {% for f in friends %}<div class="opt-row" style="padding:8px 0;"><span>{{ '♂' if f['gender']=='male' else '♀' }} {{ f['nickname'] }} ({{ f['pin'] }})</span><span style="color:#00f5d4;">{{ f['status'] }}</span></div>{% endfor %}
+    </div>
+</div>
+
+<div id="invite_box" class="panel">
+    <div class="card-box" style="text-align:center;">
+        <h4 style="color:#ffd700; margin-bottom:8px;">💌 دعوة الأصدقاء إلى شابك</h4>
+        <p style="font-size:12px; color:#ccc; margin-bottom:10px;">شارك رابط المنصة أو رمزك الشخصي (PIN: {{ user['pin'] }}) مع أصدقائك:</p>
+        <input type="text" id="inviteUrl" readonly style="text-align:center; color:#ffd700; font-weight:bold;">
+        <div style="display:flex; gap:8px;">
+            <button onclick="copyInvite()" class="btn-gold" style="flex:1;">📋 نسخ الرابط</button>
+            <button onclick="shareWhatsApp()" class="btn-gold" style="flex:1; background:#25d366; color:#000;">📲 مشاركة واتساب</button>
+        </div>
+    </div>
+</div>
+
+<div id="search_users" class="panel">
+    <div class="card-box">
+        <h4 style="color:#ffd700; margin-bottom:8px;">🔍 بحث عن أصدقاء جدد</h4>
+        {% for u in all_users %}{% if u['id'] != user['id'] %}
+        <div class="opt-row" style="padding:10px 0;">
+            <span>{{ '♂' if u['gender']=='male' else '♀' }} <strong>{{ u['nickname'] }}</strong> (PIN: {{ u['pin'] }})</span>
+            <form action="/action_pin" method="POST" style="margin:0;"><input type="hidden" name="pin" value="{{ u['pin'] }}"><input type="hidden" name="act" value="friend"><button type="submit" class="btn-gold" style="padding:4px 10px; font-size:11px;">➕ إضافة</button></form>
+        </div>
+        {% endif %}{% endfor %}
+    </div>
+</div>
+
+<div id="nearby_users" class="panel">
+    <div class="card-box">
+        <h4 style="color:#00b4d8; margin-bottom:8px;">📍 المتواجدون بالجوار الآن</h4>
+        {% for u in all_users %}{% if u['id'] != user['id'] %}
+        <div class="opt-row" style="padding:10px 0;">
+            <div><strong>{{ u['nickname'] }}</strong> <small style="color:#00f5d4;">({{ u['status'] }})</small><br><small style="color:#aaa;">{{ u['topic'] }}</small></div>
+            <form action="/action_pin" method="POST" style="margin:0;"><input type="hidden" name="pin" value="{{ u['pin'] }}"><input type="hidden" name="act" value="vote"><button type="submit" class="btn-gold" style="padding:4px 10px; font-size:11px;">⭐ تصويت</button></form>
+        </div>
+        {% endif %}{% endfor %}
+    </div>
+</div>
+
+<div id="wall" class="panel">
+    <div class="card-box">
+        <h4 style="color:#ffd700; margin-bottom:8px;">🖼️ أشهر الصور والجدار</h4>
+        <form action="/add_wall" method="POST" style="display:flex; gap:6px; margin-bottom:10px;">
+            <input type="text" name="comment" placeholder="اكتب بصمة جميلة..." required style="margin:0;">
+            <button type="submit" class="btn-gold" style="margin:0;">نشر</button>
+        </form>
+        {% for w in wall %}<div class="opt-row" style="padding:8px 0;"><span><strong style="color:#ffd700;">{{ w['author_name'] }}:</strong> {{ w['comment'] }}</span><small style="color:#888;">{{ w['created_at'] }}</small></div>{% endfor %}
+    </div>
+</div>
+<div id="pm" class="panel">
+    <div class="card-box">
+        <h4 style="color:#ffd700; margin-bottom:8px;">✉️ إرسال رسالة خاصة برمز PIN</h4>
+        <form action="/send_pm" method="POST">
+            <input type="text" name="pin" placeholder="رمز PIN للمستلم" required>
+            <input type="text" name="content" placeholder="نص الرسالة الخاصة..." required>
+            <button type="submit" class="btn-gold" style="width:100%;">إرسال الآن</button>
+        </form>
+    </div>
+    <div class="card-box">
+        <h4 style="color:#ffd700; margin-bottom:8px;">صندوق الرسائل الخاصة</h4>
+        {% for m in pms %}<div class="opt-row" style="padding:8px 0;"><span><strong style="color:#ffd700;">{{ m['sender_name'] }}:</strong> {{ m['content'] }}</span><small style="color:#888;">{{ m['created_at'] }}</small></div>{% endfor %}
+    </div>
+</div>
+
+<div id="fame" class="panel">
+    <div class="card-box">
+        <h4 style="color:#ffd700; margin-bottom:8px;">🏆 مشاهير شابك (أعلى النقاط)</h4>
+        {% for t in top_pts %}<div class="opt-row" style="padding:8px 0;"><span>{{ loop.index }}. {{ t['nickname'] }} ({{ t['pin'] }})</span><span style="color:#00f5d4;">{{ t['points'] }} نقطة</span></div>{% endfor %}
+    </div>
+    <div class="card-box">
+        <h4 style="color:#ffd700; margin-bottom:8px;">⚓ أغنى قباطنة أسطول شابك</h4>
+        {% for g in top_gold %}<div class="opt-row" style="padding:8px 0;"><span>{{ loop.index }}. {{ g['nickname'] }}</span><span style="color:#ffd700;">{{ g['gold'] }} ذهب</span></div>{% endfor %}
+    </div>
+</div>
+
+<div id="visitors" class="panel">
+    <div class="card-box">
+        <h4 style="color:#ffd700; margin-bottom:8px;">🔔 التنبيهات وآخر الزوار</h4>
+        {% for v in visitors %}<div class="opt-row" style="padding:8px 0;"><span>{{ '♂' if v['gender']=='male' else '♀' }} {{ v['nickname'] }}</span><span>PIN: {{ v['pin'] }}</span></div>{% else %}<p style="font-size:12px; color:#aaa;">لا يوجد زوار بعد</p>{% endfor %}
+    </div>
+</div>
+
+<div id="game" class="panel">
     <div style="border:2px solid #d4af37; border-radius:16px; overflow:hidden; margin-bottom:10px; box-shadow:0 10px 30px rgba(0,0,0,0.85);">
         <div style="background:linear-gradient(180deg,#3d220c,#1f1105); padding:8px 10px; display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #ffd700;">
             <div style="display:flex; align-items:center; gap:8px;">
@@ -649,103 +867,77 @@
         }).join('');
         win.scrollTop = win.scrollHeight;
     }
-    let selSlot = 0, hData = null;
-    function showHTab(id) { document.querySelectorAll('.h-sub').forEach(e=>e.style.display='none'); document.getElementById(id).style.display='block'; }
-    function openBoatMenu(s) {
-        selSlot = s; if(!hData) return;
-        const cur = hData.ships[s], nxt = cur + 1;
-        document.getElementById('mTitle').innerText = hData.boats[cur][0] + ' (مستوى ' + cur + ')';
-        const up = document.getElementById('mUpBtn');
-        if(hData.boats[nxt]) { up.style.display='block'; up.innerText = '⬆️ ترقية إلى ' + hData.boats[nxt][0] + ' (' + hData.boats[nxt][1] + ' ذهب)'; }
-        else { up.style.display='none'; }
-        document.getElementById('boatModal').style.display = 'flex';
-    }
-    function closeBoatMenu() { document.getElementById('boatModal').style.display = 'none'; }
-    function hamourAct(act, slot=0, tid=0) {
-        fetch('/hamour/api', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({act:act, slot:slot, target_id:tid})})
+    let nData = null, rAngle = 0, strikes = [], nBlasts = [];
+    function navalAct(act, extra={}) {
+        fetch('/naval/api', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.assign({act:act}, extra))})
         .then(r=>r.json()).then(d=>{
-            if(d.error) return; hData = d;
-            document.getElementById('hGold').innerText = d.gold;
-            document.getElementById('hTarget').innerText = d.target_fish;
-            document.getElementById('hFishBtn').innerText = d.fishing ? '⏸️ أوقف الصيد' : '🎣 ابدأ الصيد';
-            if(d.msg) document.getElementById('hNotice').innerText = d.msg;
-            // canvas mode
-            
-            document.getElementById('hBagList').innerHTML = Object.entries(d.prices).map(([f,p])=>`<div class="opt-row" style="padding:6px 0;"><span>🐟 ${f} (مخزون: ${d.bag[f]||0})</span><span style="color:#ffd700;">${p} ذهب</span></div>`).join('');
-            document.getElementById('hRankList').innerHTML = d.top.map((u,i)=>`<div class="opt-row" style="padding:6px 0;"><span>${i+1}. ${u.nickname} (🐋 ${u.whales})</span><span style="color:#ffd700;">${u.gold} ذهب</span></div>`).join('');
-            document.getElementById('hStealList').innerHTML = d.top.filter(u=>u.nickname!==myNick).map(u=>`<div class="opt-row" style="padding:6px 0;"><span>🚢 ${u.nickname}</span><button onclick="hamourAct('steal',0,${u.id})" class="btn-gold" style="padding:4px 10px; font-size:11px; background:#d90429; color:#fff;">🏴‍☠️ سرقة</button></div>`).join('');
+            if(d.error) return; nData = d;
+            document.getElementById('nGold').innerText = d.gold;
+            document.getElementById('nFleetName').innerText = d.fleet[d.tier].name + ' (مستوى ' + d.tier + ')';
+            document.getElementById('nWins').innerText = d.wins;
+            document.getElementById('nWhales').innerText = d.whales;
+            document.getElementById('nHpTxt').innerText = d.hp + '/' + d.max_hp;
+            document.getElementById('nHpBar').style.width = Math.min(100, (d.hp/d.max_hp)*100) + '%';
+            document.getElementById('nShTxt').innerText = d.shield + '%';
+            document.getElementById('nShBar').style.width = d.shield + '%';
+            if(d.msg) document.getElementById('nAlert').innerText = d.msg;
+            const nxt = d.fleet[d.tier+1];
+            const upBtn = document.getElementById('btnUpFleet');
+            if(nxt) { upBtn.style.display='block'; upBtn.innerText = '⬆️ ترقية: ' + nxt.name + ' (' + nxt.cost + ')'; }
+            else { upBtn.style.display='none'; }
+            const pBtn = document.getElementById('btnPatrol'), dBtn = document.getElementById('btnDeep');
+            if(d.rem > 0) { pBtn.disabled = dBtn.disabled = true; pBtn.innerText = '⏳ بالمهمة (' + d.rem + 'ث)'; dBtn.innerText = '📡 جاري المسح...'; }
+            else { pBtn.disabled = dBtn.disabled = false; pBtn.innerText = '📡 دورية سريعة (12ث)'; dBtn.innerText = '🐋 صيد الأعماق (25ث)'; }
+            document.getElementById('nTargetsList').innerHTML = d.leaders.filter(u=>u.nickname!==myNick).map(u=>`
+                <div class="opt-row" style="padding:8px 0;">
+                    <div><strong>${u.nickname}</strong> <small style="color:#00b4d8;">(درع ${u.shield}%)</small><br><small style="color:#ffd700;">💰 ${u.gold}</small></div>
+                    <button onclick="launchStrike(${u.id})" class="btn-gold" style="padding:5px 12px; font-size:11px; background:#d90429; color:#fff;">🚀 قصف صاروخي</button>
+                </div>`).join('') || '<p style="font-size:12px; color:#888;">لا يوجد أهداف معادية حالياً</p>';
+            document.getElementById('nLogsBox').innerHTML = d.logs.map(l=>`<div>• ${l}</div>`).join('') || 'سجل المعارك هادئ حالياً';
+            document.getElementById('nRankBox').innerHTML = d.leaders.map((u,i)=>`
+                <div class="opt-row" style="padding:7px 0;"><span>${i+1}. ${u.nickname} ${i===0?'⚓👑':''}</span><span style="color:#00f5d4; font-size:11px;">انتصارات: ${u.wins} | 💰 ${u.gold}</span></div>`).join('');
         });
     }
-    document.addEventListener('DOMContentLoaded', ()=>hamourAct('init'));
-
-    let rockets = [], blasts = [], shake = 0, waveT = 0;
-    const shipCoords = [{x:230,y:120},{x:195,y:165},{x:265,y:205}];
-    function fireWeapon(type) {
-        const enemy = hData && hData.top ? hData.top.find(u=>u.nickname!==myNick) : null;
-        hamourAct(type, 0, enemy ? enemy.id : 0);
-        rockets.push({x:230, y:120, tx:130+Math.random()*140, ty:75+Math.random()*40, type:type, p:0});
+    function launchStrike(tid) {
+        const ang = Math.random()*Math.PI*2, dist = 45 + Math.random()*40;
+        strikes.push({tx: 180+Math.cos(ang)*dist, ty: 110+Math.sin(ang)*dist, p: 0});
+        navalAct('strike', {target_id: tid});
     }
-    function startOcean() {
-        const cv = document.getElementById('oceanCanvas'); if(!cv) return;
+    function startRadar() {
+        const cv = document.getElementById('radarCanvas'); if(!cv) return;
         const ctx = cv.getContext('2d');
-        cv.onclick = e => {
-            const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)*(380/r.width), y = (e.clientY-r.top)*(270/r.height);
-            shipCoords.forEach((p, idx) => { if(Math.hypot(x-p.x, y-p.y) < 36) openBoatMenu(idx); });
-        };
-        function draw() {
-            waveT += 0.04; ctx.save();
-            if(shake > 0) { ctx.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake); shake *= 0.88; }
-            const sky = ctx.createLinearGradient(0,0,0,75); sky.addColorStop(0,'#2b0938'); sky.addColorStop(1,'#ff9e00');
-            ctx.fillStyle = sky; ctx.fillRect(0,0,380,75);
-            ctx.fillStyle = 'rgba(255,215,0,0.45)';
-            [30,65,105,310].forEach((px,i)=>{ ctx.fillRect(px,38,24,35); ctx.beginPath(); ctx.arc(px+12,38,12,Math.PI,0); ctx.fill(); });
-            const sea = ctx.createLinearGradient(0,70,0,270); sea.addColorStop(0,'#0077b6'); sea.addColorStop(1,'#023e8a');
-            ctx.fillStyle = sea; ctx.fillRect(0,70,380,200);
-            ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5;
-            for(let y=85; y<265; y+=22) { ctx.beginPath(); for(let x=0; x<=380; x+=20) ctx.lineTo(x, y+Math.sin(x*0.04+waveT+y)*2.5); ctx.stroke(); }
-            if(hData && hData.target_fish.includes('الحوت')) {
-                ctx.fillStyle = 'rgba(0,15,35,0.45)'; ctx.beginPath(); ctx.ellipse(180+Math.sin(waveT*0.5)*40, 145, 42, 13, 0, 0, Math.PI*2); ctx.fill();
+        function loop() {
+            rAngle += 0.035; ctx.clearRect(0,0,360,220);
+            ctx.strokeStyle = 'rgba(0,245,212,0.22)'; ctx.lineWidth = 1;
+            [35, 68, 100].forEach(r => { ctx.beginPath(); ctx.arc(180,110,r,0,Math.PI*2); ctx.stroke(); });
+            ctx.beginPath(); ctx.moveTo(80,110); ctx.lineTo(280,110); ctx.moveTo(180,10); ctx.lineTo(180,210); ctx.stroke();
+            const grad = ctx.createRadialGradient(180,110,5,180,110,100);
+            grad.addColorStop(0,'rgba(0,245,212,0.35)'); grad.addColorStop(1,'rgba(0,245,212,0)');
+            ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(180,110); ctx.arc(180,110,100,rAngle-0.5,rAngle); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(180,110,4,0,Math.PI*2); ctx.fill();
+            if(nData && nData.leaders) {
+                nData.leaders.slice(0,5).forEach((u,i)=>{
+                    if(u.nickname===myNick) return;
+                    const a = i*1.3 + 0.5, d = 40 + i*12;
+                    ctx.fillStyle = '#ff0054'; ctx.beginPath(); ctx.arc(180+Math.cos(a)*d, 110+Math.sin(a)*d, 3.5, 0, Math.PI*2); ctx.fill();
+                });
             }
-            const sand = ctx.createLinearGradient(0,70,150,270); sand.addColorStop(0,'#e9c46a'); sand.addColorStop(1,'#d4a373');
-            ctx.fillStyle = sand; ctx.beginPath(); ctx.moveTo(0,70); ctx.quadraticCurveTo(135,145,115,270); ctx.lineTo(0,270); ctx.fill();
-            ctx.fillStyle = '#6f4518'; ctx.fillRect(85,185,48,20); ctx.strokeStyle = '#ffd700'; ctx.strokeRect(85,185,48,20);
-            ctx.font = '24px serif'; ctx.fillText('🕌', 25, 115); ctx.fillText('🌴', 18, 175); ctx.fillText('🌴', 55, 235); ctx.fillText('📜', 330, 250);
-            const ships = hData ? hData.ships : [1,0,0];
-            ships.forEach((lv, i) => {
-                const p = shipCoords[i], bob = Math.sin(waveT+i)*3;
-                if(lv === 0) {
-                    ctx.strokeStyle = 'rgba(255,215,0,0.6)'; ctx.setLineDash([4,4]); ctx.strokeRect(p.x-26, p.y-16, 52, 32); ctx.setLineDash([]);
-                    ctx.fillStyle = '#ffd700'; ctx.font = '11px Tahoma'; ctx.fillText('+ سفينة '+(i+1), p.x-22, p.y+4);
-                } else {
-                    if(selSlot === i) { ctx.strokeStyle = '#00f5d4'; ctx.lineWidth = 1.5; ctx.strokeRect(p.x-32, p.y-22+bob, 64, 42); }
-                    ctx.fillStyle = lv>=8 ? '#1b263b' : (lv>=5 ? '#d90429' : '#f8f9fa');
-                    ctx.beginPath(); ctx.ellipse(p.x, p.y+bob, 24+lv, 8+lv*0.4, 0, 0, Math.PI*2); ctx.fill();
-                    ctx.fillStyle = '#ffd700'; ctx.fillRect(p.x-8, p.y-9+bob, 16, 7);
-                    ctx.fillStyle = '#06d6a0'; ctx.fillRect(p.x-18, p.y-17+bob, 36, 3);
-                    ctx.fillStyle = '#fff'; ctx.font = '10px Tahoma'; ctx.fillText(hData.boats[lv][0], p.x-22, p.y+21+bob);
-                }
+            strikes.forEach((s, idx)=>{
+                s.p += 0.06; const cx = 180+(s.tx-180)*s.p, cy = 110+(s.ty-110)*s.p;
+                ctx.strokeStyle = '#ff9e00'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(180,110); ctx.lineTo(cx,cy); ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx,cy,3,0,Math.PI*2); ctx.fill();
+                if(s.p >= 1) { nBlasts.push({x:s.tx, y:s.ty, r:4, a:1}); strikes.splice(idx,1); }
             });
-            rockets.forEach((rk, idx) => {
-                rk.p += 0.05; const cx = rk.x+(rk.tx-rk.x)*rk.p, cy = rk.y+(rk.ty-rk.y)*rk.p - Math.sin(rk.p*Math.PI)*45;
-                ctx.fillStyle = rk.type==='missile' ? '#ff0054' : '#ff9e00'; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI*2); ctx.fill();
-                if(rk.p >= 1) { blasts.push({x:rk.tx, y:rk.ty, r:8, a:1}); shake = 12; rockets.splice(idx, 1); }
+            nBlasts.forEach((b, idx)=>{
+                b.r += 1.5; b.a -= 0.03;
+                ctx.strokeStyle = `rgba(255,77,109,${b.a})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.stroke();
+                if(b.a <= 0) nBlasts.splice(idx,1);
             });
-            blasts.forEach((b, idx) => {
-                b.r += 2.2; b.a -= 0.03;
-                ctx.fillStyle = `rgba(255,100,0,${b.a})`; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.fill();
-                ctx.fillStyle = `rgba(20,20,20,${b.a*0.8})`; ctx.beginPath(); ctx.arc(b.x, b.y-b.r*0.6, b.r*0.7, 0, Math.PI*2); ctx.fill();
-                if(b.a <= 0) blasts.splice(idx, 1);
-            });
-            ctx.restore(); requestAnimationFrame(draw);
+            requestAnimationFrame(loop);
         }
-        draw();
+        loop();
     }
-    document.addEventListener('DOMContentLoaded', startOcean);
-
-    function gameAct(act, lvl=1) {
-        fetch('/game_action', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:act, level:lvl})})
-        .then(r => r.json()).then(d => { if(d.error) alert(d.error); else { document.getElementById('goldVal').innerText = d.gold; document.getElementById('shipName').innerText = d.ship; } });
-    }
+    document.addEventListener('DOMContentLoaded', ()=>{ navalAct('init'); startRadar(); setInterval(()=>{ if(nData && nData.rem > 0) navalAct('init'); }, 3000); });
 </script>
 </body>
 </html>

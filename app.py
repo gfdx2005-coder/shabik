@@ -1,3 +1,4 @@
+from naval_war import naval_bp
 from hamour_game import hamour_bp
 import os, sqlite3, random
 from datetime import datetime
@@ -214,6 +215,8 @@ def err500(e):
     return "<pre>" + traceback.format_exc() + "</pre>", 500
 
 app.register_blueprint(hamour_bp)
+
+app.register_blueprint(naval_bp)
 
 if __name__ == '__main__':
     socketio.run(app, host='0.0.0.0', port=5000)
