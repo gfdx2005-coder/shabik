@@ -67,7 +67,7 @@
         </div>
         <div style="padding:10px 14px; border-top:1px solid #2a2a4a; display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:12px; color:#aaa;">المستوى والأوسمة:</span>
-            <span style="font-size:16px;">{{ badges }}</span>
+            <span style="font-size:16px;">{{ '☀️☀️☀️ (قمة الأوسمة)' if user['points']>=1000 else ('🌙🌙 (نخبة)' if user['points']>=300 else '⭐⭐⭐ (نجم نشط)') }}</span>
         </div>
     </div>
     <div class="card-box">
