@@ -66,7 +66,7 @@
     <div class="tab-btn active" onclick="openPanel('profile', this)">ملفي</div>
     <div class="tab-btn" onclick="openPanel('rooms', this)">الرومات (15)</div>
     <div class="tab-btn" onclick="openPanel('friends', this)">الأصدقاء والخاص</div>
-    <div class="tab-btn" onclick="openPanel('hamoor', this)">هامور شابك</div>
+    <div class="tab-btn" onclick="openPanel('hamoor', this)">أسطول شابك</div>
     {% if user['role'] == 'owner' %}
     <div class="tab-btn" onclick="openPanel('ownerPanel', this)" style="color:#d90429;">لوحة المالك</div>
     {% endif %}
@@ -193,7 +193,7 @@
 </div>
 <div id="hamoor" class="panel">
     <div class="sea-arena">
-        <h3 style="margin:0 0 10px;">هامور شابك</h3>
+        <h3 style="margin:0 0 10px;">أسطول شابك</h3>
         <div class="gold-pill">الذهب: <span id="goldVal">{{ user['gold'] }}</span></div>
         <div class="ship-display" id="shipEmoji">{{ ships[user['ship_level']]['icon'] }}</div>
         <div id="shipTitle" style="font-weight:bold; margin-bottom:10px;">{{ ships[user['ship_level']]['name'] }}</div>
