@@ -5,7 +5,7 @@ from flask_socketio import SocketIO, emit, join_room
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
-app = Flask(__name__)
+app = Flask(__name__); app.config['PROPAGATE_EXCEPTIONS'] = True
 app.config['SECRET_KEY'] = 'shabik_classic_kali_final_2026'
 app.config['UPLOAD_FOLDER'] = 'static/uploads'
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
