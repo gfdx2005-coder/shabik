@@ -61,7 +61,7 @@
             {% if user['avatar'] and user['avatar'] != 'default.png' %}<img src="/static/uploads/{{ user['avatar'] }}" class="avatar-img">{% else %}<div class="avatar-img">{% if user['role']=='owner' %}👑{% elif user['gender']=='female' %}👩🏻‍💼{% else %}🧔🏻‍♂️{% endif %}</div>{% endif %}
             <div>
                 <h3 style="color:#ffd700; margin-bottom:4px;">{{ user['nickname'] }} {% if user['role']=='owner' %}👑{% endif %}</h3>
-                <p style="font-size:12px; color:#ccc; margin-bottom:4px;">{{ user['bio'] }}</p>
+                <p style="font-size:12px; color:#ccc; margin-bottom:4px;">{{ user['topic'] }}</p>
                 <span style="font-size:12px; color:#00f5d4; font-weight:bold;">النقاط: {{ user['points'] }}</span>
             </div>
         </div>
@@ -74,7 +74,7 @@
         <h4 style="color:#ffd700; margin-bottom:10px;">تعديل الملف الشخصي</h4>
         <form action="/update_profile" method="POST" enctype="multipart/form-data">
             <input type="text" name="nickname" value="{{ user['nickname'] }}" placeholder="الاسم المستعار">
-            <input type="text" name="bio" value="{{ user['bio'] }}" placeholder="الحالة الشخصية">
+            <input type="text" name="bio" value="{{ user['topic'] }}" placeholder="الحالة الشخصية">
             <div style="display:flex; gap:8px;">
                 <select name="gender"><option value="male" {{ 'selected' if user['gender']=='male' }}>ذكر (♂)</option><option value="female" {{ 'selected' if user['gender']=='female' }}>أنثى (♀)</option></select>
                 <select name="status"><option value="متصل">متصل</option><option value="مشغول">مشغول</option><option value="بالخارج">بالخارج</option></select>
@@ -91,7 +91,7 @@
             <input type="text" name="comment" placeholder="اترك بصمة جميلة..." required style="margin:0;">
             <button type="submit" class="btn-gold" style="margin:0;">نشر</button>
         </form>
-        {% for w in wall %}<div class="shop-row"><span><strong style="color:#ffd700;">{{ w['nickname'] }}:</strong> {{ w['comment'] }}</span><small style="color:#888;">{{ w['timestamp'] }}</small></div>{% endfor %}
+        {% for w in wall %}<div class="shop-row"><span><strong style="color:#ffd700;">{{ w['author_name'] }}:</strong> {{ w['comment'] }}</span><small style="color:#888;">{{ w['created_at'] }}</small></div>{% endfor %}
     </div>
 </div>
 <div id="rooms" class="panel">
