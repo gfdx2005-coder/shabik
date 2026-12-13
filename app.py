@@ -52,7 +52,7 @@ ROOMS = [
 
 @app.route('/')
 def index():
-    return redirect('/dashboard') if 'user_id' in session else render_template('index.html')
+    return redirect('/dashboard') if 'user_id' in session else render_template('login.html')
 
 @app.route('/register', methods=['POST'])
 def register():
