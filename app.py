@@ -9,7 +9,7 @@ app = Flask(__name__)
 app.secret_key = 'shabik_royal_secret_key_2026'
 app.config['UPLOAD_FOLDER'] = 'static/uploads'
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
-socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')
+socketio = SocketIO(app, cors_allowed_origins="*")
 
 DB_NAME = 'shabik_v2.db'
 def get_db():
