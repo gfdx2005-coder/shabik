@@ -121,7 +121,7 @@
         {% for r in rooms %}
         <div class="room-item" style="background:{{ r['bg'] }}; border:1.5px solid {{ r['border'] }};" onclick="joinRoom({{ r['id'] }}, '{{ r['name'] }}')">
             <div style="font-size:28px; margin-bottom:5px; animation:pulseGold 2s infinite;">
-                {{ '🏰' if r['svg']=='center' else ('🕋' if r['svg']=='west' else ('🌊' if r['svg']=='east' else ('⛰️' if r['svg']=='south' else ('🏜️' if r['svg']=='north' else ('🌴' if r['svg']=='emblem' else ('✒️' if r['svg']=='poem' else ('☕' if r['svg']=='coffee' else ('⚡' if r['svg']=='bolt' else ('🌙' if r['svg']=='night' else ('🔥' if r['svg']=='fire' else ('🧠' if r['svg']=='bulb' else ('🎯' if r['svg']=='star' else ('❤️' if r['svg']=='heart' else '👑')))))))))))))) }}
+👑
             </div>
             <span class="r-title">{{ r['name'] }}</span>
             <span class="r-desc">{{ r['desc'] }}</span>
