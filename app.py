@@ -117,21 +117,21 @@ def dashboard():
     players = conn.execute("SELECT id, nickname, pin, gender, gold, ship_level, weapon_power, is_banned FROM users WHERE id != ?", (session['user_id'],)).fetchall()
     conn.close()
     rooms = [
-    {"id": 1, "name": "ديوان جيل الطيبين", "desc": "ملتقى الأوفياء وذاكرة الأيام الجميلة", "icon": "👑"},
-    {"id": 2, "name": "أهل الشمال", "desc": "نارهم حيّة ودلالهم مبهرة للضيف قبل النداء", "icon": "🔥"},
-    {"id": 3, "name": "أهل الجنوب", "desc": "فزعتهم سابقة وعهدهم وثيق لا يلين", "icon": "⛰️"},
-    {"id": 4, "name": "أهل الغربية", "desc": "ترحيبهم يأسر الخاطر ومجالسهم عامرة بالأنس", "icon": "🌊"},
-    {"id": 5, "name": "أهل الشرقية", "desc": "أياديهم ممدودة بالسخاء وصدورهم أوسع من البحر", "icon": "⚓"},
-    {"id": 6, "name": "أهل الوسطى", "desc": "كلمتهم سيف ومجلسهم عامر بالعز والمهابة", "icon": "🌴"},
-    {"id": 7, "name": "شعر وخواطر", "desc": "واحة القوافي وبوح المشاعر الأصيلة", "icon": "✒️"},
-    {"id": 8, "name": "سوالف", "desc": "سمر النشامى وأطيب العلوم بلا تكلف", "icon": "☕"},
-    {"id": 9, "name": "روم الأسرع", "desc": "تحدي الكتابة السريعة مع البوت لجمع النقاط", "icon": "⚡"},
-    {"id": 10, "name": "السهرانين", "desc": "لمة حبايب آخر الليل وسكون السهر", "icon": "🌙"},
-    {"id": 11, "name": "شبة الضو", "desc": "سوالف السمر وعبق القهوة والهيل", "icon": "🪵"},
-    {"id": 12, "name": "روم الألغاز والذكاء", "desc": "ألغاز وأسئلة البوت لمضاعفة رصيدك", "icon": "🧠"},
-    {"id": 13, "name": "روم الحظ والمضاعفة", "desc": "تحديات الأرقام السريعة لرفع أوسمتك", "icon": "🎯"},
-    {"id": 14, "name": "همس المشاعر", "desc": "مساحة هادئة للكلمات الراقية", "icon": "✨"},
-    {"id": 15, "name": "ديوانية القمة", "desc": "مجلس النخبة وكبار الشخصيات", "icon": "💎"}
+    {"id": 1, "name": "ديوان جيل الطيبين", "desc": "ملتقى الأوفياء وذاكرة الأيام الجميلة", "bg": "linear-gradient(135deg, #1a1a2e, #16213e)", "border": "#ffd700", "svg": "royal"},
+    {"id": 2, "name": "أهل الشمال", "desc": "نارهم حيّة ودلالهم مبهرة للضيف قبل النداء", "bg": "linear-gradient(135deg, #3b0d11, #6a1b1a)", "border": "#ff9f1c", "svg": "north"},
+    {"id": 3, "name": "أهل الجنوب", "desc": "فزعتهم سابقة وعهدهم وثيق لا يلين", "bg": "linear-gradient(135deg, #0b3d2e, #145a32)", "border": "#52b788", "svg": "south"},
+    {"id": 4, "name": "أهل الغربية", "desc": "ترحيبهم يأسر الخاطر ومجالسهم عامرة بالأنس", "bg": "linear-gradient(135deg, #03045e, #0077b6)", "border": "#90e0ef", "svg": "west"},
+    {"id": 5, "name": "أهل الشرقية", "desc": "أياديهم ممدودة بالسخاء وصدورهم أوسع من البحر", "bg": "linear-gradient(135deg, #003554, #006494)", "border": "#00b4d8", "svg": "east"},
+    {"id": 6, "name": "أهل الوسطى", "desc": "كلمتهم سيف ومجلسهم عامر بالعز والمهابة", "bg": "linear-gradient(135deg, #1b4332, #2d6a4f)", "border": "#d4af37", "svg": "center"},
+    {"id": 7, "name": "شعر وخواطر", "desc": "واحة القوافي وبوح المشاعر الأصيلة", "bg": "linear-gradient(135deg, #240046, #3c096c)", "border": "#e0aaff", "svg": "poem"},
+    {"id": 8, "name": "سوالف", "desc": "سمر النشامى وأطيب العلوم بلا تكلف", "bg": "linear-gradient(135deg, #3d2616, #5c3a21)", "border": "#ddb892", "svg": "coffee"},
+    {"id": 9, "name": "روم الأسرع", "desc": "تحدي الكتابة السريعة مع البوت لجمع النقاط", "bg": "linear-gradient(135deg, #370617, #6a040f)", "border": "#ffba08", "svg": "bot"},
+    {"id": 10, "name": "السهرانين", "desc": "لمة حبايب آخر الليل وسكون السهر", "bg": "linear-gradient(135deg, #0d1b2a, #1b263b)", "border": "#e0e1dd", "svg": "night"},
+    {"id": 11, "name": "شبة الضو", "desc": "سوالف السمر وعبق القهوة والهيل", "bg": "linear-gradient(135deg, #4a151b, #7f2529)", "border": "#f48c06", "svg": "north"},
+    {"id": 12, "name": "روم الألغاز والذكاء", "desc": "ألغاز وأسئلة البوت لمضاعفة رصيدك", "bg": "linear-gradient(135deg, #10002b, #240046)", "border": "#c77dff", "svg": "bot"},
+    {"id": 13, "name": "روم الحظ والمضاعفة", "desc": "تحديات الأرقام السريعة لرفع أوسمتك", "bg": "linear-gradient(135deg, #2b193d, #482866)", "border": "#ffd166", "svg": "bot"},
+    {"id": 14, "name": "همس المشاعر", "desc": "مساحة هادئة للكلمات الراقية", "bg": "linear-gradient(135deg, #3c1642, #591f61)", "border": "#ff85a1", "svg": "poem"},
+    {"id": 15, "name": "ديوانية القمة", "desc": "مجلس النخبة وكبار الشخصيات", "bg": "linear-gradient(135deg, #141414, #2b2b2b)", "border": "#ffd700", "svg": "royal"}
 ]
     return render_template('dashboard.html', user=user, friends=friends, wall=wall, pms=pms, rooms=rooms, ships=SHIPS, players=players)
 
