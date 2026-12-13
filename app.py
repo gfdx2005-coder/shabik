@@ -155,6 +155,17 @@ def room_api(rid):
     c.commit(); c.close()
     return jsonify({'msgs': msgs, 'online': list(room_online.get(rid, {}).values())})
 
+@app.route('/api/room/<int:rid>/clear', methods=['POST'])
+def clear_room(rid):
+    if 'user_id' not in session: return jsonify({'ok': False})
+    c = get_db()
+    u = c.execute("SELECT role FROM users WHERE id=?", (session['user_id'],)).fetchone()
+    if u and u['role'] == 'owner':
+        c.execute("DELETE FROM messages WHERE room_id=?", (rid,))
+        c.commit()
+    c.close()
+    return jsonify({'ok': True})
+
 @app.route('/send_pm', methods=['POST'])
 def send_pm():
     if 'user_id' not in session: return redirect('/')
