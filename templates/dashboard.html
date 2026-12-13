@@ -65,9 +65,9 @@
 
 <div id="profile" class="panel active">
     <div class="profile-card">
-        {% if user['cover'] and user['cover'] != 'cover.png' %}<img src="/static/uploads/{{ user['cover'] }}" class="cover-photo">{% else %}<div class="cover-photo"></div>{% endif %}
+        {% if user['cover'] and user['cover'] != 'cover.png?v=2' %}<img src="/static/uploads/{{ user['cover'] }}" class="cover-photo">{% else %}<div class="cover-photo"></div>{% endif %}
         <div class="avatar-box">
-            {% if user['avatar'] and user['avatar'] != 'default.png' %}<img src="/static/uploads/{{ user['avatar'] }}" class="avatar-img">{% else %}<div class="avatar-img">{% if user['role']=='owner' %}👑{% elif user['gender']=='female' %}👩🏻‍💼{% else %}🧔🏻‍♂️{% endif %}</div>{% endif %}
+            {% if user['avatar'] and user['avatar'] != 'default.png?v=2' %}<img src="/static/uploads/{{ user['avatar'] }}" class="avatar-img">{% else %}<div class="avatar-img">{% if user['role']=='owner' %}👑{% elif user['gender']=='female' %}👩🏻‍💼{% else %}🧔🏻‍♂️{% endif %}</div>{% endif %}
             <div style="flex:1;">
                 <h3 style="color:#ffd700;">{{ user['nickname'] }} {% if user['role']=='owner' %}👑{% endif %} {{ '🔒' if user['is_locked'] else '' }}</h3>
                 <p style="font-size:12px; color:#ccc; margin:3px 0;">{{ user['topic'] }}</p>
@@ -1130,7 +1130,7 @@ function navalAct(act, extra={}) {
         document.getElementById('nFleetShop').innerHTML = Object.entries(d.fleet).map(([lv, info]) => {
                 const l = parseInt(lv), owned = d.tier >= l;
                 return `<div style="background:#0f172a; border:1px solid ${owned?'#10b981':'#334155'}; border-radius:10px; padding:6px; text-align:center;">
-                    <img src="/static/naval/ship_${l}.png" style="width:100%; height:48px; object-fit:cover; border-radius:6px; margin-bottom:4px;">
+                    <img src="/static/naval/ship_${l}.png?v=2" style="width:100%; height:48px; object-fit:cover; border-radius:6px; margin-bottom:4px;">
                     <div style="font-size:11px; color:#ffd700; font-weight:bold;">${info.name}</div>
                     <div style="font-size:9px; color:#94a3b8; margin:2px 0;">HP: ${info.hp} | عائد: ${info.yield}</div>
                     ${owned ? '<div style="font-size:10px; color:#10b981; font-weight:bold;">✅ مملوكة</div>' : `<button onclick="navalAct('upgrade',{tier:${l}})" class="btn-gold" style="width:100%; padding:4px; font-size:10px;">شراء (${info.cost})</button>`}
