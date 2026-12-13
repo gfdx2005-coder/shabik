@@ -111,6 +111,10 @@ def dashboard():
     if 'user_id' not in session: return redirect(url_for('index'))
     conn = get_db()
     user = conn.execute("SELECT * FROM users WHERE id = ?", (session['user_id'],)).fetchone()
+    if not user:
+        conn.close()
+        session.clear()
+        return redirect('/')
     friends = conn.execute("SELECT u.* FROM users u JOIN friends f ON u.id = f.friend_id WHERE f.user_id = ?", (session['user_id'],)).fetchall()
     wall = conn.execute("SELECT * FROM wall_posts WHERE profile_id = ? ORDER BY id DESC LIMIT 15", (session['user_id'],)).fetchall()
     pms = conn.execute("SELECT * FROM private_msgs WHERE receiver_id = ? OR sender_id = ? ORDER BY id DESC LIMIT 30", (session['user_id'], session['user_id'])).fetchall()
@@ -356,5 +360,6 @@ def handle_broadcast(data):
         for r in range(1, 16):
             emit('incoming_msg', {'nickname': 'إذاعة المالك (مغلق س)', 'gender': 'male', 'role': 'owner', 'points': 999999, 'content': data.get('text').strip(), 'timestamp': datetime.now().strftime("%H:%M")}, room=str(r))
 
+init_db()
 if __name__ == '__main__':
     socketio.run(app, host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
