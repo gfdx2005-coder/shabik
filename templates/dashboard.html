@@ -6,47 +6,40 @@
     <title>ش - الرئيسية</title>
     <script src="https://cloudflare.com"></script>
     <style>
-        body { font-family: Tahoma, Arial, sans-serif; margin: 0; background: #e5e5e5; color: #222; }
-        .top-header { background: linear-gradient(90deg, #4a0e4e, #800080); color: #fff; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; }
-        .tabs-bar { display: flex; background: #fff; border-bottom: 2px solid #800080; overflow-x: auto; }
-        .tab-btn { flex: 1; padding: 10px 6px; text-align: center; font-weight: bold; cursor: pointer; font-size: 12px; border-left: 1px solid #eee; white-space: nowrap; }
-        .tab-btn.active { background: #800080; color: #fff; }
-        .panel { display: none; padding: 12px; max-width: 750px; margin: auto; }
-        .panel.active { display: block; }
-        .classic-profile { background: #fff; border: 1px solid #b5b5b5; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .cover-area { height: 110px; background-color: #9e9e9e; background-size: cover; background-position: center; }
-        .p-bar { background: #555; color: #fff; padding: 5px 10px; display: flex; justify-content: space-between; font-size: 12px; }
-        .p-info-row { display: flex; padding: 10px; align-items: center; gap: 12px; border-bottom: 1px solid #ddd; background: #fff; }
-        .classic-avatar { width: 68px; height: 68px; border: 1px solid #999; object-fit: cover; background: #f0f0f0; }
-        .ranks-bar { background: #f9f9f9; padding: 6px 12px; border-bottom: 1px solid #ddd; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
-        .gender-male { color: #0088cc; font-weight: bold; font-size: 14px; margin-left: 4px; }
-        .gender-female { color: #e83e8c; font-weight: bold; font-size: 14px; margin-left: 4px; }
-        @keyframes rotateSun { 100% { transform: rotate(360deg); } }
-        @keyframes glowPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
-        .sun-anim { display: inline-block; animation: rotateSun 7s linear infinite; }
-        .crown-anim { display: inline-block; animation: glowPulse 1.5s infinite; }
-        .star-anim { display: inline-block; animation: glowPulse 2.2s infinite; }
-        .rooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
-        @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
-@keyframes steam { 0% { opacity: 0.2; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } 100% { opacity: 0.2; transform: translateY(-7px); } }
-@keyframes waveMove { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
-@keyframes pulseGold { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 3px gold); } 50% { transform: scale(1.1); filter: drop-shadow(0 0 8px gold); } }
-.room-item { padding: 14px 8px; border-radius: 14px; text-align: center; cursor: pointer; box-shadow: 0 6px 15px rgba(0,0,0,0.28); transition: 0.25s; color: #fff; position: relative; overflow: hidden; }
-.room-item:hover { transform: translateY(-3px); }
-.r-svg { width: 42px; height: 42px; margin: 0 auto 6px; display: block; }
-.r-title { font-weight: bold; font-size: 14px; color: #ffd700; display: block; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
-.r-desc { font-size: 10px; color: #f1f1f1; display: block; margin: 5px 0 8px; line-height: 1.4; }
-.r-cap { font-size: 10px; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,215,0,0.4); color: #ffd700; padding: 2px 10px; border-radius: 12px; display: inline-block; }
-.chat-window { background: #fff; border: 1px solid #b5b5b5; height: 300px; overflow-y: auto; padding: 10px; margin-bottom: 8px; }
-        .chat-msg { padding: 5px 0; border-bottom: 1px solid #eee; font-size: 13px; }
-        .sea-arena { background: linear-gradient(180deg, #0f2027 0%, #203a43 45%, #2c5364 65%, #d4a373 65%, #faedcd 100%); border-radius: 8px; padding: 15px; color: #fff; border: 2px solid #d4af37; text-align: center; }
-        .gold-pill { background: rgba(0,0,0,0.75); border: 1px solid #ffd700; color: #ffd700; padding: 6px 16px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 10px; }
-        .ship-display { font-size: 55px; margin: 10px 0; }
-        .btn-gold { background: linear-gradient(180deg, #ffd700, #e0a800); color: #000; border: none; padding: 8px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; margin: 4px; font-size: 12px; }
-        .shop-card { background: #fff; color: #222; border-radius: 4px; padding: 10px; margin-top: 10px; text-align: right; border: 1px solid #ccc; }
-        .shop-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 13px; }
-        .flash-msg { background: #ffd166; color: #000; padding: 8px; text-align: center; font-weight: bold; font-size: 13px; }
-    </style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #0f0c29; color: #f1f1f1; margin: 0; padding: 0; }
+    .top-bar { background: linear-gradient(90deg, #1a1a2e, #240046); color: #ffd700; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; border-bottom: 1.5px solid #ffd700; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+    .nav-tabs { display: flex; background: #16162a; border-bottom: 1px solid #3c096c; overflow-x: auto; }
+    .tab-btn { flex: 1; padding: 12px 6px; border: none; background: transparent; color: #ccc; font-weight: bold; font-size: 12px; cursor: pointer; white-space: nowrap; transition: 0.2s; }
+    .tab-btn.active { background: linear-gradient(180deg, #5a189a, #3c096c); color: #ffd700; border-bottom: 2px solid #ffd700; }
+    .panel { display: none; padding: 12px; max-width: 650px; margin: auto; }
+    .panel.active { display: block; }
+    .profile-card { background: linear-gradient(145deg, #1a1a2e, #16213e); border: 1.5px solid #ffd700; border-radius: 16px; overflow: hidden; margin-bottom: 14px; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+    .cover-photo { width: 100%; height: 140px; object-fit: cover; background: linear-gradient(135deg, #240046, #7b2cbf, #ffd700); display: block; }
+    .avatar-box { display: flex; align-items: center; padding: 12px 15px; gap: 14px; margin-top: -35px; position: relative; }
+    .avatar-img { width: 78px; height: 78px; border-radius: 50%; border: 3px solid #ffd700; background: #1a1a2e; object-fit: cover; box-shadow: 0 0 15px rgba(255,215,0,0.5); }
+    .gender-male { color: #00b4d8; font-weight: bold; }
+    .gender-female { color: #ff4d8d; font-weight: bold; }
+    .rooms-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+    @keyframes steam { 0% { opacity: 0.2; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } 100% { opacity: 0.2; transform: translateY(-7px); } }
+    @keyframes waveMove { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+    @keyframes pulseGold { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 3px gold); } 50% { transform: scale(1.1); filter: drop-shadow(0 0 8px gold); } }
+    .room-item { padding: 14px 8px; border-radius: 14px; text-align: center; cursor: pointer; box-shadow: 0 6px 15px rgba(0,0,0,0.4); transition: 0.25s; color: #fff; position: relative; overflow: hidden; }
+    .room-item:hover { transform: translateY(-3px); }
+    .r-svg { width: 42px; height: 42px; margin: 0 auto 6px; display: block; }
+    .r-title { font-weight: bold; font-size: 14px; color: #ffd700; display: block; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
+    .r-desc { font-size: 10px; color: #f1f1f1; display: block; margin: 5px 0 8px; line-height: 1.4; }
+    .r-cap { font-size: 10px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,215,0,0.5); color: #ffd700; padding: 2px 10px; border-radius: 12px; display: inline-block; }
+    .chat-window { background: #16162a; border: 1px solid #3c096c; height: 310px; overflow-y: auto; padding: 10px; margin-bottom: 8px; border-radius: 10px; color: #fff; }
+    .chat-msg { padding: 6px 0; border-bottom: 1px solid #242442; font-size: 13px; }
+    .sea-arena { background: linear-gradient(180deg, #0b192c, #1e3e62); color: #fff; padding: 15px; border-radius: 14px; text-align: center; border: 1.5px solid #ffd700; }
+    .gold-pill { background: rgba(0,0,0,0.5); border: 1.5px solid #ffd700; color: #ffd700; padding: 6px 20px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 10px; }
+    .ship-display { font-size: 55px; margin: 10px 0; }
+    .btn-gold { background: linear-gradient(90deg, #ffd700, #ffb703); color: #000; border: none; padding: 9px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; margin: 3px; }
+    .shop-card { background: #1a1a2e; color: #f1f1f1; border: 1px solid #3c096c; border-radius: 10px; padding: 12px; margin-top: 12px; text-align: right; }
+    .shop-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #2a2a4a; font-size: 13px; }
+    input, select { background: #121225 !important; color: #fff !important; border: 1px solid #5a189a !important; border-radius: 8px !important; }
+</style>
 </head>
 <body>
 {% with messages = get_flashed_messages() %}
@@ -68,7 +61,7 @@
     <div class="tab-btn" onclick="openPanel('friends', this)">الأصدقاء والخاص</div>
     <div class="tab-btn" onclick="openPanel('hamoor', this)">أسطول شابك</div>
     {% if user['role'] == 'owner' %}
-    <div class="tab-btn" onclick="openPanel('ownerPanel', this)" style="color:#d90429;">لوحة المالك</div>
+    <div class="tab-btn" onclick="openPanel('ownerPanel', this)" style="color:#ffd700;">لوحة المالك</div>
     {% endif %}
 </div>
 <div id="profile" class="panel active">
@@ -115,7 +108,7 @@
             </div>
             <div style="font-size:12px; margin-bottom:6px;"><label>الصورة الشخصية:</label><input type="file" name="avatar" accept="image/*"></div>
             <div style="font-size:12px; margin-bottom:8px;"><label>صورة خلفية الملف:</label><input type="file" name="cover_img" accept="image/*"></div>
-            <button type="submit" style="width:100%; padding:10px; background:#800080; color:#fff; border:none; border-radius:4px; font-weight:bold;">حفظ التعديلات</button>
+            <button type="submit" style="width:100%; padding:10px; background:linear-gradient(90deg,#7b2cbf,#ff2a85); color:#fff; border-radius:8px; font-weight:bold; border:none; border-radius:4px; font-weight:bold;">حفظ التعديلات</button>
         </form>
         {% if user['role'] != 'owner' %}
         <form action="/change_pin" method="POST" style="padding:12px; background:#fafafa; border-bottom:1px solid #ddd;">
@@ -130,7 +123,7 @@
             <h4 style="margin:0 0 8px; color:#800080;">جدار البروفايل (بصمة الزوار)</h4>
             <form action="/post_wall" method="POST" style="display:flex; gap:5px; margin-bottom:10px;">
                 <input type="text" name="content" placeholder="اترك بصمة..." required style="flex:1; padding:8px; border:1px solid #ccc;">
-                <button type="submit" style="padding:8px 15px; background:#800080; color:#fff; border:none;">نشر</button>
+                <button type="submit" style="padding:8px 15px; background:linear-gradient(90deg,#7b2cbf,#ff2a85); color:#fff; border-radius:8px; font-weight:bold; border:none;">نشر</button>
             </form>
             {% for w in wall %}<div style="padding:6px; border-bottom:1px solid #eee; font-size:13px;"><strong>{{ w['author_name'] }}:</strong> {{ w['content'] }}</div>{% endfor %}
         </div>
@@ -164,16 +157,16 @@
         <div class="chat-window" id="chatWindow"></div>
         <div style="display:flex; gap:5px;">
             <input type="text" id="chatInput" placeholder="اكتب رسالتك..." style="flex:1; padding:10px; border:1px solid #ccc;" onkeypress="if(event.key==='Enter') sendChat()">
-            <button onclick="sendChat()" style="padding:10px 18px; background:#800080; color:#fff; border:none;">إرسال</button>
+            <button onclick="sendChat()" style="padding:10px 18px; background:linear-gradient(90deg,#7b2cbf,#ff2a85); color:#fff; border-radius:8px; font-weight:bold; border:none;">إرسال</button>
         </div>
     </div>
 </div>
 <div id="friends" class="panel">
     <form action="/add_friend" method="POST" style="display:flex; gap:5px; margin-bottom:12px;">
         <input type="text" name="pin" placeholder="أدخل رمز PIN لإضافة صديق..." required style="flex:1; padding:10px; border:1px solid #ccc;">
-        <button type="submit" style="padding:10px 15px; background:#800080; color:#fff; border:none;">إضف</button>
+        <button type="submit" style="padding:10px 15px; background:linear-gradient(90deg,#7b2cbf,#ff2a85); color:#fff; border-radius:8px; font-weight:bold; border:none;">إضف</button>
     </form>
-    <div style="background:#fff; padding:10px; border:1px solid #ccc; margin-bottom:12px;">
+    <div style="background:#1a1a2e; color:#fff; border-color:#3c096c; padding:10px; border:1px solid #ccc; margin-bottom:12px;">
         <h4 style="margin-top:0;">الأصدقاء</h4>
         {% for f in friends %}
         <div style="padding:8px 0; border-bottom:1px solid #eee;">
@@ -186,7 +179,7 @@
         </div>
         {% else %}<p style="color:#777;">لا يوجد أصدقاء بعد</p>{% endfor %}
     </div>
-    <div style="background:#fff; padding:10px; border:1px solid #ccc;">
+    <div style="background:#1a1a2e; color:#fff; border-color:#3c096c; padding:10px; border:1px solid #ccc;">
         <h4 style="margin-top:0;">الرسائل الخاصة</h4>
         {% for pm in pms %}<div style="padding:6px; border-bottom:1px solid #eee;"><strong>{{ pm['sender_name'] }}:</strong> {{ pm['content'] }}</div>{% endfor %}
     </div>
@@ -215,7 +208,7 @@
 </div>
 {% if user['role'] == 'owner' %}
 <div id="ownerPanel" class="panel">
-    <div style="background:#fff; padding:15px; border:2px solid #d90429;">
+    <div style="background:#1a1a2e; color:#fff; border-color:#3c096c; padding:15px; border:2px solid #d90429;">
         <h3 style="margin-top:0; color:#d90429;">لوحة تحكم المالك (مغلق س)</h3>
         <div style="margin-bottom:15px;">
             <label style="font-weight:bold; font-size:13px;">إذاعة عامة لجميع الـ 15 روم:</label>
