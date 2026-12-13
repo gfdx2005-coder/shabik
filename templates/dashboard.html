@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>شابك - ش</title>
-<script src="https://cdnjs.https://cloudflare.com"></script>
+<script src="https://cdnjs.https://socket.io"></script>
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: Tahoma, Arial, sans-serif; background: #0f0c29; color: #f1f1f1; }
@@ -121,7 +121,7 @@
         {% endfor %}
     </div>
     <div id="chatContainer" style="display:none;">
-        <h4 id="roomHeading" style="margin:6px 0; color:#ffd700;"></h4>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><h4 id="roomHeading" style="color:#ffd700;"></h4><button onclick="leaveRoom()" class="btn-gold" style="padding:5px 12px; font-size:12px;">عودة للرومات</button></div>
         <div class="chat-window" id="chatWindow"></div>
         <div style="display:flex; gap:6px;"><input type="text" id="chatInput" placeholder="اكتب رسالتك..." style="margin:0;" onkeypress="if(event.key==='Enter') sendChat()"><button onclick="sendChat()" class="btn-gold" style="margin:0;">إرسال</button></div>
     </div>
@@ -175,10 +175,16 @@
     }
     function joinRoom(id, name) {
         currentRoom = id;
+        document.querySelector('.rooms-grid').style.display = 'none';
         document.getElementById('chatContainer').style.display = 'block';
-        document.getElementById('roomHeading').innerText = 'أنت الآن في: ' + name;
+        document.getElementById('roomHeading').innerText = name;
         document.getElementById('chatWindow').innerHTML = '';
         socket.emit('join_room', {room: id});
+    }
+    function leaveRoom() {
+        document.getElementById('chatContainer').style.display = 'none';
+        document.querySelector('.rooms-grid').style.display = 'grid';
+        currentRoom = null;
     }
     function sendChat() {
         const inp = document.getElementById('chatInput');
