@@ -1,3 +1,4 @@
+from hamour_game import hamour_bp
 import os, sqlite3, random
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, session, jsonify
@@ -211,6 +212,8 @@ def toggle_ban(tid):
 def err500(e):
     import traceback
     return "<pre>" + traceback.format_exc() + "</pre>", 500
+
+app.register_blueprint(hamour_bp)
 
 if __name__ == '__main__':
     socketio.run(app, host='0.0.0.0', port=5000)
