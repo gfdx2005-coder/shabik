@@ -361,5 +361,10 @@ def handle_broadcast(data):
             emit('incoming_msg', {'nickname': 'إذاعة المالك (مغلق س)', 'gender': 'male', 'role': 'owner', 'points': 999999, 'content': data.get('text').strip(), 'timestamp': datetime.now().strftime("%H:%M")}, room=str(r))
 
 init_db()
+@app.errorhandler(500)
+def err500(e):
+    import traceback
+    return "<pre>" + traceback.format_exc() + "</pre>", 500
+
 if __name__ == '__main__':
     socketio.run(app, host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
