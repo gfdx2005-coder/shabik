@@ -89,8 +89,9 @@
         <div class="opt-row" onclick="openNav('visitors')"><div><span class="ico-badge" style="background:#2a9d8f;">🔔</span>التنبيهات وآخر الزوار ({{ visitors|length }})</div><span>❯</span></div>
         <div class="opt-row" onclick="openNav('rooms')"><div><span class="ico-badge" style="background:#f4a261;">💬</span>غرف الشات (15)</div><span>❯</span></div>
         <div class="opt-row" onclick="openNav('friends')"><div><span class="ico-badge" style="background:#00b4d8;">➕</span>إضافة صديق والأصدقاء ({{ friends|length }})</div><span>❯</span></div>
-        <div class="opt-row" onclick="copyInvite()"><div><span class="ico-badge" style="background:#48cae4;">💌</span>دعوة الأصدقاء</div><span>❯</span></div>
-        <div class="opt-row" onclick="openNav('search_users')"><div><span class="ico-badge" style="background:#3a86ff;">🔍</span>بحث عن أصدقاء جدد ومن بالجوار</div><span>❯</span></div>
+        <div class="opt-row" onclick="openNav('invite_box')"><div><span class="ico-badge" style="background:#f72585;">💌</span>دعوة الأصدقاء</div><span>❯</span></div>
+        <div class="opt-row" onclick="openNav('search_users')"><div><span class="ico-badge" style="background:#3a86ff;">🔍</span>بحث عن أصدقاء جدد</div><span>❯</span></div>
+        <div class="opt-row" onclick="openNav('nearby_users')"><div><span class="ico-badge" style="background:#00b4d8;">📍</span>من بالجوار؟</div><span>❯</span></div>
         <div class="opt-row" onclick="openNav('fame')"><div><span class="ico-badge" style="background:#9b5de5;">🏆</span>مشاهير شابك</div><span>❯</span></div>
         <div class="opt-row" onclick="openNav('wall')"><div><span class="ico-badge" style="background:#ffbe0b;">🖼️</span>أشهر الصور والجدار ({{ wall|length }})</div><span>❯</span></div>
         <div class="opt-row" onclick="openNav('rooms')"><div><span class="ico-badge" style="background:#ff006e;">👥</span>القروبات والمجالس</div><span>❯</span></div>
@@ -199,13 +200,37 @@
     </div>
 </div>
 
+<div id="invite_box" class="panel">
+    <div class="card-box" style="text-align:center;">
+        <h4 style="color:#ffd700; margin-bottom:8px;">💌 دعوة الأصدقاء إلى شابك</h4>
+        <p style="font-size:12px; color:#ccc; margin-bottom:10px;">شارك رابط المنصة أو رمزك الشخصي (PIN: {{ user['pin'] }}) مع أصدقائك:</p>
+        <input type="text" id="inviteUrl" readonly style="text-align:center; color:#ffd700; font-weight:bold;">
+        <div style="display:flex; gap:8px;">
+            <button onclick="copyInvite()" class="btn-gold" style="flex:1;">📋 نسخ الرابط</button>
+            <button onclick="shareWhatsApp()" class="btn-gold" style="flex:1; background:#25d366; color:#000;">📲 مشاركة واتساب</button>
+        </div>
+    </div>
+</div>
+
 <div id="search_users" class="panel">
     <div class="card-box">
-        <h4 style="color:#ffd700; margin-bottom:8px;">🔍 بحث عن أصدقاء جدد ومن بالجوار</h4>
+        <h4 style="color:#ffd700; margin-bottom:8px;">🔍 بحث عن أصدقاء جدد</h4>
         {% for u in all_users %}{% if u['id'] != user['id'] %}
-        <div class="opt-row" style="padding:8px 0;">
-            <span>{{ '♂' if u['gender']=='male' else '♀' }} {{ u['nickname'] }} (PIN: {{ u['pin'] }})</span>
-            <span style="color:#00f5d4; font-size:11px;">{{ u['status'] }}</span>
+        <div class="opt-row" style="padding:10px 0;">
+            <span>{{ '♂' if u['gender']=='male' else '♀' }} <strong>{{ u['nickname'] }}</strong> (PIN: {{ u['pin'] }})</span>
+            <form action="/action_pin" method="POST" style="margin:0;"><input type="hidden" name="pin" value="{{ u['pin'] }}"><input type="hidden" name="act" value="friend"><button type="submit" class="btn-gold" style="padding:4px 10px; font-size:11px;">➕ إضافة</button></form>
+        </div>
+        {% endif %}{% endfor %}
+    </div>
+</div>
+
+<div id="nearby_users" class="panel">
+    <div class="card-box">
+        <h4 style="color:#00b4d8; margin-bottom:8px;">📍 المتواجدون بالجوار الآن</h4>
+        {% for u in all_users %}{% if u['id'] != user['id'] %}
+        <div class="opt-row" style="padding:10px 0;">
+            <div><strong>{{ u['nickname'] }}</strong> <small style="color:#00f5d4;">({{ u['status'] }})</small><br><small style="color:#aaa;">{{ u['topic'] }}</small></div>
+            <form action="/action_pin" method="POST" style="margin:0;"><input type="hidden" name="pin" value="{{ u['pin'] }}"><input type="hidden" name="act" value="vote"><button type="submit" class="btn-gold" style="padding:4px 10px; font-size:11px;">⭐ تصويت</button></form>
         </div>
         {% endif %}{% endfor %}
     </div>
@@ -278,10 +303,10 @@
 {% endif %}
 
 <div class="bottom-nav">
-    <button class="b-btn" onclick="openNav('wall', this)">📝 النشرة</button>
+    <button class="b-btn active" onclick="openNav('profile', this)">👤 البروفايل</button>
     <button class="b-btn" onclick="openNav('rooms', this)">💬 شات</button>
     <button class="b-btn" onclick="openNav('game', this)">⚓ التطبيقات</button>
-    <button class="b-btn active" onclick="openNav('profile', this)">👤 البروفايل</button>
+    <button class="b-btn" onclick="openNav('wall', this)">📝 النشرة</button>
 </div>
 
 <script>
@@ -293,9 +318,14 @@
         document.getElementById(id).classList.add('active');
         if(btn) { document.querySelectorAll('.b-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
     }
+    document.addEventListener('DOMContentLoaded', () => { const u = document.getElementById('inviteUrl'); if(u) u.value = window.location.origin; });
     function copyInvite() {
         navigator.clipboard.writeText(window.location.origin);
-        alert('تم نسخ رابط الدعوة لمشاركته مع أصدقائك: ' + window.location.origin);
+        alert('تم نسخ رابط الدعوة: ' + window.location.origin);
+    }
+    function shareWhatsApp() {
+        const txt = encodeURIComponent('حياكم الله في منصة شابك الملكية! سجل وأضفني برمزي PIN: {{ user["pin"] }} عبر الرابط: ' + window.location.origin);
+        window.open('https://wa.me' + txt, '_blank');
     }
     function decorateNick() {
         const inp = document.getElementById('nickInput');
