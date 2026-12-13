@@ -66,7 +66,7 @@ def register():
 @app.route('/login', methods=['POST'])
 def login():
     c = get_db()
-    u = c.execute("SELECT * FROM users WHERE pin=? OR nickname=?", (request.form['login_id'], request.form['login_id'])).fetchone()
+    u = c.execute("SELECT * FROM users WHERE pin=? OR nickname=?", (list(request.form.values())[0], list(request.form.values())[0])).fetchone()
     c.close()
     if u and not u['banned'] and check_password_hash(u['password'], request.form['password']):
         session['user_id'] = u['id']; return redirect('/dashboard')
