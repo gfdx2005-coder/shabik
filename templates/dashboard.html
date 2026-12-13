@@ -153,35 +153,56 @@
         </div>
         {% endfor %}
     </div>
-    <div id="chatBox" class="shabik-room" style="display:none;">
-        <div class="room-hdr">
-            <div><span id="roomTitle"></span> <small id="onlineCount" style="background:#1a1a2e; color:#ffd700; padding:2px 7px; border-radius:10px; font-size:10px;">1</small></div>
-            <div style="display:flex; gap:5px;">
-                {% if user['role']=='owner' %}<button onclick="clearRoom()">🧹 تنظيف</button>{% endif %}
-                <button onclick="toggleOnline()">👥 المتواجدون</button>
-                <button onclick="leaveRoom()">🚪 خروج</button>
+    <div id="chatBox" class="shabik-room" style="display:none; background:#121316;">
+        <div style="background:#1c1d22; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2a2b32;">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <button onclick="leaveRoom()" style="background:none; border:none; color:#fff; font-size:18px; cursor:pointer;">➔</button>
+                <div><div style="font-weight:bold; font-size:14px; color:#fff;"><span id="roomTitle"></span> <span style="color:#fbbf24;">✔</span></div><div style="font-size:10px; color:#9ca3af;">غرفة صوتية وكتابية مباشرة</div></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <button id="topMicBtn" onclick="toggleStageMic()" style="background:#262830; border:1px solid #4b5563; color:#fbbf24; padding:5px 10px; border-radius:20px; font-size:11px; font-weight:bold; cursor:pointer;">🎙️ فتح المايك</button>
+                <button onclick="openMembersPage()" style="background:none; border:none; color:#e5e7eb; font-size:18px; cursor:pointer;" title="الأعضاء">👥</button>
+                {% if user['role']=='owner' %}<button onclick="clearRoom()" style="background:none; border:none; color:#e5e7eb; font-size:16px; cursor:pointer;" title="تنظيف">⋮</button>{% endif %}
             </div>
         </div>
-        <div id="onlineDrawer" class="online-drawer"></div>
-        <div class="chat-window" id="chatWin"></div>
-        <div id="whisperBar" style="display:none; background:#240046; color:#ffd700; padding:5px 10px; font-size:11px; justify-content:space-between; align-items:center;">
+        <div style="background:#18191e; padding:8px 10px; border-bottom:1px solid #2a2b32;">
+            <div id="micStageBar" style="display:flex; justify-content:space-around; gap:6px; margin-bottom:6px;"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#9ca3af; padding:0 4px;">
+                <span>👁️ <strong id="onlineCount" style="color:#fff;">1</strong></span>
+                <div style="display:flex; gap:12px; align-items:center;">
+                    <span onclick="sendAction('رفع يده لطلب المايك ✋')" style="cursor:pointer; font-size:15px;">✋</span>
+                    <button id="speakerMuteBtn" onclick="toggleSpeaker()" style="background:none; border:none; color:#fff; font-size:16px; cursor:pointer;" title="كتم/تشغيل السماع">🔊</button>
+                </div>
+            </div>
+        </div>
+        <div class="chat-window" id="chatWin" style="background:#121316; padding:10px 12px;"></div>
+        <div id="whisperBar" style="display:none; background:#1f2937; color:#fbbf24; padding:5px 12px; font-size:11px; justify-content:space-between; align-items:center;">
             <span>🤫 تهمس الآن لـ: <strong id="wName"></strong></span>
-            <button onclick="clearWhisper()" style="background:none; border:none; color:#ff4d8d; font-weight:bold; cursor:pointer;">✖ إلغاء</button>
+            <button onclick="clearWhisper()" style="background:none; border:none; color:#f43f5e; font-weight:bold; cursor:pointer;">✖</button>
         </div>
-        <div class="room-tools">
-            <span class="tool-chip" onclick="sendAction('قام بصب القهوة للجميع ☕')">☕ قهوة</span>
-            <span class="tool-chip" onclick="sendAction('يرحّب بالجميع أجمل ترحيب 🌹')">🌹 ترحيب</span>
-            <span class="tool-chip" onclick="addEmoji('😂')">😂</span>
-            <span class="tool-chip" onclick="addEmoji('❤️')">❤️</span>
-            <span class="tool-chip" onclick="addEmoji('👑')">👑</span>
-            <span class="tool-chip" onclick="addEmoji('🔥')">🔥</span>
-            <span class="tool-chip" onclick="addEmoji('👏')">👏</span>
+        <div style="background:#1c1d22; padding:8px 10px; display:flex; align-items:center; gap:7px; border-top:1px solid #2a2b32;">
+            <button id="vnRecordBtn" onclick="toggleVoiceNote()" style="background:#262830; border:none; color:#fbbf24; width:36px; height:36px; border-radius:50%; font-size:16px; cursor:pointer; flex-shrink:0;" title="تسجيل رسالة صوتية">🎙️</button>
+            <button onclick="sendAction('أرسل هدية ملكية للغرفة 🎁')" style="background:none; border:none; color:#e5e7eb; font-size:18px; cursor:pointer;">🎁</button>
+            <div style="flex:1; display:flex; align-items:center; background:#262830; border-radius:20px; padding:2px 10px;">
+                <input type="hidden" id="whisperTarget">
+                <input type="text" id="chatMsg" placeholder="رسالتك..." style="margin:0; border:none; background:transparent; color:#fff; font-size:13px;" onkeypress="if(event.key==='Enter') sendRoomMsg()">
+                <span onclick="addEmoji('😊')" style="cursor:pointer; font-size:16px;">😊</span>
+            </div>
+            <button onclick="openNav('game')" style="background:none; border:none; color:#e5e7eb; font-size:18px; cursor:pointer;">🎮</button>
+            <button onclick="sendRoomMsg()" style="background:#fbbf24; border:none; color:#000; width:34px; height:34px; border-radius:50%; font-weight:bold; font-size:16px; cursor:pointer; flex-shrink:0;">➤</button>
         </div>
-        <div style="display:flex; gap:6px; padding:8px; background:#120e21;">
-            <input type="hidden" id="whisperTarget">
-            <input type="text" id="chatMsg" placeholder="اكتب رسالتك في الغرفة..." style="margin:0; border-color:#ff7b00;" onkeypress="if(event.key==='Enter') sendRoomMsg()">
-            <button onclick="sendRoomMsg()" class="btn-gold" style="margin:0; background:linear-gradient(90deg,#ff6d00,#ff9e00); color:#000;">إرسال</button>
+    </div>
+
+    <div id="membersOverlay" style="display:none; position:fixed; inset:0; background:#121316; z-index:130; flex-direction:column;">
+        <div style="background:#1c1d22; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2a2b32;">
+            <div style="display:flex; align-items:center; gap:10px;"><button onclick="closeMembersPage()" style="background:none; border:none; color:#fff; font-size:18px;">➔</button><strong style="font-size:15px;">الأعضاء</strong></div>
+            <span style="color:#fbbf24; font-size:12px;" id="memRoomName"></span>
         </div>
+        <div style="display:flex; gap:8px; padding:10px 14px; border-bottom:1px solid #2a2b32;">
+            <span style="background:#262830; border:1px solid #4b5563; padding:5px 14px; border-radius:18px; font-size:12px; color:#fff;">✓ الكل (<span id="memTotal">1</span>)</span>
+            <span style="background:#1c1d22; border:1px solid #2a2b32; padding:5px 14px; border-radius:18px; font-size:12px; color:#9ca3af;">فريق القناة</span>
+        </div>
+        <div id="membersListBody" style="flex:1; overflow-y:auto; padding:10px 14px;"></div>
     </div>
 </div>
 
@@ -558,77 +579,110 @@
         const styles = [`꧁༒${inp.value}༒꧂`, `★彡${inp.value}彡★`, `『${inp.value}』`, `♛ ${inp.value} ♛`];
         inp.value = styles[Math.floor(Math.random() * styles.length)];
     }
-    function joinRoom(id, name) {
-        curRoom = id;
-        document.getElementById('roomsGrid').style.display = 'none';
-        document.getElementById('chatBox').style.display = 'flex';
-        document.getElementById('roomTitle').innerText = name;
-        sendAction('دخل إلى الغرفة 👋');
-        if(timer) clearInterval(timer);
-        timer = setInterval(loadMsgs, 2500);
+    let speakerMuted = false, micActive = false, micStream = null, vnRecorder = null, vnChunks = [], vnStart = 0, lastAudioTs = 0;
+function joinRoom(id, name) {
+    curRoom = id; document.getElementById('roomsGrid').style.display = 'none'; document.getElementById('chatBox').style.display = 'flex';
+    document.getElementById('roomTitle').innerText = name; document.getElementById('memRoomName').innerText = name;
+    loadMsgs(); if(timer) clearInterval(timer); timer = setInterval(loadMsgs, 2500);
+}
+function leaveRoom() {
+    if(micActive) toggleStageMic(); curRoom = null; if(timer) clearInterval(timer);
+    document.getElementById('chatBox').style.display = 'none'; document.getElementById('roomsGrid').style.display = 'grid';
+}
+function toggleSpeaker() { speakerMuted = !speakerMuted; document.getElementById('speakerMuteBtn').innerText = speakerMuted ? '🔇' : '🔊'; }
+function openMembersPage() { document.getElementById('membersOverlay').style.display = 'flex'; }
+function closeMembersPage() { document.getElementById('membersOverlay').style.display = 'none'; }
+async function toggleStageMic() {
+    if(!curRoom) return; const btn = document.getElementById('topMicBtn');
+    if(!micActive) {
+        try {
+            micStream = await navigator.mediaDevices.getUserMedia({audio: true});
+            micActive = true; btn.innerText = '🔇 قفل المايك'; btn.style.borderColor = '#10b981'; btn.style.color = '#10b981';
+            fetch('/voice/stage/' + curRoom, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({act:'toggle_mic'})});
+            startLiveBroadcast();
+        } catch(e) { alert('يرجى السماح بصلاحية المايكروفون من المتصفح'); }
+    } else {
+        micActive = false; btn.innerText = '🎙️ فتح المايك'; btn.style.borderColor = '#4b5563'; btn.style.color = '#fbbf24';
+        if(micStream) micStream.getTracks().forEach(t=>t.stop());
+        fetch('/voice/stage/' + curRoom, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({act:'leave_mic'})});
     }
-    function leaveRoom() {
-        curRoom = null; if(timer) clearInterval(timer);
-        document.getElementById('chatBox').style.display = 'none';
-        document.getElementById('roomsGrid').style.display = 'grid';
+}
+function startLiveBroadcast() {
+    if(!micActive || !micStream || !curRoom) return;
+    const rec = new MediaRecorder(micStream); let parts = [];
+    rec.ondataavailable = e => { if(e.data.size > 0) parts.push(e.data); };
+    rec.onstop = () => {
+        if(parts.length > 0 && micActive && curRoom) {
+            const rd = new FileReader();
+            rd.onloadend = () => fetch('/voice/stream/' + curRoom, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({audio: rd.result})});
+            rd.readAsDataURL(new Blob(parts, {type:'audio/webm'}));
+        }
+        if(micActive) startLiveBroadcast();
+    };
+    rec.start(); setTimeout(()=>{ if(rec.state==='recording') rec.stop(); }, 2200);
+}
+async function toggleVoiceNote() {
+    const btn = document.getElementById('vnRecordBtn');
+    if(!vnRecorder || vnRecorder.state === 'inactive') {
+        try {
+            const st = await navigator.mediaDevices.getUserMedia({audio: true});
+            vnChunks = []; vnStart = Date.now(); vnRecorder = new MediaRecorder(st);
+            vnRecorder.ondataavailable = e => { if(e.data.size > 0) vnChunks.push(e.data); };
+            vnRecorder.onstop = () => {
+                st.getTracks().forEach(t=>t.stop());
+                const sec = Math.max(1, Math.round((Date.now() - vnStart)/1000));
+                const dur = '00:' + (sec < 10 ? '0'+sec : sec);
+                const rd = new FileReader();
+                rd.onloadend = () => fetch('/voice/upload/' + curRoom, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({audio: rd.result, dur: dur})}).then(loadMsgs);
+                rd.readAsDataURL(new Blob(vnChunks, {type:'audio/webm'}));
+            };
+            vnRecorder.start(); btn.style.background = '#ef4444'; btn.style.color = '#fff';
+        } catch(e) { alert('يرجى السماح بالمايكروفون لتسجيل رسالة صوتية'); }
+    } else { vnRecorder.stop(); btn.style.background = '#262830'; btn.style.color = '#fbbf24'; }
+}
+function setWhisper(nick) {
+    if(nick === myNick || nick.includes('بوت')) return;
+    document.getElementById('whisperTarget').value = nick; document.getElementById('wName').innerText = nick;
+    document.getElementById('whisperBar').style.display = 'flex'; document.getElementById('chatMsg').focus();
+}
+function clearWhisper() { document.getElementById('whisperTarget').value = ''; document.getElementById('whisperBar').style.display = 'none'; }
+function addEmoji(e) { const i = document.getElementById('chatMsg'); i.value += e; i.focus(); }
+function sendAction(actText) {
+    if(!curRoom || isBusy) return; isBusy = true; setTimeout(()=>isBusy=false, 2000);
+    fetch('/api/room/' + curRoom, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({msg: '[أكشن]: ' + actText})}).then(r => r.json()).then(renderRoomData);
+}
+function loadMsgs() { if(curRoom) fetch('/api/room/' + curRoom).then(r => r.json()).then(renderRoomData); }
+function sendRoomMsg() {
+    const inp = document.getElementById('chatMsg'), w = document.getElementById('whisperTarget').value.trim();
+    if(!inp.value.trim() || !curRoom || isBusy || inp.value.trim() === lastSent) return;
+    isBusy = true; lastSent = inp.value.trim(); setTimeout(()=>isBusy=false, 1200);
+    const finalMsg = w ? `[همس إلى ${w}]: ${inp.value.trim()}` : inp.value.trim(); inp.value = '';
+    fetch('/api/room/' + curRoom, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({msg: finalMsg})}).then(r => r.json()).then(renderRoomData);
+}
+function renderRoomData(data) {
+    const list = data.msgs || [], online = data.online || [], mics = data.mics || [];
+    document.getElementById('onlineCount').innerText = online.length; document.getElementById('memTotal').innerText = online.length;
+    if(data.live_audio && !speakerMuted && data.live_audio.ts > lastAudioTs) { lastAudioTs = data.live_audio.ts; new Audio(data.live_audio.audio).play().catch(()=>{}); }
+    let sHtml = '';
+    for(let i=0; i<5; i++) {
+        const m = mics[i];
+        sHtml += m ? `<div style="text-align:center; width:56px;"><div style="width:44px; height:44px; margin:auto; border-radius:50%; border:2px solid ${m.muted?'#6b7280':'#10b981'}; background:#262830; display:flex; align-items:center; justify-content:center; font-size:18px;">${m.role==='owner'?'👑':'🎙️'}</div><div style="font-size:9px; color:#fff; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.nickname}</div></div>`
+                   : `<div onclick="toggleStageMic()" style="text-align:center; width:56px; cursor:pointer;"><div style="width:44px; height:44px; margin:auto; border-radius:50%; border:1.5px dashed #4b5563; background:#1c1d22; display:flex; align-items:center; justify-content:center; color:#6b7280; font-size:16px;">🎙️</div><div style="font-size:9px; color:#6b7280; margin-top:3px;">مايك ${i+1}</div></div>`;
     }
-    function toggleOnline() {
-        const d = document.getElementById('onlineDrawer');
-        d.style.display = d.style.display === 'block' ? 'none' : 'block';
-    }
-    function setWhisper(nick) {
-        if(nick === myNick || nick.includes('بوت')) return;
-        document.getElementById('whisperTarget').value = nick;
-        document.getElementById('wName').innerText = nick;
-        document.getElementById('whisperBar').style.display = 'flex';
-        document.getElementById('chatMsg').focus();
-    }
-    function clearWhisper() {
-        document.getElementById('whisperTarget').value = '';
-        document.getElementById('whisperBar').style.display = 'none';
-    }
-    function addEmoji(e) { const i = document.getElementById('chatMsg'); i.value += e; i.focus(); }
-    function sendAction(actText) {
-        if(!curRoom || isBusy) return; isBusy = true; setTimeout(()=>isBusy=false, 2000);
-        fetch('/api/room/' + curRoom, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({msg: '[أكشن]: ' + actText})}).then(r => r.json()).then(renderRoomData);
-    }
-    function loadMsgs() {
-        if(!curRoom) return;
-        fetch('/api/room/' + curRoom).then(r => r.json()).then(renderRoomData);
-    }
-    function sendRoomMsg() {
-        const inp = document.getElementById('chatMsg'), w = document.getElementById('whisperTarget').value.trim();
-        if(!inp.value.trim() || !curRoom || isBusy || inp.value.trim() === lastSent) return; isBusy = true; lastSent = inp.value.trim(); setTimeout(()=>isBusy=false, 1500);
-        const finalMsg = w ? `[همس إلى ${w}]: ${inp.value.trim()}` : inp.value.trim();
-        inp.value = '';
-        fetch('/api/room/' + curRoom, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({msg: finalMsg})}).then(r => r.json()).then(renderRoomData);
-    }
-    function renderRoomData(data) {
-        const list = data.msgs || [], online = data.online || [];
-        document.getElementById('onlineCount').innerText = online.length + ' متصل';
-        document.getElementById('onlineDrawer').innerHTML = online.map(u => `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid #2a2a4a; font-size:12px;">
-                <span>${u.role==='owner'?'👑 ':''}${u.nickname} (${u.pin})</span>
-                <button onclick="setWhisper('${u.nickname}'); toggleOnline();" class="tool-chip">🤫 همس</button>
-            </div>`).join('');
-        const win = document.getElementById('chatWin');
-        win.innerHTML = list.map(m => {
-            if(m.content.startsWith('[أكشن]: ')) {
-                return `<div class="sys-action">⚡ <strong>${m.nickname}</strong> ${m.content.replace('[أكشن]: ', '')} <small style="color:#aaa;">(${m.created_at})</small></div>`;
-            }
-            if(m.content.startsWith('[همس إلى ')) {
-                const toName = m.content.split(']:')[0].replace('[همس إلى ', '');
-                if(m.nickname !== myNick && toName !== myNick) return '';
-                return `<div class="whisper-msg"><small>[${m.created_at}]</small> 🤫 <strong>${m.nickname}</strong> ${m.content}</div>`;
-            }
-            const crown = m.role === 'owner' ? '👑 ' : '';
-            const col = m.role === 'owner' ? '#ff9e00' : (m.gender === 'male' ? '#00b4d8' : '#ff4d8d');
-            const av = m.role === 'owner' ? '👑' : (m.gender === 'female' ? '👩🏻‍💼' : '🧔🏻‍♂️');
-            return `<div class="msg-bubble"><div class="msg-av">${av}</div><div style="flex:1;"><div style="display:flex; justify-content:space-between;"><strong style="color:${col}; cursor:pointer;" onclick="setWhisper('${m.nickname}')">${crown}${m.nickname}</strong><small style="color:#777;">${m.created_at}</small></div><div style="margin-top:3px; color:#f1f1f1;">${m.content}</div></div></div>`;
-        }).join('');
-        win.scrollTop = win.scrollHeight;
-    }
-    let nData = null, rAngle = 0, radarOn = true, waveT = 0, fxList = [], shake = 0;
+    document.getElementById('micStageBar').innerHTML = sHtml;
+    document.getElementById('membersListBody').innerHTML = online.map(u => `<div onclick="setWhisper('${u.nickname}'); closeMembersPage();" style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #262830; cursor:pointer;"><div style="text-align:right;"><div style="font-size:13px; font-weight:bold; color:#fff;">${u.nickname} <span style="background:${u.role==='owner'?'#fbbf24':'#0284c7'}; color:${u.role==='owner'?'#000':'#fff'}; padding:1px 6px; border-radius:6px; font-size:10px;">${u.role==='owner'?'المالك':'النخبة'}</span></div><div style="font-size:11px; color:#9ca3af;">${u.topic || 'متواجد'}</div></div><div style="width:40px; height:40px; border-radius:50%; border:2px solid #fbbf24; background:#262830; display:flex; align-items:center; justify-content:center; font-size:18px;">${u.role==='owner'?'👑':'👤'}</div></div>`).join('');
+    const win = document.getElementById('chatWin');
+    win.innerHTML = list.map(m => {
+        if(m.content.startsWith('[أكشن]: ')) return `<div style="text-align:center; margin:6px 0;"><span style="background:#1f2937; border:1px solid #38bdf8; color:#e0f2fe; padding:4px 12px; border-radius:14px; font-size:11px;">✨ ${m.nickname} ${m.content.replace('[أكشن]: ', '')}</span></div>`;
+        if(m.content.startsWith('[همس إلى ')) { const toN = m.content.split(']:')[0].replace('[همس إلى ', ''); if(m.nickname !== myNick && toN !== myNick) return ''; return `<div class="whisper-msg"><small>[${m.created_at}]</small> 🤫 <strong>${m.nickname}</strong> ${m.content}</div>`; }
+        let bHtml = `<div style="color:#f3f4f6; margin-top:3px;">${m.content}</div>`;
+        if(m.content.startsWith('[صوت|')) { const p = m.content.slice(1,-1).split('|'); bHtml = `<div style="display:flex; align-items:center; gap:8px; margin-top:4px;"><span style="background:#fbbf24; color:#000; font-weight:bold; padding:3px 8px; border-radius:8px; font-size:11px;">${p[1]}</span><button onclick="new Audio('${p[2]}').play()" style="background:#374151; border:none; color:#fff; width:28px; height:28px; border-radius:50%; cursor:pointer;">▶</button></div>`; }
+        return `<div style="display:flex; gap:8px; margin-bottom:10px; align-items:flex-start;"><div style="width:36px; height:36px; border-radius:50%; border:1.5px solid #fbbf24; background:#262830; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">${m.role==='owner'?'👑':'👤'}</div><div style="background:#1c1d22; border:1px solid #2a2b32; border-radius:14px; padding:7px 11px; max-width:82%;"><div style="display:flex; align-items:center; gap:6px;"><strong style="color:#fbbf24; font-size:12px; cursor:pointer;" onclick="setWhisper('${m.nickname}')">${m.nickname}</strong> ${m.role==='owner'?'<span style="background:#374151; color:#e5e7eb; padding:1px 6px; border-radius:6px; font-size:9px;">مدير</span>':''}</div>${bHtml}<div style="text-align:left; font-size:9px; color:#6b7280; margin-top:2px;">${m.created_at}</div></div></div>`;
+    }).join('');
+    win.scrollTop = win.scrollHeight;
+}
+
+let nData = null, rAngle = 0, radarOn = true, waveT = 0, fxList = [], shake = 0;
 function toggleRadar() {
     radarOn = !radarOn;
     document.getElementById('radarToggleBtn').innerText = radarOn ? '📡 الرادار: نشط' : '📡 الرادار: متوقف';

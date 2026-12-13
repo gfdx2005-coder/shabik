@@ -1,3 +1,5 @@
+import time
+from voice_chat import voice_bp, stage_mics, live_audio_feed
 from naval_war import naval_bp
 from hamour_game import hamour_bp
 import os, sqlite3, random
@@ -140,7 +142,7 @@ def room_api(rid):
     if 'user_id' not in session: return jsonify({'msgs': [], 'online': []})
     c = get_db(); u = c.execute("SELECT * FROM users WHERE id=?", (session['user_id'],)).fetchone()
     now = datetime.now().strftime("%H:%M")
-    room_online.setdefault(rid, {})[u['id']] = {'id': u['id'], 'pin': u['pin'], 'nickname': u['nickname'], 'gender': u['gender'], 'role': u['role']}
+    room_online.setdefault(rid, {})[u['id']] = {'id': u['id'], 'pin': u['pin'], 'nickname': u['nickname'], 'gender': u['gender'], 'role': u['role'], 'topic': u['topic'], 'points': u['points']}
     if rid in BOT_Q and rid not in active_q:
         q, a = random.choice(BOT_Q[rid]); active_q[rid] = (q, a)
         c.execute("INSERT INTO messages (room_id,sender_id,nickname,gender,role,content,created_at) VALUES (?,?,?,?,?,?,?)", (rid, 0, '🤖 بوت شابك', 'male', 'owner', f"🎯 تحدي (+25 نقطة): {q}", now))
@@ -155,7 +157,9 @@ def room_api(rid):
                 c.execute("INSERT INTO messages (room_id,sender_id,nickname,gender,role,content,created_at) VALUES (?,?,?,?,?,?,?)", (rid, 0, '🤖 بوت شابك', 'male', 'owner', f"🎉 كفو يا {u['nickname']}! +25 نقطة! تحدي جديد: {q}", now))
     msgs = [dict(r) for r in c.execute("SELECT * FROM messages WHERE room_id=? ORDER BY id DESC LIMIT 35", (rid,)).fetchall()][::-1]
     c.commit(); c.close()
-    return jsonify({'msgs': msgs, 'online': list(room_online.get(rid, {}).values())})
+    aud = live_audio_feed.get(rid)
+    live_chunk = aud if (aud and time.time() - aud['ts'] < 4 and aud['uid'] != u['id']) else None
+    return jsonify({'msgs': msgs, 'online': list(room_online.get(rid, {}).values()), 'mics': list(stage_mics.get(rid, {}).values()), 'live_audio': live_chunk})
 
 @app.route('/api/room/<int:rid>/clear', methods=['POST'])
 def clear_room(rid):
@@ -217,6 +221,8 @@ def err500(e):
 app.register_blueprint(hamour_bp)
 
 app.register_blueprint(naval_bp)
+
+app.register_blueprint(voice_bp)
 
 if __name__ == '__main__':
     socketio.run(app, host='0.0.0.0', port=5000)
