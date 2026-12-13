@@ -116,7 +116,23 @@ def dashboard():
     pms = conn.execute("SELECT * FROM private_msgs WHERE receiver_id = ? OR sender_id = ? ORDER BY id DESC LIMIT 30", (session['user_id'], session['user_id'])).fetchall()
     players = conn.execute("SELECT id, nickname, pin, gender, gold, ship_level, weapon_power, is_banned FROM users WHERE id != ?", (session['user_id'],)).fetchall()
     conn.close()
-    rooms = [{"id": i, "name": f"غرفة شابك {i}"} for i in range(1, 16)]
+    rooms = [
+    {"id": 1, "name": "ديوان جيل الطيبين", "desc": "ملتقى الأوفياء وذاكرة الأيام الجميلة", "icon": "👑"},
+    {"id": 2, "name": "أهل الشمال", "desc": "نارهم حيّة ودلالهم مبهرة للضيف قبل النداء", "icon": "🔥"},
+    {"id": 3, "name": "أهل الجنوب", "desc": "فزعتهم سابقة وعهدهم وثيق لا يلين", "icon": "⛰️"},
+    {"id": 4, "name": "أهل الغربية", "desc": "ترحيبهم يأسر الخاطر ومجالسهم عامرة بالأنس", "icon": "🌊"},
+    {"id": 5, "name": "أهل الشرقية", "desc": "أياديهم ممدودة بالسخاء وصدورهم أوسع من البحر", "icon": "⚓"},
+    {"id": 6, "name": "أهل الوسطى", "desc": "كلمتهم سيف ومجلسهم عامر بالعز والمهابة", "icon": "🌴"},
+    {"id": 7, "name": "شعر وخواطر", "desc": "واحة القوافي وبوح المشاعر الأصيلة", "icon": "✒️"},
+    {"id": 8, "name": "سوالف", "desc": "سمر النشامى وأطيب العلوم بلا تكلف", "icon": "☕"},
+    {"id": 9, "name": "روم الأسرع", "desc": "تحدي الكتابة السريعة مع البوت لجمع النقاط", "icon": "⚡"},
+    {"id": 10, "name": "السهرانين", "desc": "لمة حبايب آخر الليل وسكون السهر", "icon": "🌙"},
+    {"id": 11, "name": "شبة الضو", "desc": "سوالف السمر وعبق القهوة والهيل", "icon": "🪵"},
+    {"id": 12, "name": "روم الألغاز والذكاء", "desc": "ألغاز وأسئلة البوت لمضاعفة رصيدك", "icon": "🧠"},
+    {"id": 13, "name": "روم الحظ والمضاعفة", "desc": "تحديات الأرقام السريعة لرفع أوسمتك", "icon": "🎯"},
+    {"id": 14, "name": "همس المشاعر", "desc": "مساحة هادئة للكلمات الراقية", "icon": "✨"},
+    {"id": 15, "name": "ديوانية القمة", "desc": "مجلس النخبة وكبار الشخصيات", "icon": "💎"}
+]
     return render_template('dashboard.html', user=user, friends=friends, wall=wall, pms=pms, rooms=rooms, ships=SHIPS, players=players)
 
 @app.route('/update_profile', methods=['POST'])
@@ -276,6 +292,28 @@ def logout():
 
 room_counts = {i: 0 for i in range(1, 16)}
 
+BOT_CHALLENGES = {
+    9: [("اكتب بسرعة: سبحان الله وبحمده", "سبحان الله وبحمده"), ("اكتب بسرعة: ديوان جيل الطيبين", "ديوان جيل الطيبين"), ("اكتب بسرعة: أهل الكرم والجود", "أهل الكرم والجود"), ("اكتب بسرعة: لا إله إلا الله", "لا إله إلا الله")],
+    12: [("لغز: شيء له أسنان ولا يعض؟", "المشط"), ("لغز: يسير بلا رجلين ولا يدخل إلا بالأذنين؟", "الصوت"), ("لغز: كلما أخذت منه كبر؟", "الحفرة"), ("عاصمة المملكة العربية السعودية؟", "الرياض")],
+    13: [("احسب بسرعة: 25 + 37 = ؟", "62"), ("احسب بسرعة: 15 × 4 = ؟", "60"), ("احسب بسرعة: 100 - 38 = ؟", "62"), ("احسب بسرعة: 12 × 5 = ؟", "60")]
+}
+active_q = {}
+
+def ask_bot(room):
+    if room in BOT_CHALLENGES:
+        q, a = random.choice(BOT_CHALLENGES[room])
+        active_q[room] = (q, a)
+        emit('incoming_msg', {'nickname': '🤖 بوت شابك', 'gender': 'male', 'role': 'owner', 'points': 999999, 'content': f"🎯 تحدي جديد (+25 نقطة): {q}", 'timestamp': datetime.now().strftime("%H:%M")}, room=str(room))
+    if room in active_q and text == active_q[room][1]:
+        conn2 = get_db()
+        conn2.execute("UPDATE users SET points = points + 25 WHERE id = ?", (session['user_id'],))
+        conn2.commit()
+        conn2.close()
+        emit('incoming_msg', {'nickname': '🤖 بوت شابك', 'gender': 'male', 'role': 'owner', 'points': 999999, 'content': f"🎉 كفو يا {session['nickname']}! إجابة صحيحة وحصلت على +25 نقطة!", 'timestamp': now}, room=str(room))
+        ask_bot(room)
+
+
+
 @socketio.on('join_room_event')
 def handle_join(data):
     room = int(data.get('room', 1))
@@ -286,6 +324,7 @@ def handle_join(data):
     msgs = [dict(r) for r in conn.execute("SELECT * FROM messages WHERE room_id = ? ORDER BY id DESC LIMIT 40", (room,)).fetchall()][::-1]
     conn.close()
     emit('chat_history', msgs)
+    if room in BOT_CHALLENGES and room not in active_q: ask_bot(room)
 
 @socketio.on('send_chat_msg')
 def handle_chat(data):
@@ -302,6 +341,14 @@ def handle_chat(data):
     conn.close()
 
     emit('incoming_msg', {'nickname': session['nickname'], 'gender': row['gender'], 'role': session['role'], 'points': row['points'], 'content': text, 'timestamp': now}, room=str(room))
+    if room in active_q and text == active_q[room][1]:
+        conn2 = get_db()
+        conn2.execute("UPDATE users SET points = points + 25 WHERE id = ?", (session['user_id'],))
+        conn2.commit()
+        conn2.close()
+        emit('incoming_msg', {'nickname': '🤖 بوت شابك', 'gender': 'male', 'role': 'owner', 'points': 999999, 'content': f"🎉 كفو يا {session['nickname']}! إجابة صحيحة وحصلت على +25 نقطة!", 'timestamp': now}, room=str(room))
+        ask_bot(room)
+
 
 @socketio.on('owner_broadcast')
 def handle_broadcast(data):
