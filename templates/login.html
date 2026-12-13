@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ش - تسجيل الدخول</title>
+    <style>
+        body { font-family: Tahoma, Arial, sans-serif; background: radial-gradient(circle at top, #1f1135, #090a14); color: #fff; margin: 0; height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .login-box { background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 18px; width: 90%; max-width: 380px; padding: 25px; text-align: center; box-shadow: 0 12px 35px rgba(0,0,0,0.6); }
+        .emblem { width: 100px; height: 100px; margin: 0 auto 15px; border-radius: 50%; background: linear-gradient(135deg, #ff2a85, #7928ca, #ffbe0b); display: flex; justify-content: center; align-items: center; font-size: 52px; font-weight: bold; color: #fff; box-shadow: 0 0 30px rgba(255, 42, 133, 0.7); border: 3px solid rgba(255,255,255,0.5); }
+        .tabs { display: flex; background: rgba(0,0,0,0.35); border-radius: 8px; margin-bottom: 15px; overflow: hidden; }
+        .tab { flex: 1; padding: 10px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .tab.active { background: #7928ca; color: #fff; }
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.65); color: #fff; box-sizing: border-box; font-size: 14px; }
+        button { width: 100%; padding: 12px; margin-top: 10px; border: none; border-radius: 8px; background: linear-gradient(90deg, #7928ca, #ff2a85); color: #fff; font-weight: bold; font-size: 15px; cursor: pointer; }
+        .alert { background: #ffbe0b; color: #000; padding: 8px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; font-weight: bold; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="login-box">
+    <div class="emblem">ش</div>
+    <h3 style="margin: 0 0 15px;">منصة التواصل والألعاب</h3>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for msg in messages %}<div class="alert">{{ msg }}</div>{% endfor %}
+      {% endif %}
+    {% endwith %}
+    <div class="tabs">
+        <div class="tab active" onclick="toggleTab('login')">دخول الأعضاء</div>
+        <div class="tab" onclick="toggleTab('register')">تسجيل جديد</div>
+    </div>
+    <form id="loginForm" action="/login" method="POST">
+        <input type="text" name="identifier" placeholder="الاسم المستعار أو رمز PIN" required>
+        <input type="password" name="password" placeholder="كلمة المرور" required>
+        <button type="submit">تسجيل الدخول</button>
+    </form>
+    <form id="registerForm" action="/register" method="POST" class="hidden">
+        <input type="text" name="nickname" placeholder="الاسم المستعار (عادي أو مزخرف)" required>
+        <select name="gender">
+            <option value="male">ذكر (♂)</option>
+            <option value="female">أنثى (♀)</option>
+        </select>
+        <input type="password" name="password" placeholder="كلمة المرور" required>
+        <button type="submit">إنشاء حساب واستلام PIN</button>
+    </form>
+</div>
+<script>
+    function toggleTab(mode) {
+        document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+        document.getElementById('registerForm').classList.toggle('hidden', mode !== 'register');
+        document.querySelectorAll('.tab')[0].classList.toggle('active', mode === 'login');
+        document.querySelectorAll('.tab')[1].classList.toggle('active', mode === 'register');
+    }
+</script>
+</body>
+</html>
