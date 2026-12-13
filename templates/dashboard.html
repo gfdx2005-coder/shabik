@@ -38,6 +38,17 @@
     .b-btn.active { color: #ffd700; background: #240046; }
     .btn-gold { background: linear-gradient(90deg, #ffd700, #ffb703); color: #000; border: none; padding: 9px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; }
     input, select { width: 100%; padding: 9px; margin-bottom: 8px; background: #121225; color: #fff; border: 1px solid #5a189a; border-radius: 8px; }
+    .shabik-room { background: linear-gradient(180deg, #161024, #0d0a1a); border: 1.5px solid #ff7b00; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 25px rgba(255,123,0,0.2); }
+    .room-hdr { background: linear-gradient(90deg, #ff6d00, #ff9e00); color: #111; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; }
+    .room-hdr button { background: #1a1a2e; color: #ffd700; border: 1px solid #ffd700; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; }
+    .chat-window { background: radial-gradient(circle at top, #1f1635, #0f0c29); height: 340px; overflow-y: auto; padding: 10px; }
+    .msg-bubble { display: flex; align-items: flex-start; gap: 8px; padding: 8px 6px; border-bottom: 1px solid rgba(255,123,0,0.15); font-size: 13px; }
+    .msg-av { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #ff9e00; background: #240046; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+    .sys-action { background: linear-gradient(90deg, rgba(255,109,0,0.2), rgba(255,215,0,0.15)); border-right: 3px solid #ff7b00; color: #ffb703; padding: 6px 10px; border-radius: 8px; margin: 6px 0; font-size: 12px; text-align: center; }
+    .whisper-msg { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; padding: 7px 10px; border-radius: 10px; margin: 5px 0; font-size: 12px; }
+    .room-tools { background: #1a152e; padding: 6px 8px; border-top: 1px solid #ff7b00; display: flex; gap: 5px; overflow-x: auto; }
+    .tool-chip { background: #240046; border: 1px solid #ff9e00; color: #ffd700; padding: 4px 9px; border-radius: 12px; font-size: 11px; cursor: pointer; white-space: nowrap; }
+    .online-drawer { background: #1a152e; border-bottom: 1.5px solid #ff7b00; padding: 10px; display: none; max-height: 180px; overflow-y: auto; }
 </style>
 </head>
 <body>
@@ -139,16 +150,33 @@
         </div>
         {% endfor %}
     </div>
-    <div id="chatBox" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <h4 id="roomTitle" style="color:#ffd700;"></h4>
-            <button onclick="leaveRoom()" class="btn-gold" style="padding:5px 12px; font-size:11px;">عودة للرومات</button>
+    <div id="chatBox" class="shabik-room" style="display:none;">
+        <div class="room-hdr">
+            <div><span id="roomTitle"></span> <small id="onlineCount" style="background:#1a1a2e; color:#ffd700; padding:2px 7px; border-radius:10px; font-size:10px;">1</small></div>
+            <div style="display:flex; gap:5px;">
+                <button onclick="toggleOnline()">👥 المتواجدون</button>
+                <button onclick="leaveRoom()">🚪 خروج</button>
+            </div>
         </div>
+        <div id="onlineDrawer" class="online-drawer"></div>
         <div class="chat-window" id="chatWin"></div>
-        <div style="display:flex; gap:6px;">
-            <input type="text" id="whisperTarget" placeholder="همس لـ (اختياري)" style="width:110px; margin:0; font-size:11px;">
-            <input type="text" id="chatMsg" placeholder="اكتب رسالتك..." style="margin:0;" onkeypress="if(event.key==='Enter') sendRoomMsg()">
-            <button onclick="sendRoomMsg()" class="btn-gold" style="margin:0;">إرسال</button>
+        <div id="whisperBar" style="display:none; background:#240046; color:#ffd700; padding:5px 10px; font-size:11px; justify-content:space-between; align-items:center;">
+            <span>🤫 تهمس الآن لـ: <strong id="wName"></strong></span>
+            <button onclick="clearWhisper()" style="background:none; border:none; color:#ff4d8d; font-weight:bold; cursor:pointer;">✖ إلغاء</button>
+        </div>
+        <div class="room-tools">
+            <span class="tool-chip" onclick="sendAction('قام بصب القهوة للجميع ☕')">☕ قهوة</span>
+            <span class="tool-chip" onclick="sendAction('يرحّب بالجميع أجمل ترحيب 🌹')">🌹 ترحيب</span>
+            <span class="tool-chip" onclick="addEmoji('😂')">😂</span>
+            <span class="tool-chip" onclick="addEmoji('❤️')">❤️</span>
+            <span class="tool-chip" onclick="addEmoji('👑')">👑</span>
+            <span class="tool-chip" onclick="addEmoji('🔥')">🔥</span>
+            <span class="tool-chip" onclick="addEmoji('👏')">👏</span>
+        </div>
+        <div style="display:flex; gap:6px; padding:8px; background:#120e21;">
+            <input type="hidden" id="whisperTarget">
+            <input type="text" id="chatMsg" placeholder="اكتب رسالتك في الغرفة..." style="margin:0; border-color:#ff7b00;" onkeypress="if(event.key==='Enter') sendRoomMsg()">
+            <button onclick="sendRoomMsg()" class="btn-gold" style="margin:0; background:linear-gradient(90deg,#ff6d00,#ff9e00); color:#000;">إرسال</button>
         </div>
     </div>
 </div>
@@ -275,7 +303,7 @@
         document.getElementById('roomsGrid').style.display = 'none';
         document.getElementById('chatBox').style.display = 'block';
         document.getElementById('roomTitle').innerText = name;
-        loadMsgs();
+        sendAction('دخل إلى الغرفة 👋');
         if(timer) clearInterval(timer);
         timer = setInterval(loadMsgs, 2500);
     }
@@ -284,28 +312,59 @@
         document.getElementById('chatBox').style.display = 'none';
         document.getElementById('roomsGrid').style.display = 'grid';
     }
+    function toggleOnline() {
+        const d = document.getElementById('onlineDrawer');
+        d.style.display = d.style.display === 'block' ? 'none' : 'block';
+    }
+    function setWhisper(nick) {
+        if(nick === myNick || nick.includes('بوت')) return;
+        document.getElementById('whisperTarget').value = nick;
+        document.getElementById('wName').innerText = nick;
+        document.getElementById('whisperBar').style.display = 'flex';
+        document.getElementById('chatMsg').focus();
+    }
+    function clearWhisper() {
+        document.getElementById('whisperTarget').value = '';
+        document.getElementById('whisperBar').style.display = 'none';
+    }
+    function addEmoji(e) { const i = document.getElementById('chatMsg'); i.value += e; i.focus(); }
+    function sendAction(actText) {
+        if(!curRoom) return;
+        fetch('/api/room/' + curRoom, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({msg: '[أكشن]: ' + actText})}).then(r => r.json()).then(renderRoomData);
+    }
     function loadMsgs() {
         if(!curRoom) return;
-        fetch('/api/room/' + curRoom).then(r => r.json()).then(renderMsgs);
+        fetch('/api/room/' + curRoom).then(r => r.json()).then(renderRoomData);
     }
     function sendRoomMsg() {
         const inp = document.getElementById('chatMsg'), w = document.getElementById('whisperTarget').value.trim();
         if(!inp.value.trim() || !curRoom) return;
         const finalMsg = w ? `[همس إلى ${w}]: ${inp.value.trim()}` : inp.value.trim();
         inp.value = '';
-        fetch('/api/room/' + curRoom, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({msg: finalMsg})}).then(r => r.json()).then(renderMsgs);
+        fetch('/api/room/' + curRoom, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({msg: finalMsg})}).then(r => r.json()).then(renderRoomData);
     }
-    function renderMsgs(list) {
+    function renderRoomData(data) {
+        const list = data.msgs || [], online = data.online || [];
+        document.getElementById('onlineCount').innerText = online.length + ' متصل';
+        document.getElementById('onlineDrawer').innerHTML = online.map(u => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid #2a2a4a; font-size:12px;">
+                <span>${u.role==='owner'?'👑 ':''}${u.nickname} (${u.pin})</span>
+                <button onclick="setWhisper('${u.nickname}'); toggleOnline();" class="tool-chip">🤫 همس</button>
+            </div>`).join('');
         const win = document.getElementById('chatWin');
         win.innerHTML = list.map(m => {
+            if(m.content.startsWith('[أكشن]: ')) {
+                return `<div class="sys-action">⚡ <strong>${m.nickname}</strong> ${m.content.replace('[أكشن]: ', '')} <small style="color:#aaa;">(${m.created_at})</small></div>`;
+            }
             if(m.content.startsWith('[همس إلى ')) {
                 const toName = m.content.split(']:')[0].replace('[همس إلى ', '');
                 if(m.nickname !== myNick && toName !== myNick) return '';
-                return `<div class="chat-msg whisper-msg"><small>[${m.created_at}]</small> 🤫 <strong>${m.nickname}</strong> ${m.content}</div>`;
+                return `<div class="whisper-msg"><small>[${m.created_at}]</small> 🤫 <strong>${m.nickname}</strong> ${m.content}</div>`;
             }
             const crown = m.role === 'owner' ? '👑 ' : '';
-            const col = m.gender === 'male' ? '#00b4d8' : '#ff4d8d';
-            return `<div class="chat-msg"><small style="color:#888;">[${m.created_at}]</small> ${crown}<strong style="color:${col};" onclick="document.getElementById('whisperTarget').value='${m.nickname}'">${m.nickname}:</strong> ${m.content}</div>`;
+            const col = m.role === 'owner' ? '#ff9e00' : (m.gender === 'male' ? '#00b4d8' : '#ff4d8d');
+            const av = m.role === 'owner' ? '👑' : (m.gender === 'female' ? '👩🏻‍💼' : '🧔🏻‍♂️');
+            return `<div class="msg-bubble"><div class="msg-av">${av}</div><div style="flex:1;"><div style="display:flex; justify-content:space-between;"><strong style="color:${col}; cursor:pointer;" onclick="setWhisper('${m.nickname}')">${crown}${m.nickname}</strong><small style="color:#777;">${m.created_at}</small></div><div style="margin-top:3px; color:#f1f1f1;">${m.content}</div></div></div>`;
         }).join('');
         win.scrollTop = win.scrollHeight;
     }
