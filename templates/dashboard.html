@@ -143,7 +143,7 @@
         <button class="btn-gold" style="background:#d90429; color:#fff;" onclick="gameAction('sell')">بيع سفينة</button>
         <div class="card-box" style="margin-top:12px; text-align:right;">
             <h4 style="color:#ffd700; margin-bottom:8px;">ترسانة السفن</h4>
-            {% for lvl, data in ships.items() %}{% if lvl > 1 %}<div class="shop-row"><span>{{ data[0] }} ({{ "{:,}".format(data[1]) }})</span><button class="btn-gold" style="padding:4px 10px;" onclick="gameAction('buy', {{ lvl }})">شراء</button></div>{% endif %}{% endfor %}
+            {% for lvl, data in ships.items() %}{% if lvl > 1 %}<div class="shop-row"><span>{{ data[0] }} ({{ data[1] }})</span><button class="btn-gold" style="padding:4px 10px;" onclick="gameAction('buy', {{ lvl }})">شراء</button></div>{% endif %}{% endfor %}
         </div>
     </div>
 </div>
