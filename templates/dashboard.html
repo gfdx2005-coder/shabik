@@ -534,6 +534,7 @@
     <button class="b-btn" onclick="openNav('wall', this)">📝 النشرة</button>
 </div>
 
+<div class="bottom-nav"><button class="b-btn active" onclick="openNav('profile', this)">👤 البروفايل</button><button class="b-btn" onclick="openNav('rooms', this)">💬 شات</button><button class="b-btn" onclick="openNav('game', this)">⚓ التطبيقات</button><button class="b-btn" onclick="openNav('wall', this)">📝 النشرة</button></div>
 <script>
     let curRoom = null, timer = null, isBusy = false, lastSent = '';
     function clearRoom() { if(curRoom) fetch('/api/room/' + curRoom + '/clear', {method:'POST'}).then(loadMsgs); }
