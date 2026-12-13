@@ -87,6 +87,27 @@ def hamour_api():
             c.execute("UPDATE users SET gold=gold+? WHERE id=?", (total, uid))
             bag = {}; msg = f"تم بيع كامل الصيد في البورصة بـ {total} ذهب! 📈"
         else: msg = "المخزن فارغ من الأسماك!"
+    elif act in ['missile', 'bomb']:
+        cost = 500 if act == 'missile' else 200
+        if u['gold'] >= cost:
+            c.execute("UPDATE users SET gold=gold-? WHERE id=?", (cost, uid))
+            tid = int(data.get('target_id', 0))
+            tst = c.execute("SELECT * FROM hamour_state WHERE user_id=?", (tid,)).fetchone()
+            stolen_total = 0
+            if tst:
+                tbag = json.loads(tst['bag'])
+                for f_name, cnt in list(tbag.items()):
+                    take = max(1, cnt // 2) if cnt > 0 else 0
+                    if take > 0:
+                        bag[f_name] = bag.get(f_name, 0) + take
+                        tbag[f_name] -= take
+                        stolen_total += take
+                c.execute("UPDATE hamour_state SET bag=? WHERE user_id=?", (json.dumps(tbag), tid))
+            bonus = random.randint(800, 2500) if act == 'missile' else random.randint(300, 900)
+            c.execute("UPDATE users SET gold=gold+? WHERE id=?", (bonus, uid))
+            msg = f"🚀 إصابة مباشرة! غنمت {bonus} ذهب و {stolen_total} سمكة من الأسطول المعادي!"
+        else:
+            msg = "الذهب غير كافٍ لإطلاق الصواريخ!"
     elif act == 'steal':
         tid = int(data.get('target_id', 0))
         tst = c.execute("SELECT * FROM hamour_state WHERE user_id=?", (tid,)).fetchone()

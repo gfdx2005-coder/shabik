@@ -280,37 +280,27 @@
 </div>
 
 <div id="game" class="panel">
-    <div style="background:linear-gradient(180deg,#081c24,#0f4c5c); border:1.5px solid #ffd700; border-radius:16px; overflow:hidden; margin-bottom:10px;">
-        <div style="background:linear-gradient(90deg,#1a1a2e,#240046); padding:9px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #ffd700;">
-            <strong style="color:#ffd700;">⚓ هامور شابك</strong>
-            <span style="background:#000; border:1px solid #ffd700; color:#ffd700; padding:3px 10px; border-radius:12px; font-size:12px;">💰 <span id="hGold">{{ user['gold'] }}</span></span>
-        </div>
-        <div id="hNotice" style="background:rgba(255,123,0,0.2); color:#ffb703; font-size:11px; text-align:center; padding:5px;">اضغط على أي سفينة في الميناء للتحكم والترقية ⛵</div>
-        <div style="position:relative; height:190px; background:linear-gradient(180deg,#1b263b 0%,#0077b6 45%,#00b4d8 100%); padding:10px; overflow:hidden;">
-            <div style="position:absolute; top:10px; left:14px; font-size:24px;">🌙</div>
-            <div style="position:absolute; top:12px; right:14px; font-size:26px;">🕌🌴</div>
-            <div style="position:absolute; bottom:8px; right:8px; background:rgba(139,69,19,0.9); border:1px solid #ffd700; padding:4px 10px; border-radius:6px; font-size:11px;">🪵 الرصيف الملكي</div>
-            <div style="display:flex; justify-content:space-around; align-items:center; height:100%; padding-top:25px;">
-                <div onclick="openBoatMenu(0)" style="text-align:center; cursor:pointer; background:rgba(0,0,0,0.45); border:1.5px solid #ffd700; padding:8px; border-radius:12px; width:30%;">
-                    <div id="bIcon0" style="font-size:26px;">🚣</div><div id="bName0" style="font-size:10px; color:#ffd700; font-weight:bold;">قارب صيد</div>
-                </div>
-                <div onclick="openBoatMenu(1)" style="text-align:center; cursor:pointer; background:rgba(0,0,0,0.45); border:1.5px solid #00f5d4; padding:8px; border-radius:12px; width:30%;">
-                    <div id="bIcon1" style="font-size:26px;">➕</div><div id="bName1" style="font-size:10px; color:#00f5d4; font-weight:bold;">فتح سفينة 2</div>
-                </div>
-                <div onclick="openBoatMenu(2)" style="text-align:center; cursor:pointer; background:rgba(0,0,0,0.45); border:1.5px solid #ff9e00; padding:8px; border-radius:12px; width:30%;">
-                    <div id="bIcon2" style="font-size:26px;">➕</div><div id="bName2" style="font-size:10px; color:#ff9e00; font-weight:bold;">فتح سفينة 3</div>
-                </div>
+    <div style="border:2px solid #d4af37; border-radius:16px; overflow:hidden; margin-bottom:10px; box-shadow:0 10px 30px rgba(0,0,0,0.85);">
+        <div style="background:linear-gradient(180deg,#3d220c,#1f1105); padding:8px 10px; display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #ffd700;">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <div style="width:36px; height:36px; border:2px solid #ffd700; border-radius:8px; background:#1a1a2e; display:flex; align-items:center; justify-content:center; font-size:20px;">👑</div>
+                <div><div style="font-size:11px; color:#ffd700; font-weight:bold;">{{ user['nickname'] }}</div><div style="font-size:11px; color:#00f5d4;">💰 <span id="hGold">{{ user['gold'] }}</span></div></div>
+            </div>
+            <div style="display:flex; gap:5px;">
+                <button onclick="fireWeapon('bomb')" style="background:linear-gradient(180deg,#f77f00,#d62828); color:#fff; border:1px solid #ffd700; padding:5px 8px; border-radius:8px; font-size:10px; font-weight:bold; cursor:pointer;">💣 قنبلة</button>
+                <button onclick="fireWeapon('missile')" style="background:linear-gradient(180deg,#d90429,#800f2f); color:#fff; border:1px solid #ffd700; padding:5px 8px; border-radius:8px; font-size:10px; font-weight:bold; cursor:pointer;">🚀 صاروخ</button>
+                <button id="hFishBtn" onclick="hamourAct('toggle_fish')" style="background:linear-gradient(180deg,#ffd700,#d97706); color:#000; border:1px solid #fff; padding:5px 8px; border-radius:8px; font-size:10px; font-weight:bold; cursor:pointer;">🎣 صيد</button>
             </div>
         </div>
-        <div style="background:#16162a; padding:7px 10px; display:flex; justify-content:space-between; align-items:center; font-size:11px; border-top:1px solid #ffd700;">
-            <span>الصيد المستهدف: <strong id="hTarget" style="color:#00f5d4;">سردين</strong></span>
-            <button id="hFishBtn" onclick="hamourAct('toggle_fish')" class="btn-gold" style="padding:5px 12px; font-size:11px;">🎣 ابدأ الصيد</button>
-        </div>
-        <div style="display:flex; background:#1a1a2e; border-top:1px solid #3c096c;">
-            <button onclick="showHTab('hMarket')" style="flex:1; padding:9px 2px; background:none; border:none; color:#ffd700; font-size:11px; font-weight:bold; cursor:pointer;">📈 البورصة</button>
-            <button onclick="showHTab('hSteal')" style="flex:1; padding:9px 2px; background:none; border:none; color:#ff4d8d; font-size:11px; font-weight:bold; cursor:pointer;">💀 سرقة</button>
-            <button onclick="showHTab('hRank')" style="flex:1; padding:9px 2px; background:none; border:none; color:#00f5d4; font-size:11px; font-weight:bold; cursor:pointer;">📊 الهوامير</button>
-            <button onclick="showHTab('hGuide')" style="flex:1; padding:9px 2px; background:none; border:none; color:#ffb703; font-size:11px; font-weight:bold; cursor:pointer;">📜 التركيبات</button>
+        <div id="hNotice" style="background:#140b03; color:#ffd700; font-size:11px; text-align:center; padding:4px; border-bottom:1px solid #5c3a21;">الصيد: <strong id="hTarget" style="color:#00f5d4;">سردين</strong> | المس أي سفينة في البحر للترقية ⚓</div>
+        <canvas id="oceanCanvas" width="380" height="270" style="width:100%; height:270px; display:block; cursor:pointer;"></canvas>
+        <div style="background:linear-gradient(180deg,#4a2c11,#1f1105); padding:7px 4px; display:flex; justify-content:space-around; border-top:2px solid #d4af37;">
+            <span onclick="showHTab('hMarket')" style="font-size:20px; cursor:pointer;">🏠</span>
+            <span onclick="showHTab('hRank')" style="font-size:20px; cursor:pointer;">📊</span>
+            <span onclick="showHTab('hMarket')" style="font-size:20px; cursor:pointer;">🧰</span>
+            <span onclick="openBoatMenu(0)" style="font-size:20px; cursor:pointer;">🏪</span>
+            <span onclick="showHTab('hGuide')" style="font-size:20px; cursor:pointer;">📋</span>
+            <span onclick="showHTab('hSteal')" style="font-size:20px; cursor:pointer;">💀</span>
         </div>
     </div>
 
@@ -679,14 +669,79 @@
             document.getElementById('hTarget').innerText = d.target_fish;
             document.getElementById('hFishBtn').innerText = d.fishing ? '⏸️ أوقف الصيد' : '🎣 ابدأ الصيد';
             if(d.msg) document.getElementById('hNotice').innerText = d.msg;
-            const icons = ['➕','🚣','🚤','⛵','🚢','🛥️','🏗️','🛳️','🔬','⚓','🛸'];
-            [0,1,2].forEach(i=>{ const lv = d.ships[i]; document.getElementById('bIcon'+i).innerText = icons[lv]||'🚢'; document.getElementById('bName'+i).innerText = lv===0 ? 'فتح سفينة '+(i+1) : d.boats[lv][0]; });
+            // canvas mode
+            
             document.getElementById('hBagList').innerHTML = Object.entries(d.prices).map(([f,p])=>`<div class="opt-row" style="padding:6px 0;"><span>🐟 ${f} (مخزون: ${d.bag[f]||0})</span><span style="color:#ffd700;">${p} ذهب</span></div>`).join('');
             document.getElementById('hRankList').innerHTML = d.top.map((u,i)=>`<div class="opt-row" style="padding:6px 0;"><span>${i+1}. ${u.nickname} (🐋 ${u.whales})</span><span style="color:#ffd700;">${u.gold} ذهب</span></div>`).join('');
             document.getElementById('hStealList').innerHTML = d.top.filter(u=>u.nickname!==myNick).map(u=>`<div class="opt-row" style="padding:6px 0;"><span>🚢 ${u.nickname}</span><button onclick="hamourAct('steal',0,${u.id})" class="btn-gold" style="padding:4px 10px; font-size:11px; background:#d90429; color:#fff;">🏴‍☠️ سرقة</button></div>`).join('');
         });
     }
     document.addEventListener('DOMContentLoaded', ()=>hamourAct('init'));
+
+    let rockets = [], blasts = [], shake = 0, waveT = 0;
+    const shipCoords = [{x:230,y:120},{x:195,y:165},{x:265,y:205}];
+    function fireWeapon(type) {
+        const enemy = hData && hData.top ? hData.top.find(u=>u.nickname!==myNick) : null;
+        hamourAct(type, 0, enemy ? enemy.id : 0);
+        rockets.push({x:230, y:120, tx:130+Math.random()*140, ty:75+Math.random()*40, type:type, p:0});
+    }
+    function startOcean() {
+        const cv = document.getElementById('oceanCanvas'); if(!cv) return;
+        const ctx = cv.getContext('2d');
+        cv.onclick = e => {
+            const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)*(380/r.width), y = (e.clientY-r.top)*(270/r.height);
+            shipCoords.forEach((p, idx) => { if(Math.hypot(x-p.x, y-p.y) < 36) openBoatMenu(idx); });
+        };
+        function draw() {
+            waveT += 0.04; ctx.save();
+            if(shake > 0) { ctx.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake); shake *= 0.88; }
+            const sky = ctx.createLinearGradient(0,0,0,75); sky.addColorStop(0,'#2b0938'); sky.addColorStop(1,'#ff9e00');
+            ctx.fillStyle = sky; ctx.fillRect(0,0,380,75);
+            ctx.fillStyle = 'rgba(255,215,0,0.45)';
+            [30,65,105,310].forEach((px,i)=>{ ctx.fillRect(px,38,24,35); ctx.beginPath(); ctx.arc(px+12,38,12,Math.PI,0); ctx.fill(); });
+            const sea = ctx.createLinearGradient(0,70,0,270); sea.addColorStop(0,'#0077b6'); sea.addColorStop(1,'#023e8a');
+            ctx.fillStyle = sea; ctx.fillRect(0,70,380,200);
+            ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5;
+            for(let y=85; y<265; y+=22) { ctx.beginPath(); for(let x=0; x<=380; x+=20) ctx.lineTo(x, y+Math.sin(x*0.04+waveT+y)*2.5); ctx.stroke(); }
+            if(hData && hData.target_fish.includes('الحوت')) {
+                ctx.fillStyle = 'rgba(0,15,35,0.45)'; ctx.beginPath(); ctx.ellipse(180+Math.sin(waveT*0.5)*40, 145, 42, 13, 0, 0, Math.PI*2); ctx.fill();
+            }
+            const sand = ctx.createLinearGradient(0,70,150,270); sand.addColorStop(0,'#e9c46a'); sand.addColorStop(1,'#d4a373');
+            ctx.fillStyle = sand; ctx.beginPath(); ctx.moveTo(0,70); ctx.quadraticCurveTo(135,145,115,270); ctx.lineTo(0,270); ctx.fill();
+            ctx.fillStyle = '#6f4518'; ctx.fillRect(85,185,48,20); ctx.strokeStyle = '#ffd700'; ctx.strokeRect(85,185,48,20);
+            ctx.font = '24px serif'; ctx.fillText('🕌', 25, 115); ctx.fillText('🌴', 18, 175); ctx.fillText('🌴', 55, 235); ctx.fillText('📜', 330, 250);
+            const ships = hData ? hData.ships :;
+            ships.forEach((lv, i) => {
+                const p = shipCoords[i], bob = Math.sin(waveT+i)*3;
+                if(lv === 0) {
+                    ctx.strokeStyle = 'rgba(255,215,0,0.6)'; ctx.setLineDash([4,4]); ctx.strokeRect(p.x-26, p.y-16, 52, 32); ctx.setLineDash([]);
+                    ctx.fillStyle = '#ffd700'; ctx.font = '11px Tahoma'; ctx.fillText('+ سفينة '+(i+1), p.x-22, p.y+4);
+                } else {
+                    if(selSlot === i) { ctx.strokeStyle = '#00f5d4'; ctx.lineWidth = 1.5; ctx.strokeRect(p.x-32, p.y-22+bob, 64, 42); }
+                    ctx.fillStyle = lv>=8 ? '#1b263b' : (lv>=5 ? '#d90429' : '#f8f9fa');
+                    ctx.beginPath(); ctx.ellipse(p.x, p.y+bob, 24+lv, 8+lv*0.4, 0, 0, Math.PI*2); ctx.fill();
+                    ctx.fillStyle = '#ffd700'; ctx.fillRect(p.x-8, p.y-9+bob, 16, 7);
+                    ctx.fillStyle = '#06d6a0'; ctx.fillRect(p.x-18, p.y-17+bob, 36, 3);
+                    ctx.fillStyle = '#fff'; ctx.font = '10px Tahoma'; ctx.fillText(hData.boats[lv][0], p.x-22, p.y+21+bob);
+                }
+            });
+            rockets.forEach((rk, idx) => {
+                rk.p += 0.05; const cx = rk.x+(rk.tx-rk.x)*rk.p, cy = rk.y+(rk.ty-rk.y)*rk.p - Math.sin(rk.p*Math.PI)*45;
+                ctx.fillStyle = rk.type==='missile' ? '#ff0054' : '#ff9e00'; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI*2); ctx.fill();
+                if(rk.p >= 1) { blasts.push({x:rk.tx, y:rk.ty, r:8, a:1}); shake = 12; rockets.splice(idx, 1); }
+            });
+            blasts.forEach((b, idx) => {
+                b.r += 2.2; b.a -= 0.03;
+                ctx.fillStyle = `rgba(255,100,0,${b.a})`; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = `rgba(20,20,20,${b.a*0.8})`; ctx.beginPath(); ctx.arc(b.x, b.y-b.r*0.6, b.r*0.7, 0, Math.PI*2); ctx.fill();
+                if(b.a <= 0) blasts.splice(idx, 1);
+            });
+            ctx.restore(); requestAnimationFrame(draw);
+        }
+        draw();
+    }
+    document.addEventListener('DOMContentLoaded', startOcean);
+
     function gameAct(act, lvl=1) {
         fetch('/game_action', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:act, level:lvl})})
         .then(r => r.json()).then(d => { if(d.error) alert(d.error); else { document.getElementById('goldVal').innerText = d.gold; document.getElementById('shipName').innerText = d.ship; } });
