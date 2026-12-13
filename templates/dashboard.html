@@ -710,7 +710,7 @@
             ctx.fillStyle = sand; ctx.beginPath(); ctx.moveTo(0,70); ctx.quadraticCurveTo(135,145,115,270); ctx.lineTo(0,270); ctx.fill();
             ctx.fillStyle = '#6f4518'; ctx.fillRect(85,185,48,20); ctx.strokeStyle = '#ffd700'; ctx.strokeRect(85,185,48,20);
             ctx.font = '24px serif'; ctx.fillText('🕌', 25, 115); ctx.fillText('🌴', 18, 175); ctx.fillText('🌴', 55, 235); ctx.fillText('📜', 330, 250);
-            const ships = hData ? hData.ships :;
+            const ships = hData ? hData.ships : [1,0,0];
             ships.forEach((lv, i) => {
                 const p = shipCoords[i], bob = Math.sin(waveT+i)*3;
                 if(lv === 0) {
