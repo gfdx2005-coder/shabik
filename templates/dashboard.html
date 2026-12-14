@@ -305,6 +305,8 @@
         @keyframes goldShine { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
         .lux-vault { background:radial-gradient(circle at top,#261c0a 0%,#080705 75%); border:2px solid #d4af37; border-radius:22px; padding:18px 14px; margin-bottom:14px; text-align:center; box-shadow:0 15px 40px rgba(212,175,55,0.22), inset 0 0 25px rgba(212,175,55,0.08); }
         .lux-shield { background:linear-gradient(135deg,#0f0c08,#1c160d,#0f0c08); border:1.5px solid #ffd700; border-radius:18px; padding:16px 10px; margin:12px 0; position:relative; overflow:hidden; box-shadow:0 8px 25px rgba(0,0,0,0.8); }
+        @keyframes pinFloat { 0%,100%{transform:translateY(0) scale(1); text-shadow:0 0 15px rgba(255,215,0,0.5);} 50%{transform:translateY(-4px) scale(1.06); text-shadow:0 0 28px rgba(255,215,0,0.95);} }
+        .pin-anim { display:inline-block; direction:ltr; font-size:32px; font-weight:bold; color:#ffd700; margin-top:4px; animation:pinFloat 2.4s infinite ease-in-out; }
         .lux-shield::after { content:''; position:absolute; inset:0; background:linear-gradient(110deg,transparent 30%,rgba(255,215,0,0.18) 50%,transparent 70%); background-size:200% 100%; animation:goldShine 3.5s infinite linear; pointer-events:none; }
         .cd-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:10px 0; }
         .cd-box { background:linear-gradient(180deg,#1a140b,#0b0906); border:1px solid #b8860b; border-radius:12px; padding:8px 4px; box-shadow:inset 0 1px 0 rgba(255,215,0,0.3); }
@@ -319,7 +321,7 @@
 
         <div class="lux-shield">
             <div style="font-size:11px; color:#d4af37; letter-spacing:1px;">✦ المقتنى الأسطوري المعروض ✦</div>
-            <div style="font-size:30px; font-weight:bold; color:#ffd700; margin:6px 0; text-shadow:0 0 20px rgba(255,215,0,0.6);" id="aucTitle">PIN: 777</div>
+            <div style="font-size:17px; font-weight:bold; color:#f3f4f6; margin-top:6px;">الرقم الملكي النادر</div><div class="pin-anim" id="aucSub">PIN: 777</div>
             <div style="display:inline-block; background:rgba(0,245,212,0.1); border:1px solid rgba(0,245,212,0.4); padding:4px 14px; border-radius:12px; font-size:12px; color:#00f5d4;">قيمة السوم: <strong id="aucBid">5000</strong> 💰</div>
             <div style="font-size:11px; color:#e7e5e4; margin-top:8px;">👑 المتصدر الحالي: <strong id="aucBidder" style="color:#ffd700;">لا يوجد مزايد بعد</strong></div>
         </div>
@@ -494,7 +496,7 @@ let aucData = null;
         fetch('/auction/api', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({act:act, step:step})})
         .then(r=>r.json()).then(d=>{
             if(d.error) return; aucData = d;
-            document.getElementById('aucTitle').innerText = d.title;
+            document.getElementById('aucSub').innerText = 'PIN: ' + (d.reward_val || '777');
             document.getElementById('aucBid').innerText = d.bid;
             document.getElementById('aucBidder').innerText = d.bidder;
             if(d.msg) document.getElementById('aucMsg').innerText = d.msg;
