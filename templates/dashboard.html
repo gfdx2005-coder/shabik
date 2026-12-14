@@ -76,15 +76,10 @@
             <div style="flex:1;">
                 <h3 style="color:#ffd700;">{{ user['nickname'] }} {% if user['role']=='owner' %}<span style="color:#ffd700;font-weight:bold;">ش</span>{% endif %} {{ '🔒' if user['is_locked'] else '' }}</h3>
                 <p style="font-size:12px; color:#ccc; margin:3px 0;">{{ user['topic'] }}</p>
-                <span style="font-size:11px; color:#00f5d4;">{{ user['status'] }} | التصويت: {{ user['votes'] }} ⭐</span>
+                <span style="font-size:11px; color:#00f5d4;"><span style="position:absolute;left:14px;top:14px;color:#10b981;font-size:12px;font-weight:bold;">🟢 {{ user['status'] }}</span>التصويت: {{ user['votes'] }} ⭐</span>
             </div>
         </div>
-        <div style="padding:8px 14px; border-top:1px solid #2a2a4a; display:flex; justify-content:space-between; font-size:12px;">
-            <span></span>
-            <span>{{ '' if user['points']>=1000 else ('🌙🌙 (نخبة)' if user['points']>=300 else '⭐⭐⭐') }}</span>
-        </div>
-    </div>
-<div class="action-pair">
+        <div style="padding:12px 14px 14px;border-top:1px solid rgba(255,215,0,0.2);text-align:center;"><div id="shRankOrbitBox"></div><div id="shXpBarBox" style="width:100%;"></div></div></div><div class="action-pair">
         <button onclick="openNav('rooms')" style="background:linear-gradient(90deg,#ffd700,#ffb703); color:#000;">💬 شات</button>
         <button onclick="openNav('pm')" style="background:#240046; color:#ffd700;">✉️ إرسال رسالة</button>
     </div>
