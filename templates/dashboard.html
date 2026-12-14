@@ -987,7 +987,7 @@ function startBridge() {
         ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(95,125); ctx.quadraticCurveTo(145,175,112,240); ctx.lineTo(95,240); ctx.fill();
         ctx.fillStyle = '#78350f'; ctx.fillRect(92,182,46,18); ctx.strokeStyle = '#fde047'; ctx.strokeRect(92,182,46,18);
         ctx.font = '24px serif'; ctx.fillText('🏡', 16, 128); ctx.fillText('🌳', 10, 178); ctx.fillText('🏗️', 310, 82); ctx.fillText('🧭📜', 312, 228);
-        const ships = nData ? nData.ships :;
+        const ships = nData ? nData.ships : [1,0,0];
         [0,1,2].forEach(i => {
             const lv = ships[i], p = slotPos[i], bob = Math.sin(waveT+i)*2.5;
             if(lv === 0) {
