@@ -54,6 +54,8 @@
 </style>
 <style>@keyframes shSpin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} } @keyframes shRev { 0%{transform:rotate(0deg)} 100%{transform:rotate(-360deg)} } .sh-orbit-ring { animation:shSpin 24s linear infinite; } .sh-sat { animation:shRev 24s linear infinite; }</style>
 <script src="/static/js/sh_ranks.js">renderShRank({{ user['points'] or 0 }});
+    const _vp = window.openProfile || window.viewUser;
+    if(typeof _vp==='function'){ window.openProfile = window.viewUser = function(u){ _vp(u); setTimeout(()=>{ if(u && u.points!==undefined) renderShRank(u.points); }, 150); }; }
 </script>
 </head>
 <body>
@@ -78,7 +80,7 @@
             </div>
         </div>
         <div style="padding:8px 14px; border-top:1px solid #2a2a4a; display:flex; justify-content:space-between; font-size:12px;">
-            <span><div id="shRankOrbitBox" style="margin-bottom:4px;"></div>النقاط: {{ user['points'] }}</span>
+            <span><div id="shRankOrbitBox" style="margin-bottom:4px;"></div><div id="shXpBarBox"></div>النقاط: {{ user['points'] }}</span>
             <span>{{ '' if user['points']>=1000 else ('🌙🌙 (نخبة)' if user['points']>=300 else '⭐⭐⭐') }}</span>
         </div>
     </div>
@@ -545,6 +547,8 @@ let aucData = null;
     document.addEventListener('DOMContentLoaded', loadWallFeed);
 
 renderShRank({{ user['points'] or 0 }});
+    const _vp = window.openProfile || window.viewUser;
+    if(typeof _vp==='function'){ window.openProfile = window.viewUser = function(u){ _vp(u); setTimeout(()=>{ if(u && u.points!==undefined) renderShRank(u.points); }, 150); }; }
 </script>
 </div></div></div>
 <div class="bottom-nav"><button class="b-btn active" onclick="openNav('profile', this)">👤 البروفايل</button><button class="b-btn" onclick="openNav('rooms', this)">💬 شات</button><button class="b-btn" onclick="openNav('game', this)">🏛️ مزاد ش</button><button class="b-btn" onclick="openNav('wall', this)">📝 النشرة</button></div>
