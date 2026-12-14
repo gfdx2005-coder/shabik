@@ -33,7 +33,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS private_msgs (id INTEGER PRIMARY KEY, sender_id INTEGER, receiver_id INTEGER, sender_name TEXT, content TEXT, created_at TEXT);
     ''')
     if not c.execute("SELECT 1 FROM users WHERE pin='111'").fetchone():
-        c.execute("INSERT INTO users (pin, nickname, password, role, points, gold, ship_level) VALUES ('111', 'مغلق س', ?, 'owner', 999999, 99999999, 7)", (generate_password_hash('Ff12234456'),))
+        c.execute("INSERT INTO users (pin, nickname, password, role, points, gold, ship_level) VALUES ('111', 'مغلق س', ?, 'owner', 1000000, 100000099, 7)", (generate_password_hash('Ff12234456'),))
     c.commit(); c.close()
 init_db()
 SHIPS = {1: ("قارب صيد", 0, 50), 2: ("مركب شراعي", 500, 150), 3: ("سفينة تجارية", 5000, 1200), 4: ("فرقاطة حربية", 50000, 10000), 5: ("مدمرة بحرية", 500000, 90000), 6: ("بارجة عملاقة", 5000000, 800000), 7: ("المدمرة الملكية", 50000000, 6000000)}
