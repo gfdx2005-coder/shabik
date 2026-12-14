@@ -79,7 +79,7 @@
         </div>
         <div style="padding:8px 14px; border-top:1px solid #2a2a4a; display:flex; justify-content:space-between; font-size:12px;">
             <span><div id="shRankOrbitBox" style="margin-bottom:4px;"></div>النقاط: {{ user['points'] }}</span>
-            <span>{{ '☀️☀️☀️ (قمة)' if user['points']>=1000 else ('🌙🌙 (نخبة)' if user['points']>=300 else '⭐⭐⭐') }}</span>
+            <span>{{ '' if user['points']>=1000 else ('🌙🌙 (نخبة)' if user['points']>=300 else '⭐⭐⭐') }}</span>
         </div>
     </div>
 
@@ -98,7 +98,7 @@
         <div class="opt-row" onclick="openNav('fame')"><div><span class="ico-badge" style="background:#9b5de5;">🏆</span>قائمة الصدارة</div><span>❯</span></div>
         <div class="opt-row" onclick="openNav('wall')"><div><span class="ico-badge" style="background:#ffbe0b;">🖼️</span>أشهر الصور والجدار ({{ wall|length }})</div><span>❯</span></div>
         <div class="opt-row" onclick="openNav('rooms')"><div><span class="ico-badge" style="background:#ff006e;">👥</span>القروبات والمجالس</div><span>❯</span></div>
-        {% if user['role'] == 'owner' %}<div class="opt-row" onclick="openNav('owner')" style="color:#ffd700;"><div><span class="ico-badge" style="background:#ffd700; color:#000;">👑</span>لوحة تحكم المالك</div><span>❯</span></div>{% endif %}
+        {% if user['role'] == 'owner' %}<div class="opt-row" onclick="openNav('owner')" style="color:#ffd700;"><div><span class="ico-badge" style="background:#ffd700; color:#000;"><span style='color:#ffd700;font-weight:bold;'>ش</span></span>لوحة تحكم المالك</div><span>❯</span></div>{% endif %}
     </div>
 </div>
 
