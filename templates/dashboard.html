@@ -62,6 +62,12 @@ function toggleLikePost(pid, el) {
     .then(r=>r.json()).then(d=>{ if(d.ok && el){ el.innerHTML = (d.liked ? '❤️ ' : '🤍 ') + d.likes; } });
 }
 </script>
+
+<style>
+.sh-feed-card { background:linear-gradient(145deg,rgba(28,24,41,0.92),rgba(15,13,24,0.96)); border:1px solid rgba(255,215,0,0.28); border-radius:18px; padding:14px; margin-bottom:14px; box-shadow:0 8px 24px rgba(0,0,0,0.45); }
+.sh-feed-banner { background:linear-gradient(90deg,rgba(255,215,0,0.12),rgba(255,215,0,0.25),rgba(255,215,0,0.12)); border:1px solid #ffd700; border-radius:14px; padding:10px 14px; margin-bottom:12px; color:#ffd700; font-size:12px; font-weight:bold; text-align:center; display:none; box-shadow:0 0 18px rgba(255,215,0,0.25); }
+.sh-vid-badge { position:absolute; top:10px; right:10px; background:rgba(15,13,24,0.85); border:1px solid #ffd700; color:#ffd700; font-size:10px; font-weight:bold; padding:3px 10px; border-radius:20px; z-index:2; }
+</style>
 </head>
 <body>
 <div class="top-bar">
@@ -529,7 +535,7 @@ let aucData = null;
             document.getElementById('wallFeedBox').innerHTML = (d.posts||[]).map(p=>{
                 let mediaHtml = '';
                 if(p.media_type==='image' && p.media_url) mediaHtml = `<img src="${p.media_url}" style="width:100%; max-height:320px; object-fit:cover; border-radius:12px; margin-top:8px; border:1px solid #2e2942;">`;
-                else if(p.media_type==='video' && p.media_url) mediaHtml = `<video src="${p.media_url}" controls playsinline style="width:100%; max-height:320px; border-radius:12px; margin-top:8px; border:1px solid #d4af37; background:#000;"></video>`;
+                else if(p.media_type==='video' && p.media_url) mediaHtml = `<div style="position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(255,215,0,0.35);margin-top:8px;"><span class="sh-vid-badge">▶ فيديو مميز</span><video src="${p.media_url}" controls playsinline style="width:100%; max-height:320px; border-radius:12px; margin-top:8px; border:1px solid #d4af37; background:#000;"></video></div>`;
                 return `<div style="background:#14121d; border:1px solid #2b263d; border-radius:16px; padding:12px; margin-bottom:10px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                         <div style="display:flex; align-items:center; gap:8px;">${getShMiniOrbit(m.pts||0)}<div><strong style="color:#ffd700; font-size:12px;">${p.nickname}</strong><div style="font-size:9px; color:#888;">${p.created_at}</div></div></div>
