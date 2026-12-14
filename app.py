@@ -156,7 +156,7 @@ def room_api(rid):
                 c.execute("UPDATE users SET points=points+25 WHERE id=?", (u['id'],))
                 q, a = random.choice(BOT_Q[rid]); active_q[rid] = (q, a)
                 c.execute("INSERT INTO messages (room_id,sender_id,nickname,gender,role,content,created_at) VALUES (?,?,?,?,?,?,?)", (rid, 0, '🤖 بوت شابك', 'male', 'owner', f"🎉 كفو يا {u['nickname']}! +25 نقطة! تحدي جديد: {q}", now))
-    msgs = [dict(r) for r in c.execute("SELECT * FROM messages WHERE room_id=? ORDER BY id DESC LIMIT 35", (rid,)).fetchall()][::-1]
+    msgs = [dict(r) for r in c.execute("SELECT m.*, COALESCE(u.points,0) as pts FROM messages m LEFT JOIN users u ON m.sender_id=u.id WHERE m.room_id=? ORDER BY id DESC LIMIT 35", (rid,)).fetchall()][::-1]
     c.commit(); c.close()
     aud = live_audio_feed.get(rid)
     live_chunk = aud if (aud and time.time() - aud['ts'] < 4 and aud['uid'] != u['id']) else None
