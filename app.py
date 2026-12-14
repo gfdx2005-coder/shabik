@@ -23,6 +23,8 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 def init_db():
+    with sqlite3.connect('shabik.db') as _c:
+        _c.execute('CREATE TABLE IF NOT EXISTS post_likes (post_id INTEGER, user_id INTEGER, PRIMARY KEY(post_id, user_id))')
     c = get_db()
     c.executescript('''
         CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, pin TEXT UNIQUE, nickname TEXT, password TEXT, gender TEXT DEFAULT 'male', status TEXT DEFAULT 'متصل', topic TEXT DEFAULT 'حياكم الله في شابك', avatar TEXT DEFAULT 'default.png', cover TEXT DEFAULT 'cover.png', points INTEGER DEFAULT 10, gold INTEGER DEFAULT 500, ship_level INTEGER DEFAULT 1, role TEXT DEFAULT 'user', banned INTEGER DEFAULT 0, is_locked INTEGER DEFAULT 0, votes INTEGER DEFAULT 0);
@@ -229,6 +231,31 @@ app.register_blueprint(apps_bp)
 app.register_blueprint(auction_bp)
 
 app.register_blueprint(wall_bp)
+
+
+@app.route('/api/like_post', methods=['POST'])
+def api_like_post():
+    if 'user_id' not in session: return jsonify({'ok': False})
+    uid = session['user_id']
+    pid = request.json.get('post_id')
+    with sqlite3.connect('shabik.db') as c:
+        c.execute('CREATE TABLE IF NOT EXISTS post_likes (post_id INTEGER, user_id INTEGER, PRIMARY KEY(post_id, user_id))')
+        row = c.execute('SELECT user_id FROM posts WHERE id=?', (pid,)).fetchone()
+        if not row: return jsonify({'ok': False})
+        owner_id = row[0]
+        liked = c.execute('SELECT 1 FROM post_likes WHERE post_id=? AND user_id=?', (pid, uid)).fetchone()
+        if liked:
+            c.execute('DELETE FROM post_likes WHERE post_id=? AND user_id=?', (pid, uid))
+            c.execute('UPDATE posts SET likes = MAX(0, COALESCE(likes,0) - 1) WHERE id=?', (pid,))
+            if owner_id != uid:
+                c.execute('UPDATE users SET points = MAX(0, COALESCE(points,0) - 2) WHERE id=?', (owner_id,))
+        else:
+            c.execute('INSERT INTO post_likes VALUES (?,?)', (pid, uid))
+            c.execute('UPDATE posts SET likes = COALESCE(likes,0) + 1 WHERE id=?', (pid,))
+            if owner_id != uid:
+                c.execute('UPDATE users SET points = COALESCE(points,0) + 2 WHERE id=?', (owner_id,))
+        new_likes = c.execute('SELECT likes FROM posts WHERE id=?', (pid,)).fetchone()[0]
+    return jsonify({'ok': True, 'likes': new_likes, 'liked': not bool(liked)})
 
 if __name__ == '__main__':
     socketio.run(app, host='0.0.0.0', port=5000)

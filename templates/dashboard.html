@@ -56,6 +56,11 @@
 <script src="/static/js/sh_ranks.js">renderShRank({{ user['points'] or 0 }});
     const _vp = window.openProfile || window.viewUser;
     if(typeof _vp==='function'){ window.openProfile = window.viewUser = function(u){ _vp(u); setTimeout(()=>{ if(u && u.points!==undefined) renderShRank(u.points); }, 150); }; }
+
+function toggleLikePost(pid, el) {
+    fetch('/api/like_post', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({post_id:pid})})
+    .then(r=>r.json()).then(d=>{ if(d.ok && el){ el.innerHTML = (d.liked ? '❤️ ' : '🤍 ') + d.likes; } });
+}
 </script>
 </head>
 <body>
@@ -533,7 +538,7 @@ let aucData = null;
                     ${p.content ? `<p style="font-size:13px; color:#f3f4f6; line-height:1.6;">${p.content}</p>` : ''}
                     ${mediaHtml}
                     <div style="margin-top:8px; padding-top:6px; border-top:1px solid #231f33; display:flex; justify-content:space-between; align-items:center;">
-                        <button onclick="likePost(${p.id}, this)" style="background:none; border:none; color:#d1d5db; font-size:12px; cursor:pointer;">❤️ أعجبني (<span>${p.likes||0}</span>)</button>
+                        <button onclick="toggleLikePost(${p.id}, this, this)" style="background:none; border:none; color:#d1d5db; font-size:12px; cursor:pointer;">❤️ أعجبني (<span>${p.likes||0}</span>)</button>
                         <span style="font-size:10px; color:#a8a29e;">نشرة ش</span>
                     </div>
                 </div>`;
@@ -545,6 +550,11 @@ let aucData = null;
 renderShRank({{ user['points'] or 0 }});
     const _vp = window.openProfile || window.viewUser;
     if(typeof _vp==='function'){ window.openProfile = window.viewUser = function(u){ _vp(u); setTimeout(()=>{ if(u && u.points!==undefined) renderShRank(u.points); }, 150); }; }
+
+function toggleLikePost(pid, el) {
+    fetch('/api/like_post', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({post_id:pid})})
+    .then(r=>r.json()).then(d=>{ if(d.ok && el){ el.innerHTML = (d.liked ? '❤️ ' : '🤍 ') + d.likes; } });
+}
 </script>
 </div></div></div>
 <div class="bottom-nav"><button class="b-btn active" onclick="openNav('profile', this)">👤 البروفايل</button><button class="b-btn" onclick="openNav('rooms', this)">💬 شات</button><button class="b-btn" onclick="openNav('game', this)">🏛️ مزاد ش</button><button class="b-btn" onclick="openNav('wall', this)">📝 النشرة</button></div>

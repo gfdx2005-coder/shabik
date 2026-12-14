@@ -43,7 +43,7 @@ function renderShRank(pts, targetId='shRankOrbitBox', barId='shXpBarBox') {
     if(!bar) return;
     if(cur.lv === 10) {
         bar.innerHTML = `<div style="background:linear-gradient(90deg,#1c160b,#2b200d);border:1px solid #ffd700;border-radius:12px;padding:8px;margin-top:8px;text-align:center;">
-            <div style="font-size:11px;color:#ffd700;font-weight:bold;">✦ بلغت القمة الإمبراطورية لـ ش (${pts.toLocaleString()} نقطة) ✦</div>
+            <div style="font-size:11px;color:#ffd700;font-weight:bold;">✦ بلغت القمة الإمبراطورية لـ ش (${pts.toLocaleString()} وَهَج ش ✦) ✦</div>
             <div style="height:6px;background:#ffd700;border-radius:6px;margin-top:5px;box-shadow:0 0 10px #ffd700;"></div>
         </div>`;
     } else {
@@ -56,7 +56,7 @@ function renderShRank(pts, targetId='shRankOrbitBox', barId='shXpBarBox') {
                 <span style="color:#00f5d4;">${pct}%</span>
             </div>
             <div style="height:7px;background:#1e1b29;border-radius:6px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#d4af37,#ffd700);border-radius:6px;"></div></div>
-            <div style="font-size:10px;color:#a8a29e;margin-top:4px;text-align:center;">رصيدك: <strong style="color:#fff;">${pts.toLocaleString()}</strong> / ${nxt.min.toLocaleString()} — متبقي <strong style="color:#fbbf24;">${rem.toLocaleString()}</strong> نقطة</div>
+            <div style="font-size:10px;color:#a8a29e;margin-top:4px;text-align:center;">رصيدك: <strong style="color:#fff;">${pts.toLocaleString()}</strong> / ${nxt.min.toLocaleString()} — متبقي <strong style="color:#fbbf24;">${rem.toLocaleString()}</strong> وَهَج ش ✦</div>
         </div>`;
     }
 }
