@@ -258,46 +258,23 @@
 </div>
 
 <div id="wall" class="panel">
-    <div class="card-box">
-        <h4 style="color:#ffd700; margin-bottom:8px;">🖼️ أشهر الصور والجدار</h4>
-        <form action="/add_wall" method="POST" style="display:flex; gap:6px; margin-bottom:10px;">
-            <input type="text" name="comment" placeholder="اكتب بصمة جميلة..." required style="margin:0;">
-            <button type="submit" class="btn-gold" style="margin:0;">نشر</button>
-        </form>
-        {% for w in wall %}<div class="opt-row" style="padding:8px 0;"><span><strong style="color:#ffd700;">{{ w['author_name'] }}:</strong> {{ w['comment'] }}</span><small style="color:#888;">{{ w['created_at'] }}</small></div>{% endfor %}
+    <div style="background:linear-gradient(145deg,#13111c,#1d192b); border:1.5px solid #d4af37; border-radius:18px; padding:14px; margin-bottom:12px; box-shadow:0 10px 30px rgba(0,0,0,0.6);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h4 style="color:#ffd700; font-size:15px;">🖼️ نشرة ومجتمع ش المميزة</h4>
+            <span style="background:rgba(16,185,129,0.15); border:1px solid #10b981; color:#10b981; padding:2px 8px; border-radius:12px; font-size:10px;">🛡️ محمية ببوت الرقابة</span>
+        </div>
+        <div style="font-size:10px; color:#a8a29e; margin-bottom:8px;">انشر صوراً أو مقاطع فيديو نظيفة واربح <strong style="color:#ffd700;">+25 ذهب 💰</strong> فوراً (المخالف يُحظر ساعة تلقائياً)</div>
+        <textarea id="wallTxt" rows="2" placeholder="شارك لحظتك أو بصمتك الجميلة هنا..." style="width:100%; background:#0b0912; border:1px solid #3f3856; border-radius:12px; padding:10px; color:#fff; font-size:13px; resize:none; margin-bottom:8px;"></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <label style="flex:1; background:#231e33; border:1px dashed #ffd700; color:#ffd700; padding:8px; border-radius:10px; text-align:center; font-size:11px; cursor:pointer;">
+                📷 صورة / 🎬 فيديو <span id="wFileName" style="color:#00f5d4;"></span>
+                <input type="file" id="wallMedia" accept="image/*,video/*" style="display:none;" onchange="document.getElementById('wFileName').innerText='✓'">
+            </label>
+            <button id="wPostBtn" onclick="submitWallPost()" class="btn-gold" style="padding:9px 20px; font-size:12px;">نشر ✨</button>
+        </div>
+        <div id="wallAlert" style="display:none; margin-top:8px; padding:7px; border-radius:10px; font-size:11px; text-align:center; font-weight:bold;"></div>
     </div>
-</div>
-<div id="pm" class="panel">
-    <div class="card-box">
-        <h4 style="color:#ffd700; margin-bottom:8px;">✉️ إرسال رسالة خاصة برمز PIN</h4>
-        <form action="/send_pm" method="POST">
-            <input type="text" name="pin" placeholder="رمز PIN للمستلم" required>
-            <input type="text" name="content" placeholder="نص الرسالة الخاصة..." required>
-            <button type="submit" class="btn-gold" style="width:100%;">إرسال الآن</button>
-        </form>
-    </div>
-    <div class="card-box">
-        <h4 style="color:#ffd700; margin-bottom:8px;">صندوق الرسائل الخاصة</h4>
-        {% for m in pms %}<div class="opt-row" style="padding:8px 0;"><span><strong style="color:#ffd700;">{{ m['sender_name'] }}:</strong> {{ m['content'] }}</span><small style="color:#888;">{{ m['created_at'] }}</small></div>{% endfor %}
-    </div>
-</div>
-
-<div id="fame" class="panel">
-    <div class="card-box">
-        <h4 style="color:#ffd700; margin-bottom:8px;">🏆 قائمة الصدارة (أعلى النقاط)</h4>
-        {% for t in top_pts %}<div class="opt-row" style="padding:8px 0;"><span>{{ loop.index }}. {{ t['nickname'] }} ({{ t['pin'] }})</span><span style="color:#00f5d4;">{{ t['points'] }} نقطة</span></div>{% endfor %}
-    </div>
-    <div class="card-box">
-        <h4 style="color:#ffd700; margin-bottom:8px;">⚓ أغنى قباطنة أسطول شابك</h4>
-        {% for g in top_gold %}<div class="opt-row" style="padding:8px 0;"><span>{{ loop.index }}. {{ g['nickname'] }}</span><span style="color:#ffd700;">{{ g['gold'] }} ذهب</span></div>{% endfor %}
-    </div>
-</div>
-
-<div id="visitors" class="panel">
-    <div class="card-box">
-        <h4 style="color:#ffd700; margin-bottom:8px;">🔔 التنبيهات وآخر الزوار</h4>
-        {% for v in visitors %}<div class="opt-row" style="padding:8px 0;"><span>{{ '♂' if v['gender']=='male' else '♀' }} {{ v['nickname'] }}</span><span>PIN: {{ v['pin'] }}</span></div>{% else %}<p style="font-size:12px; color:#aaa;">لا يوجد زوار بعد</p>{% endfor %}
-    </div>
+    <div id="wallFeedBox"></div>
 </div>
 
 <div id="game" class="panel">
@@ -524,7 +501,47 @@ let aucData = null;
         document.getElementById('cdD').innerText=d; document.getElementById('cdH').innerText=h<10?'0'+h:h; document.getElementById('cdM').innerText=m<10?'0'+m:m; document.getElementById('cdS').innerText=s<10?'0'+s:s;
     }, 1000);
     document.addEventListener('DOMContentLoaded', ()=>{ aucAct('init'); });
-    </script>
+    
+    async function submitWallPost() {
+        const txt = document.getElementById('wallTxt').value.trim(), file = document.getElementById('wallMedia').files[0];
+        const btn = document.getElementById('wPostBtn'), al = document.getElementById('wallAlert');
+        if(!txt && !file) return;
+        btn.disabled = true; btn.innerText = '🛡️ جاري الفحص...';
+        const fd = new FormData(); fd.append('text', txt); if(file) fd.append('media', file);
+        const r = await fetch('/wall/post', {method:'POST', body:fd}).then(res=>res.json());
+        btn.disabled = false; btn.innerText = 'نشر ✨';
+        al.style.display = 'block'; al.innerText = r.msg;
+        al.style.background = r.ok ? 'rgba(16,185,129,0.18)' : 'rgba(239,68,68,0.2)';
+        al.style.color = r.ok ? '#10b981' : '#f87171';
+        if(r.ok) { document.getElementById('wallTxt').value=''; document.getElementById('wallMedia').value=''; document.getElementById('wFileName').innerText=''; loadWallFeed(); }
+    }
+    function likePost(id, el) {
+        fetch('/wall/like/' + id, {method:'POST'}).then(()=>{ const sp = el.querySelector('span'); sp.innerText = parseInt(sp.innerText)+1; el.style.color='#f43f5e'; });
+    }
+    function loadWallFeed() {
+        fetch('/wall/feed').then(r=>r.json()).then(d=>{
+            document.getElementById('wallFeedBox').innerHTML = (d.posts||[]).map(p=>{
+                let mediaHtml = '';
+                if(p.media_type==='image' && p.media_url) mediaHtml = `<img src="${p.media_url}" style="width:100%; max-height:320px; object-fit:cover; border-radius:12px; margin-top:8px; border:1px solid #2e2942;">`;
+                else if(p.media_type==='video' && p.media_url) mediaHtml = `<video src="${p.media_url}" controls playsinline style="width:100%; max-height:320px; border-radius:12px; margin-top:8px; border:1px solid #d4af37; background:#000;"></video>`;
+                return `<div style="background:#14121d; border:1px solid #2b263d; border-radius:16px; padding:12px; margin-bottom:10px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <div style="display:flex; align-items:center; gap:8px;"><div style="width:32px; height:32px; border-radius:50%; border:1.5px solid #ffd700; display:flex; align-items:center; justify-content:center; font-size:15px;">${p.role==='owner'?'👑':'👤'}</div><div><strong style="color:#ffd700; font-size:12px;">${p.nickname}</strong><div style="font-size:9px; color:#888;">${p.created_at}</div></div></div>
+                        <span style="font-size:10px; color:#10b981;">🛡️ معتمد</span>
+                    </div>
+                    ${p.content ? `<p style="font-size:13px; color:#f3f4f6; line-height:1.6;">${p.content}</p>` : ''}
+                    ${mediaHtml}
+                    <div style="margin-top:8px; padding-top:6px; border-top:1px solid #231f33; display:flex; justify-content:space-between; align-items:center;">
+                        <button onclick="likePost(${p.id}, this)" style="background:none; border:none; color:#d1d5db; font-size:12px; cursor:pointer;">❤️ أعجبني (<span>${p.likes||0}</span>)</button>
+                        <span style="font-size:10px; color:#a8a29e;">نشرة ش</span>
+                    </div>
+                </div>`;
+            }).join('');
+        });
+    }
+    document.addEventListener('DOMContentLoaded', loadWallFeed);
+
+</script>
 </div></div></div>
 <div class="bottom-nav"><button class="b-btn active" onclick="openNav('profile', this)">👤 البروفايل</button><button class="b-btn" onclick="openNav('rooms', this)">💬 شات</button><button class="b-btn" onclick="openNav('game', this)">🏛️ مزاد ش</button><button class="b-btn" onclick="openNav('wall', this)">📝 النشرة</button></div>
 </body>
