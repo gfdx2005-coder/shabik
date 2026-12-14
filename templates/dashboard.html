@@ -58,7 +58,7 @@
 </head>
 <body>
 <div class="top-bar">
-    <div><strong>ش</strong> | <span style="color:{{ '#00b4d8' if user['gender']=='male' else '#ff4d8d' }}">{{ '♂' if user['gender']=='male' else '♀' }}</span> {{ user['nickname'] }} {% if user['role']=='owner' %}👑{% endif %}</div>
+    <div><strong>ش</strong> | <span style="color:{{ '#00b4d8' if user['gender']=='male' else '#ff4d8d' }}">{{ '♂' if user['gender']=='male' else '♀' }}</span> {{ user['nickname'] }} {% if user['role']=='owner' %}<span style="color:#ffd700;font-weight:bold;">ش</span>{% endif %}</div>
     <div style="display:flex; align-items:center; gap:8px;">
         <span>PIN: {{ user['pin'] }}</span>
         <button onclick="openNav('settings')" class="gear-btn" title="الإعدادات">⚙️</button>
@@ -70,9 +70,9 @@
     <div class="profile-card">
         {% if user['cover'] and user['cover'] != 'cover.png?v=2' %}<img src="/static/uploads/{{ user['cover'] }}" class="cover-photo">{% else %}<div class="cover-photo"></div>{% endif %}
         <div class="avatar-box">
-            {% if user['avatar'] and user['avatar'] != 'default.png?v=2' %}<img src="/static/uploads/{{ user['avatar'] }}" class="avatar-img">{% else %}<div class="avatar-img">{% if user['role']=='owner' %}👑{% elif user['gender']=='female' %}👩🏻‍💼{% else %}🧔🏻‍♂️{% endif %}</div>{% endif %}
+            {% if user['avatar'] and user['avatar'] != 'default.png?v=2' %}<img src="/static/uploads/{{ user['avatar'] }}" class="avatar-img">{% else %}<div class="avatar-img">{% if user['role']=='owner' %}<span style="color:#ffd700;font-weight:bold;">ش</span>{% elif user['gender']=='female' %}👩🏻‍💼{% else %}🧔🏻‍♂️{% endif %}</div>{% endif %}
             <div style="flex:1;">
-                <h3 style="color:#ffd700;">{{ user['nickname'] }} {% if user['role']=='owner' %}👑{% endif %} {{ '🔒' if user['is_locked'] else '' }}</h3>
+                <h3 style="color:#ffd700;">{{ user['nickname'] }} {% if user['role']=='owner' %}<span style="color:#ffd700;font-weight:bold;">ش</span>{% endif %} {{ '🔒' if user['is_locked'] else '' }}</h3>
                 <p style="font-size:12px; color:#ccc; margin:3px 0;">{{ user['topic'] }}</p>
                 <span style="font-size:11px; color:#00f5d4;">{{ user['status'] }} | التصويت: {{ user['votes'] }} ⭐</span>
             </div>
@@ -148,7 +148,7 @@
         {% for r in rooms %}
         <div class="room-item" style="background:{{ r['bg'] }}; border:1.5px solid {{ r['border'] }};" onclick="joinRoom({{ r['id'] }}, '{{ r['name'] }}')">
             <div style="font-size:28px; margin-bottom:5px; animation:pulseGold 2s infinite;">
-                {% if r['svg']=='center' %}🏰{% elif r['svg']=='west' %}🕋{% elif r['svg']=='east' %}🌊{% elif r['svg']=='south' %}⛰️{% elif r['svg']=='north' %}🏜️{% elif r['svg']=='emblem' %}🌴{% elif r['svg']=='poem' %}✒️{% elif r['svg']=='coffee' %}☕{% elif r['svg']=='bolt' %}⚡{% elif r['svg']=='night' %}🌙{% elif r['svg']=='fire' %}🔥{% elif r['svg']=='bulb' %}🧠{% elif r['svg']=='star' %}🎯{% elif r['svg']=='heart' %}❤️{% else %}👑{% endif %}
+                {% if r['svg']=='center' %}🏰{% elif r['svg']=='west' %}🕋{% elif r['svg']=='east' %}🌊{% elif r['svg']=='south' %}⛰️{% elif r['svg']=='north' %}🏜️{% elif r['svg']=='emblem' %}🌴{% elif r['svg']=='poem' %}✒️{% elif r['svg']=='coffee' %}☕{% elif r['svg']=='bolt' %}⚡{% elif r['svg']=='night' %}🌙{% elif r['svg']=='fire' %}🔥{% elif r['svg']=='bulb' %}🧠{% elif r['svg']=='star' %}🎯{% elif r['svg']=='heart' %}❤️{% else %}<span style="color:#ffd700;font-weight:bold;">ش</span>{% endif %}
             </div>
             <span class="r-title">{{ r['name'] }}</span>
             <span class="r-desc">{{ r['desc'] }}</span>
@@ -295,7 +295,7 @@
         .vip-item-card { background:linear-gradient(90deg,#120f0a,#1c160d); border:1px solid #5c441e; border-radius:14px; padding:11px 14px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
     </style>
     <div class="lux-vault">
-        <div style="display:inline-block; background:linear-gradient(90deg,rgba(212,175,55,0.12),rgba(255,215,0,0.25),rgba(212,175,55,0.12)); border:1px solid #ffd700; color:#ffd700; padding:4px 16px; border-radius:20px; font-size:11px; font-weight:bold; letter-spacing:0.5px;" id="aucBadge">👑 قريباً • الافتتاح 28 يناير 2027 (3:00 عصراً)</div>
+        <div style="display:inline-block; background:linear-gradient(90deg,rgba(212,175,55,0.12),rgba(255,215,0,0.25),rgba(212,175,55,0.12)); border:1px solid #ffd700; color:#ffd700; padding:4px 16px; border-radius:20px; font-size:11px; font-weight:bold; letter-spacing:0.5px;" id="aucBadge"><span style="color:#ffd700;font-weight:bold;">ش</span> قريباً • الافتتاح 28 يناير 2027 (3:00 عصراً)</div>
         <h3 style="color:#ffd700; font-size:20px; margin:10px 0 4px; text-shadow:0 2px 10px rgba(255,215,0,0.35);">🏛️ مزاد ش الملكي</h3>
         <div style="font-size:11px; color:#d6d3d1;">قصر المقتنيات النادرة والأرقام الملكية الحصرية</div>
 
@@ -303,7 +303,7 @@
             <div style="font-size:11px; color:#d4af37; letter-spacing:1px;">✦ المقتنى الأسطوري المعروض ✦</div>
             <div style="font-size:17px; font-weight:bold; color:#f3f4f6; margin-top:6px;">الرقم الملكي النادر</div><div class="pin-anim" id="aucSub">PIN: 777</div><br>
             <div style="display:inline-block; background:rgba(0,245,212,0.1); border:1px solid rgba(0,245,212,0.4); padding:4px 14px; border-radius:12px; font-size:12px; color:#00f5d4;">قيمة السوم: <strong id="aucBid">5000</strong> 💰</div>
-            <div style="font-size:11px; color:#e7e5e4; margin-top:8px;">👑 المتصدر الحالي: <strong id="aucBidder" style="color:#ffd700;">لا يوجد مزايد بعد</strong></div>
+            <div style="font-size:11px; color:#e7e5e4; margin-top:8px;"><span style="color:#ffd700;font-weight:bold;">ش</span> المتصدر الحالي: <strong id="aucBidder" style="color:#ffd700;">لا يوجد مزايد بعد</strong></div>
         </div>
 
         <div style="font-size:11px; color:#d4af37; margin-top:6px;" id="aucTimerLabel">⏳ العدّاد التنازلي لانطلاق المزاد (لمدة 12 ساعة)</div>
@@ -320,19 +320,19 @@
             <button onclick="aucAct('bid', 2000)" class="btn-gold" style="flex:1; padding:11px; font-size:12px; background:linear-gradient(90deg,#ffd700,#f59e0b);">🔥 زايد +2000</button>
         </div>
         <div id="aucOwnerBox" style="display:none; margin-top:12px; border-top:1px dashed #5c441e; padding-top:10px;">
-            <button onclick="aucAct('open_now')" class="btn-gold" style="width:100%; background:linear-gradient(90deg,#10b981,#059669); color:#fff;">👑 صلاحية المالك: افتتح المزاد المباشر الآن</button>
+            <button onclick="aucAct('open_now')" class="btn-gold" style="width:100%; background:linear-gradient(90deg,#10b981,#059669); color:#fff;"><span style="color:#ffd700;font-weight:bold;">ش</span> صلاحية المالك: افتتح المزاد المباشر الآن</button>
         </div>
     </div>
 
     <div id="aucHallOfFame" class="lux-vault" style="display:none; border-color:#ffd700;">
-        <h4 style="color:#ffd700; margin-bottom:6px;">👑 بطل مزاد ش الملكي وأسطورة الساحة 👑</h4>
+        <h4 style="color:#ffd700; margin-bottom:6px;"><span style="color:#ffd700;font-weight:bold;">ش</span> بطل مزاد ش الملكي وأسطورة الساحة <span style="color:#ffd700;font-weight:bold;">ش</span></h4>
         <p style="font-size:12px; color:#f3f4f6; line-height:1.8;">«بجدارة واستحقاق، انتزع القائد <strong id="aucChampName" style="color:#ffd700; font-size:15px;"></strong> عرش المزاد الملكي وحاز على الرقم النادر <strong style="color:#00f5d4;">(PIN: 777)</strong> ليكون رمز الفخامة الأول في منصة ش!»</p>
     </div>
 
     <div style="margin-bottom:12px;">
         <h4 style="color:#ffd700; font-size:13px; margin-bottom:8px; padding-right:4px;">💎 خزينة المقتنيات القادمة</h4>
         <div class="vip-item-card"><div><strong style="color:#ffd700; font-size:12px;">🔢 الرقم الثلاثي النادر (PIN: 777)</strong><br><small style="color:#a8a29e;">ندرة أسطورية • يتفعل تلقائياً للفائز</small></div><span style="background:rgba(255,215,0,0.15); color:#ffd700; padding:3px 10px; border-radius:10px; font-size:10px; border:1px solid #ffd700;">الدفعة الأولى</span></div>
-        <div class="vip-item-card"><div><strong style="color:#f3f4f6; font-size:12px;">👑 وسام «سلطان ش» الخالد</strong><br><small style="color:#a8a29e;">لقب ملكي يظهر بجانب اسمك في الغرف</small></div><span style="color:#00f5d4; font-size:11px;">قريباً</span></div>
+        <div class="vip-item-card"><div><strong style="color:#f3f4f6; font-size:12px;"><span style="color:#ffd700;font-weight:bold;">ش</span> وسام «سلطان ش» الخالد</strong><br><small style="color:#a8a29e;">لقب ملكي يظهر بجانب اسمك في الغرف</small></div><span style="color:#00f5d4; font-size:11px;">قريباً</span></div>
         <div class="vip-item-card"><div><strong style="color:#f3f4f6; font-size:12px;">💎 عضوية النخبة الملكية (VIP)</strong><br><small style="color:#a8a29e;">إطار ذهبي وصلاحيات حصرية</small></div><span style="color:#a8a29e; font-size:11px;">قريباً</span></div>
     </div>
 </div>
@@ -455,18 +455,18 @@ function renderRoomData(data) {
     let sHtml = '';
     for(let i=0; i<5; i++) {
         const m = mics[i];
-        sHtml += m ? `<div style="text-align:center; width:56px;"><div style="width:44px; height:44px; margin:auto; border-radius:50%; border:2px solid ${m.muted?'#6b7280':'#10b981'}; background:#262830; display:flex; align-items:center; justify-content:center; font-size:18px;">${m.role==='owner'?'👑':'🎙️'}</div><div style="font-size:9px; color:#fff; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.nickname}</div></div>`
+        sHtml += m ? `<div style="text-align:center; width:56px;"><div style="width:44px; height:44px; margin:auto; border-radius:50%; border:2px solid ${m.muted?'#6b7280':'#10b981'}; background:#262830; display:flex; align-items:center; justify-content:center; font-size:18px;">${m.role==='owner'?'<span style="color:#ffd700;font-weight:bold;">ش</span>':'🎙️'}</div><div style="font-size:9px; color:#fff; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.nickname}</div></div>`
                    : `<div onclick="toggleStageMic()" style="text-align:center; width:56px; cursor:pointer;"><div style="width:44px; height:44px; margin:auto; border-radius:50%; border:1.5px dashed #4b5563; background:#1c1d22; display:flex; align-items:center; justify-content:center; color:#6b7280; font-size:16px;">🎙️</div><div style="font-size:9px; color:#6b7280; margin-top:3px;">مايك ${i+1}</div></div>`;
     }
     document.getElementById('micStageBar').innerHTML = sHtml;
-    document.getElementById('membersListBody').innerHTML = online.map(u => `<div onclick="setWhisper('${u.nickname}'); closeMembersPage();" style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #262830; cursor:pointer;"><div style="text-align:right;"><div style="font-size:13px; font-weight:bold; color:#fff;">${u.nickname} <span style="background:${u.role==='owner'?'#fbbf24':'#0284c7'}; color:${u.role==='owner'?'#000':'#fff'}; padding:1px 6px; border-radius:6px; font-size:10px;">${u.role==='owner'?'المالك':'النخبة'}</span></div><div style="font-size:11px; color:#9ca3af;">${u.topic || 'متواجد'}</div></div><div style="width:40px; height:40px; border-radius:50%; border:2px solid #fbbf24; background:#262830; display:flex; align-items:center; justify-content:center; font-size:18px;">${u.role==='owner'?'👑':'👤'}</div></div>`).join('');
+    document.getElementById('membersListBody').innerHTML = online.map(u => `<div onclick="setWhisper('${u.nickname}'); closeMembersPage();" style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #262830; cursor:pointer;"><div style="text-align:right;"><div style="font-size:13px; font-weight:bold; color:#fff;">${u.nickname} <span style="background:${u.role==='owner'?'#fbbf24':'#0284c7'}; color:${u.role==='owner'?'#000':'#fff'}; padding:1px 6px; border-radius:6px; font-size:10px;">${u.role==='owner'?'المالك':'النخبة'}</span></div><div style="font-size:11px; color:#9ca3af;">${u.topic || 'متواجد'}</div></div><div style="width:40px; height:40px; border-radius:50%; border:2px solid #fbbf24; background:#262830; display:flex; align-items:center; justify-content:center; font-size:18px;">${u.role==='owner'?'<span style="color:#ffd700;font-weight:bold;">ش</span>':'👤'}</div></div>`).join('');
     const win = document.getElementById('chatWin');
     win.innerHTML = list.map(m => {
         if(m.content.startsWith('[أكشن]: ')) return `<div style="text-align:center; margin:6px 0;"><span style="background:#1f2937; border:1px solid #38bdf8; color:#e0f2fe; padding:4px 12px; border-radius:14px; font-size:11px;">✨ ${m.nickname} ${m.content.replace('[أكشن]: ', '')}</span></div>`;
         if(m.content.startsWith('[همس إلى ')) { const toN = m.content.split(']:')[0].replace('[همس إلى ', ''); if(m.nickname !== myNick && toN !== myNick) return ''; return `<div class="whisper-msg"><small>[${m.created_at}]</small> 🤫 <strong>${m.nickname}</strong> ${m.content}</div>`; }
         let bHtml = `<div style="color:#f3f4f6; margin-top:3px;">${m.content}</div>`;
         if(m.content.startsWith('[صوت|')) { const p = m.content.slice(1,-1).split('|'); bHtml = `<div style="display:flex; align-items:center; gap:8px; margin-top:4px;"><span style="background:#fbbf24; color:#000; font-weight:bold; padding:3px 8px; border-radius:8px; font-size:11px;">${p[1]}</span><button onclick="new Audio('${p[2]}').play()" style="background:#374151; border:none; color:#fff; width:28px; height:28px; border-radius:50%; cursor:pointer;">▶</button></div>`; }
-        return `<div style="display:flex; gap:8px; margin-bottom:10px; align-items:flex-start;"><div style="width:36px; height:36px; border-radius:50%; border:1.5px solid #fbbf24; background:#262830; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">${m.role==='owner'?'👑':'👤'}</div><div style="background:#1c1d22; border:1px solid #2a2b32; border-radius:14px; padding:7px 11px; max-width:82%;"><div style="display:flex; align-items:center; gap:6px;"><strong style="color:#fbbf24; font-size:12px; cursor:pointer;" onclick="setWhisper('${m.nickname}')">${m.nickname}</strong> ${m.role==='owner'?'<span style="background:#374151; color:#e5e7eb; padding:1px 6px; border-radius:6px; font-size:9px;">مدير</span>':''}</div>${bHtml}<div style="text-align:left; font-size:9px; color:#6b7280; margin-top:2px;">${m.created_at}</div></div></div>`;
+        return `<div style="display:flex; gap:8px; margin-bottom:10px; align-items:flex-start;"><div style="width:36px; height:36px; border-radius:50%; border:1.5px solid #fbbf24; background:#262830; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">${m.role==='owner'?'<span style="color:#ffd700;font-weight:bold;">ش</span>':'👤'}</div><div style="background:#1c1d22; border:1px solid #2a2b32; border-radius:14px; padding:7px 11px; max-width:82%;"><div style="display:flex; align-items:center; gap:6px;"><strong style="color:#fbbf24; font-size:12px; cursor:pointer;" onclick="setWhisper('${m.nickname}')">${m.nickname}</strong> ${m.role==='owner'?'<span style="background:#374151; color:#e5e7eb; padding:1px 6px; border-radius:6px; font-size:9px;">مدير</span>':''}</div>${bHtml}<div style="text-align:left; font-size:9px; color:#6b7280; margin-top:2px;">${m.created_at}</div></div></div>`;
     }).join('');
     win.scrollTop = win.scrollHeight;
 }
@@ -529,7 +529,7 @@ let aucData = null;
                 else if(p.media_type==='video' && p.media_url) mediaHtml = `<video src="${p.media_url}" controls playsinline style="width:100%; max-height:320px; border-radius:12px; margin-top:8px; border:1px solid #d4af37; background:#000;"></video>`;
                 return `<div style="background:#14121d; border:1px solid #2b263d; border-radius:16px; padding:12px; margin-bottom:10px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <div style="display:flex; align-items:center; gap:8px;"><div style="width:32px; height:32px; border-radius:50%; border:1.5px solid #ffd700; display:flex; align-items:center; justify-content:center; font-size:15px;">${p.role==='owner'?'👑':'👤'}</div><div><strong style="color:#ffd700; font-size:12px;">${p.nickname}</strong><div style="font-size:9px; color:#888;">${p.created_at}</div></div></div>
+                        <div style="display:flex; align-items:center; gap:8px;"><div style="width:32px; height:32px; border-radius:50%; border:1.5px solid #ffd700; display:flex; align-items:center; justify-content:center; font-size:15px;">${p.role==='owner'?'<span style="color:#ffd700;font-weight:bold;">ش</span>':'👤'}</div><div><strong style="color:#ffd700; font-size:12px;">${p.nickname}</strong><div style="font-size:9px; color:#888;">${p.created_at}</div></div></div>
                         <span style="font-size:10px; color:#10b981;">🛡️ معتمد</span>
                     </div>
                     ${p.content ? `<p style="font-size:13px; color:#f3f4f6; line-height:1.6;">${p.content}</p>` : ''}
