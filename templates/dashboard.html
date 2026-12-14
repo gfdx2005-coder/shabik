@@ -92,7 +92,7 @@
         <div class="opt-row" onclick="openNav('invite_box')"><div><span class="ico-badge" style="background:#f72585;">💌</span>دعوة الأصدقاء</div><span>❯</span></div>
         <div class="opt-row" onclick="openNav('search_users')"><div><span class="ico-badge" style="background:#3a86ff;">🔍</span>بحث عن أصدقاء جدد</div><span>❯</span></div>
         <div class="opt-row" onclick="openNav('nearby_users')"><div><span class="ico-badge" style="background:#00b4d8;">📍</span>من بالجوار؟</div><span>❯</span></div>
-        <div class="opt-row" onclick="openNav('fame')"><div><span class="ico-badge" style="background:#9b5de5;">🏆</span>مشاهير شابك</div><span>❯</span></div>
+        <div class="opt-row" onclick="openNav('fame')"><div><span class="ico-badge" style="background:#9b5de5;">🏆</span>قائمة الصدارة</div><span>❯</span></div>
         <div class="opt-row" onclick="openNav('wall')"><div><span class="ico-badge" style="background:#ffbe0b;">🖼️</span>أشهر الصور والجدار ({{ wall|length }})</div><span>❯</span></div>
         <div class="opt-row" onclick="openNav('rooms')"><div><span class="ico-badge" style="background:#ff006e;">👥</span>القروبات والمجالس</div><span>❯</span></div>
         {% if user['role'] == 'owner' %}<div class="opt-row" onclick="openNav('owner')" style="color:#ffd700;"><div><span class="ico-badge" style="background:#ffd700; color:#000;">👑</span>لوحة تحكم المالك</div><span>❯</span></div>{% endif %}
@@ -284,7 +284,7 @@
 
 <div id="fame" class="panel">
     <div class="card-box">
-        <h4 style="color:#ffd700; margin-bottom:8px;">🏆 مشاهير شابك (أعلى النقاط)</h4>
+        <h4 style="color:#ffd700; margin-bottom:8px;">🏆 قائمة الصدارة (أعلى النقاط)</h4>
         {% for t in top_pts %}<div class="opt-row" style="padding:8px 0;"><span>{{ loop.index }}. {{ t['nickname'] }} ({{ t['pin'] }})</span><span style="color:#00f5d4;">{{ t['points'] }} نقطة</span></div>{% endfor %}
     </div>
     <div class="card-box">
@@ -509,7 +509,7 @@
 
 <div id="fame" class="panel">
     <div class="card-box">
-        <h4 style="color:#ffd700; margin-bottom:8px;">🏆 مشاهير شابك (أعلى النقاط)</h4>
+        <h4 style="color:#ffd700; margin-bottom:8px;">🏆 قائمة الصدارة (أعلى النقاط)</h4>
         {% for t in top_pts %}<div class="opt-row" style="padding:8px 0;"><span>{{ loop.index }}. {{ t['nickname'] }} ({{ t['pin'] }})</span><span style="color:#00f5d4;">{{ t['points'] }} نقطة</span></div>{% endfor %}
     </div>
     <div class="card-box">
