@@ -1,3 +1,4 @@
+from royal_auction import auction_bp
 from shabik_apps import apps_bp
 import time
 from voice_chat import voice_bp, stage_mics, live_audio_feed
@@ -222,6 +223,8 @@ def err500(e):
 app.register_blueprint(voice_bp)
 
 app.register_blueprint(apps_bp)
+
+app.register_blueprint(auction_bp)
 
 if __name__ == '__main__':
     socketio.run(app, host='0.0.0.0', port=5000)
