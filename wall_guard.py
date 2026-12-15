@@ -118,3 +118,16 @@ def like_wall_post(pid):
     c.execute("UPDATE wall SET likes=likes+1 WHERE id=?", (pid,))
     c.commit(); c.close()
     return jsonify({'ok': True})
+
+@wall_bp.route("/wall/comment/<int:pid>",methods=["GET","POST"])
+def wc(pid):
+ c=sqlite3.connect(DB);c.execute("CREATE TABLE IF NOT EXISTS wall_comments(id INTEGER PRIMARY KEY AUTOINCREMENT,post_id INTEGER,nickname TEXT,body TEXT)")
+ if request.method=="POST":
+  u=session.get("user_id");b=(request.json.get("body") or "").strip()
+  if u and b:n=c.execute("SELECT nickname FROM users WHERE id=?",(u,)).fetchone()[0];c.execute("INSERT INTO wall_comments(post_id,nickname,body) VALUES(?,?,?)",(pid,n,b));c.commit()
+ r=c.execute("SELECT nickname,body FROM wall_comments WHERE post_id=? ORDER BY id DESC LIMIT 20",(pid,)).fetchall();c.close();return jsonify({"ok":True,"comments":[{"n":x[0],"b":x[1]} for x in r]})
+@wall_bp.route("/wall/repost/<int:pid>",methods=["POST"])
+def wr(pid):
+ u=session.get("user_id");c=sqlite3.connect(DB);o=c.execute("SELECT w.text,w.media_url,w.media_type,u.nickname,u.pin FROM wall w JOIN users u ON w.user_id=u.id WHERE w.id=?",(pid,)).fetchone()
+ if u and o:c.execute("INSERT INTO wall(user_id,text,media_url,media_type,likes,created_at) VALUES(?,?,?,?,0,?)",(u,f"🔁 تدوين من {o[3]} (PIN:{o[4]})",o[1],o[2],time.strftime("%Y-%m-%d %H:%M")));c.commit()
+ c.close();return jsonify({"ok":True})
