@@ -11,6 +11,17 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
+import subprocess, shutil
+def trim_tiktok_outro(fp):
+    if not shutil.which("ffmpeg"): return
+    try:
+        d=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",fp]).decode().strip())
+        if d>5.0:
+            t=fp+"_sh.mp4"
+            subprocess.run(["ffmpeg","-y","-i",fp,"-t",str(round(d-2.5,2)),"-c","copy",t],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            if os.path.exists(t) and os.path.getsize(t)>1000: os.replace(t,fp)
+    except Exception: pass
+
 app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024
 app.secret_key = 'shabik_royal_secret_key_2026'
 app.config['UPLOAD_FOLDER'] = 'static/uploads'
