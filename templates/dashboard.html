@@ -279,14 +279,14 @@ function toggleLikePost(pid, el) {
     </div>
 </div>
 
-<div id="wall" class="panel">
+<div id="wall" class="panel"><div id="shFeedBanner" style="display:none; background:linear-gradient(90deg,rgba(255,215,0,0.12),rgba(255,215,0,0.28),rgba(255,215,0,0.12)); border:1.5px solid #ffd700; border-radius:16px; padding:12px 16px; margin-bottom:14px; color:#ffd700; font-size:13px; font-weight:bold; text-align:center; box-shadow:0 0 22px rgba(255,215,0,0.35);"></div>
     <div style="background:linear-gradient(145deg,#13111c,#1d192b); border:1.5px solid #d4af37; border-radius:18px; padding:14px; margin-bottom:12px; box-shadow:0 10px 30px rgba(0,0,0,0.6);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <h4 style="color:#ffd700; font-size:13px; white-space:nowrap;">🖼️ نشرة ش المميزة</h4>
             
         </div>
-        <div style="font-size:10px; color:#a8a29e; margin-bottom:8px;">شارك لحظاتك ومقاطعك المميزة واربح وَهَج ش ✦ (+400 للفيديو • +200 للصورة • +90 للنص)<strong style="color:#ffd700;">+25 ذهب 💰</strong> فوراً (المخالف يُحظر ساعة تلقائياً)</div>
-        <textarea id="wallTxt" rows="2" placeholder="شارك لحظتك أو بصمتك الجميلة هنا..." style="width:100%; background:#0b0912; border:1px solid #3f3856; border-radius:12px; padding:10px; color:#fff; font-size:13px; resize:none; margin-bottom:8px;"></textarea>
+        <div style="font-size:10px; color:#a8a29e; margin-bottom:8px;">شارك لحظاتك ومقاطعك المميزة واربح وَهَج ش ✦ (+400 للفيديو • +200 للصورة • +90 للنص)</div>
+        <textarea id="wallTxt" rows="2" placeholder="ماذا يدور في ذهنك؟ شارك إبداعك في ش..." style="width:100%; background:#0b0912; border:1px solid #3f3856; border-radius:12px; padding:10px; color:#fff; font-size:13px; resize:none; margin-bottom:8px;"></textarea>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <label style="flex:1; background:#231e33; border:1px dashed #ffd700; color:#ffd700; padding:8px; border-radius:10px; text-align:center; font-size:11px; cursor:pointer;">
                 📷 صورة / 🎬 فيديو <span id="wFileName" style="color:#00f5d4;"></span>
@@ -545,7 +545,7 @@ let aucData = null;
             document.getElementById('wallFeedBox').innerHTML = (d.posts||[]).map(p=>{
                 let mediaHtml = '';
                 if(p.media_type==='image' && p.media_url) mediaHtml = `<img src="${p.media_url}" style="width:100%; max-height:320px; object-fit:cover; border-radius:12px; margin-top:8px; border:1px solid #2e2942;">`;
-                else if(p.media_type==='video' && p.media_url) mediaHtml = `<div style="position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(255,215,0,0.35);margin-top:8px;"><span class="sh-vid-badge">▶ فيديو مميز</span><video src="${p.media_url}" controls playsinline style="width:100%; max-height:320px; border-radius:12px; margin-top:8px; border:1px solid #d4af37; background:#000;"></video></div>`;
+                else if(p.media_type==='video' && p.media_url) mediaHtml = `<div style="position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(255,215,0,0.35);margin-top:8px;"><span class="sh-vid-badge">▶ فيديو مميز</span><video src="${p.media_url}" controls playsinline style="width:100%; max-height:320px; border-radius:12px; margin-top:8px; border:1px solid #d4af37; background:#000;"></video></div></div>`;
                 return `<div style="background:#14121d; border:1px solid #2b263d; border-radius:16px; padding:12px; margin-bottom:10px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                         <div style="display:flex; align-items:center; gap:8px;">${getShMiniOrbit(m.pts||0)}<div><strong style="color:#ffd700; font-size:12px;">${p.nickname}</strong><div style="font-size:9px; color:#888;">${p.created_at}</div></div></div>
