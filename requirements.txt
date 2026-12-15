@@ -4,3 +4,4 @@ eventlet
 werkzeug
 gunicorn
 Pillow
+imageio-ffmpeg
