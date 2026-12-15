@@ -1,14 +1,14 @@
 
 import os, subprocess, shutil
 def _trim_tiktok(fp):
-    if not shutil.which("ffmpeg"): return
-    try:
-        d=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",fp]).decode().strip())
-        if d>5.0:
-            t=fp+"_sh.mp4"
-            subprocess.run(["ffmpeg","-y","-i",fp,"-t",str(round(d-2.5,2)),"-c","copy",t],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-            if os.path.exists(t) and os.path.getsize(t)>1000: os.replace(t,fp)
-    except Exception: pass
+ try:
+  import imageio_ffmpeg,subprocess,os
+  ff=imageio_ffmpeg.get_ffmpeg_exe()
+  t=fp+"_sh.mp4"
+  subprocess.run([ff,"-y","-i",fp,"-vf","crop=iw*0.86:ih*0.86","-c:a","copy",t],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+  if os.path.exists(t) and os.path.getsize(t)>1000: os.replace(t,fp)
+ except Exception: pass
+
 import os, time, sqlite3, subprocess
 from PIL import Image
 from flask import Blueprint, request, session, jsonify
