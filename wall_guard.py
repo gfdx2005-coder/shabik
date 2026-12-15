@@ -1,3 +1,14 @@
+
+import os, subprocess, shutil
+def _trim_tiktok(fp):
+    if not shutil.which("ffmpeg"): return
+    try:
+        d=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",fp]).decode().strip())
+        if d>5.0:
+            t=fp+"_sh.mp4"
+            subprocess.run(["ffmpeg","-y","-i",fp,"-t",str(round(d-2.5,2)),"-c","copy",t],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            if os.path.exists(t) and os.path.getsize(t)>1000: os.replace(t,fp)
+    except Exception: pass
 import os, time, sqlite3, subprocess
 from PIL import Image
 from flask import Blueprint, request, session, jsonify
@@ -82,7 +93,8 @@ def create_wall_post():
             c.execute("INSERT OR REPLACE INTO wall_bans (user_id, ban_until) VALUES (?,?)", (uid, now + 3600))
             c.commit(); c.close()
             return jsonify({'ok': False, 'msg': "🛡️ بوت الرقابة الذكي: تم اكتشاف محتوى غير لائق! حُذف الملف وتم حظرك ساعة كاملة."})
-        m_url = "/" + fpath
+        if m_type == "video": _trim_tiktok(fpath)
+    m_url = "/" + fpath
 
     if not text and not m_url:
         c.close(); return jsonify({'ok': False, 'msg': 'اكتب نصاً أو اختر صورة/فيديو أولاً'})
@@ -90,9 +102,15 @@ def create_wall_post():
     u = c.execute("SELECT nickname FROM users WHERE id=?", (uid,)).fetchone()
     c.execute("INSERT INTO wall (user_id, nickname, content, media_url, media_type, likes, created_at) VALUES (?,?,?,?,?,0,?)",
               (uid, u['nickname'], text, m_url, m_type, time.strftime("%H:%M")))
-    c.execute("UPDATE users SET gold=gold+25 WHERE id=?", (uid,))
+    today_str = time.strftime("%Y-%m-%d")
+    limits = {"video": (2, 400), "image": (3, 200), "text": (3, 90)}
+    max_c, w_gain = limits.get(m_type, (3, 90))
+    day_c = c.execute("SELECT COUNT(*) FROM wall WHERE user_id=? AND substr(created_at,1,10)=?", (uid, today_str)).fetchone()[0]
+    if day_c > 8: w_gain = 0
+    c.execute("UPDATE users SET points=COALESCE(points,0)+? WHERE id=?", (w_gain, uid))
     c.commit(); c.close()
-    return jsonify({'ok': True, 'msg': '✅ اعتمد بوت الرقابة منشورك! ربحت +25 ذهب 💰'})
+    msg_ok = f"✦ تم نشر إبداعك! ربحت +{w_gain} وَهَج ش ✦" if w_gain > 0 else "✦ تم نشر إبداعك بنجاح! (بلغت الحد اليومي للوَهَج)"
+    return jsonify({"ok": True, "msg": msg_ok})
 
 @wall_bp.route('/wall/like/<int:pid>', methods=['POST'])
 def like_wall_post(pid):
