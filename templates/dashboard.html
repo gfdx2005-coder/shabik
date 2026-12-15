@@ -85,16 +85,15 @@ function toggleLikePost(pid, el) {
         <div class="avatar-box">
             {% if user['avatar'] and user['avatar'] != 'default.png?v=2' %}<img src="/static/uploads/{{ user['avatar'] }}" class="avatar-img">{% else %}<div class="avatar-img">{% if user['role']=='owner' %}<span style="color:#ffd700;font-weight:bold;">ش</span>{% elif user['gender']=='female' %}👩🏻‍💼{% else %}🧔🏻‍♂️{% endif %}</div>{% endif %}
             <div style="flex:1; position:relative;"><div style="position:absolute; left:6px; top:12px; z-index:9999;">
-    <div id="stBadge" onclick="event.stopPropagation(); var m=document.getElementById('stMenu'); m.style.display=(m.style.display==='block'?'none':'block');" style="cursor:pointer; background:rgba(16,185,129,0.12); border:1px solid rgba(255,215,0,0.45); padding:5px 12px; border-radius:20px; font-size:12px; font-weight:bold; color:#10b981; user-select:none;">
+    <div id="stBadge" onclick="const m=document.getElementById('stMenu'); m.style.display=m.style.display==='block'?'none':'block';" style="cursor:pointer; background:rgba(16,185,129,0.12); border:1px solid rgba(255,215,0,0.35); padding:4px 10px; border-radius:20px; font-size:12px; font-weight:bold; color:#10b981;">
         <span id="stDot">🟢</span> <span id="stTxt">{{ user['status'] }}</span> ▾
     </div>
-    <div id="stMenu" style="display:none; position:absolute; left:0; top:34px; z-index:99999; background:#161324; border:1px solid #ffd700; border-radius:12px; padding:5px; min-width:120px; box-shadow:0 10px 25px rgba(0,0,0,0.85);">
-        <div onclick="event.stopPropagation(); document.getElementById('stMenu').style.display='none'; document.getElementById('stDot').innerText='🟢'; document.getElementById('stTxt').innerText='متصل'; document.getElementById('stBadge').style.color='#10b981'; fetch('/api/set_status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'متصل'})});" style="padding:8px 10px; font-size:12px; color:#10b981; cursor:pointer; border-radius:8px;">🟢 متصل</div>
-        <div onclick="event.stopPropagation(); document.getElementById('stMenu').style.display='none'; document.getElementById('stDot').innerText='🟡'; document.getElementById('stTxt').innerText='مشغول'; document.getElementById('stBadge').style.color='#f59e0b'; fetch('/api/set_status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'مشغول'})});" style="padding:8px 10px; font-size:12px; color:#f59e0b; cursor:pointer; border-radius:8px;">🟡 مشغول</div>
-        <div onclick="event.stopPropagation(); document.getElementById('stMenu').style.display='none'; document.getElementById('stDot').innerText='🟠'; document.getElementById('stTxt').innerText='بالخارج'; document.getElementById('stBadge').style.color='#f97316'; fetch('/api/set_status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'بالخارج'})});" style="padding:8px 10px; font-size:12px; color:#f97316; cursor:pointer; border-radius:8px;">🟠 بالخارج</div>
-        <div onclick="event.stopPropagation(); document.getElementById('stMenu').style.display='none'; document.getElementById('stDot').innerText='⚫'; document.getElementById('stTxt').innerText='غير متصل'; document.getElementById('stBadge').style.color='#9ca3af'; fetch('/api/set_status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'غير متصل'})});" style="padding:8px 10px; font-size:12px; color:#9ca3af; cursor:pointer; border-radius:8px;">⚫ غير متصل</div>
+    <div id="stMenu" style="display:none; z-index:9999; position:absolute; left:0; top:32px; background:#161324; border:1px solid #ffd700; border-radius:12px; padding:4px; min-width:115px; box-shadow:0 8px 20px rgba(0,0,0,0.7);">
+        <div onclick="event.stopPropagation(); setMyStatus('متصل','🟢','#10b981')" style="padding:6px 10px; font-size:12px; color:#10b981; cursor:pointer; border-radius:8px;">🟢 متصل</div>
+        <div onclick="event.stopPropagation(); setMyStatus('مشغول','🟡','#f59e0b')" style="padding:6px 10px; font-size:12px; color:#f59e0b; cursor:pointer; border-radius:8px;">🟡 مشغول</div>
+        <div onclick="event.stopPropagation(); setMyStatus('بالخارج','🟠','#f97316')" style="padding:6px 10px; font-size:12px; color:#f97316; cursor:pointer; border-radius:8px;">🟠 بالخارج</div>
+        <div onclick="event.stopPropagation(); setMyStatus('غير متصل','⚫','#9ca3af')" style="padding:6px 10px; font-size:12px; color:#9ca3af; cursor:pointer; border-radius:8px;">⚫ غير متصل</div>
     </div>
-</div>
 </div>
                 <h3 style="color:#ffd700;">{{ user['nickname'] }} {% if user['role']=='owner' %}<span style="color:#ffd700;font-weight:bold;">ش</span>{% endif %} {{ '🔒' if user['is_locked'] else '' }}</h3>
                 <p style="font-size:12px; color:#ccc; margin:3px 0;">{{ user['topic'] }}</p>
@@ -575,5 +574,5 @@ function toggleLikePost(pid, el) {
 </script>
 </div></div></div>
 <div class="bottom-nav"><button class="b-btn active" onclick="openNav('profile', this)">👤 البروفايل</button><button class="b-btn" onclick="openNav('rooms', this)">💬 شات</button><button class="b-btn" onclick="openNav('game', this)">🏛️ مزاد ش</button><button class="b-btn" onclick="openNav('wall', this)">📝 النشرة</button></div>
-</body>
+<script>function setMyStatus(st,dot,col){document.getElementById("stMenu").style.display="none";document.getElementById("stDot").innerText=dot;document.getElementById("stTxt").innerText=st;document.getElementById("stBadge").style.color=col;fetch("/api/set_status",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:st})});}</script></body>
 </html>
