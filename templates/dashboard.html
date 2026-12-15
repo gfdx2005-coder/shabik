@@ -71,7 +71,7 @@ function toggleLikePost(pid, el) {
 </head>
 <body>
 <div class="top-bar">
-    <div><strong>ش</strong> | <span style="color:{{ '#00b4d8' if user['gender']=='male' else '#ff4d8d' }}">{{ '♂' if user['gender']=='male' else '♀' }}</span> {{ user['nickname'] }} {% if user['role']=='owner' %}<span style="color:#ffd700;font-weight:bold;">ش</span>{% endif %}</div>
+    <div><strong>ش</strong> | <span style="color:{{ '#00b4d8' if user['gender']=='male' else '#ff4d8d' }}">{{ '♂' if user['gender']=='male' else '♀' }}</span> {{ user['nickname'] }} </div>
     <div style="display:flex; align-items:center; gap:8px;">
         <span>PIN: {{ user['pin'] }}</span>
         <button onclick="openNav('settings')" class="gear-btn" title="الإعدادات">⚙️</button>
@@ -95,7 +95,7 @@ function toggleLikePost(pid, el) {
         <div onclick="event.stopPropagation(); setMyStatus('غير متصل','⚫','#9ca3af')" style="padding:6px 10px; font-size:12px; color:#9ca3af; cursor:pointer; border-radius:8px;">⚫ غير متصل</div>
     </div>
 </div>
-                <h3 style="color:#ffd700;">{{ user['nickname'] }} {% if user['role']=='owner' %}<span style="color:#ffd700;font-weight:bold;">ش</span>{% endif %} {{ '🔒' if user['is_locked'] else '' }}</h3>
+                <h3 style="color:#ffd700;">{{ user['nickname'] }}  {{ '🔒' if user['is_locked'] else '' }}</h3>
                 <p style="font-size:12px; color:#ccc; margin:3px 0;">{{ user['topic'] }}</p>
                 <span style="font-size:11px; color:#00f5d4;"></span>
             </div>
