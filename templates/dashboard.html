@@ -84,7 +84,17 @@ function toggleLikePost(pid, el) {
         {% if user['cover'] and user['cover'] != 'cover.png?v=2' %}<img src="/static/uploads/{{ user['cover'] }}" class="cover-photo">{% else %}<div class="cover-photo"></div>{% endif %}
         <div class="avatar-box">
             {% if user['avatar'] and user['avatar'] != 'default.png?v=2' %}<img src="/static/uploads/{{ user['avatar'] }}" class="avatar-img">{% else %}<div class="avatar-img">{% if user['role']=='owner' %}<span style="color:#ffd700;font-weight:bold;">ش</span>{% elif user['gender']=='female' %}👩🏻‍💼{% else %}🧔🏻‍♂️{% endif %}</div>{% endif %}
-            <div style="flex:1; position:relative;"><span style="position:absolute; left:6px; top:14px; color:#10b981; font-size:13px; font-weight:bold;">🟢 {{ user['status'] }}</span>
+            <div style="flex:1; position:relative;"><div style="position:absolute; left:6px; top:12px; z-index:20;">
+    <div id="stBadge" onclick="const m=document.getElementById('stMenu'); m.style.display=m.style.display==='block'?'none':'block';" style="cursor:pointer; background:rgba(16,185,129,0.12); border:1px solid rgba(255,215,0,0.35); padding:4px 10px; border-radius:20px; font-size:12px; font-weight:bold; color:#10b981;">
+        <span id="stDot">🟢</span> <span id="stTxt">{{ user['status'] }}</span> ▾
+    </div>
+    <div id="stMenu" style="display:none; position:absolute; left:0; top:32px; background:#161324; border:1px solid #ffd700; border-radius:12px; padding:4px; min-width:115px; box-shadow:0 8px 20px rgba(0,0,0,0.7);">
+        <div onclick="setMyStatus('متصل','🟢','#10b981')" style="padding:6px 10px; font-size:12px; color:#10b981; cursor:pointer; border-radius:8px;">🟢 متصل</div>
+        <div onclick="setMyStatus('مشغول','🟡','#f59e0b')" style="padding:6px 10px; font-size:12px; color:#f59e0b; cursor:pointer; border-radius:8px;">🟡 مشغول</div>
+        <div onclick="setMyStatus('بالخارج','🟠','#f97316')" style="padding:6px 10px; font-size:12px; color:#f97316; cursor:pointer; border-radius:8px;">🟠 بالخارج</div>
+        <div onclick="setMyStatus('غير متصل','⚫','#9ca3af')" style="padding:6px 10px; font-size:12px; color:#9ca3af; cursor:pointer; border-radius:8px;">⚫ غير متصل</div>
+    </div>
+</div>
                 <h3 style="color:#ffd700;">{{ user['nickname'] }} {% if user['role']=='owner' %}<span style="color:#ffd700;font-weight:bold;">ش</span>{% endif %} {{ '🔒' if user['is_locked'] else '' }}</h3>
                 <p style="font-size:12px; color:#ccc; margin:3px 0;">{{ user['topic'] }}</p>
                 <span style="font-size:11px; color:#00f5d4;"></span>

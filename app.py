@@ -257,5 +257,14 @@ def api_like_post():
         new_likes = c.execute('SELECT likes FROM posts WHERE id=?', (pid,)).fetchone()[0]
     return jsonify({'ok': True, 'likes': new_likes, 'liked': not bool(liked)})
 
+
+@app.route('/api/set_status', methods=['POST'])
+def api_set_status():
+    if 'user_id' not in session: return jsonify({'ok': False})
+    st = request.json.get('status', 'متصل')
+    with sqlite3.connect('shabik.db') as c:
+        c.execute('UPDATE users SET status=? WHERE id=?', (st, session['user_id']))
+    return jsonify({'ok': True, 'status': st})
+
 if __name__ == '__main__':
     socketio.run(app, host='0.0.0.0', port=5000)
