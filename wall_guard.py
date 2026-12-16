@@ -130,9 +130,15 @@ def wall_like_fair(pid):
 
 @wall_bp.route("/wall/cmt/<int:pid>",methods=["GET","POST"])
 def sh_cmt(pid):
- c=sqlite3.connect(DB);c.execute("CREATE TABLE IF NOT EXISTS sh_cmts(id INTEGER PRIMARY KEY AUTOINCREMENT,pid INTEGER,nick TEXT,txt TEXT)")
+ c=sqlite3.connect(DB);c.execute("CREATE TABLE IF NOT EXISTS sh_cmts2(id INTEGER PRIMARY KEY AUTOINCREMENT,pid INTEGER,nick TEXT,txt TEXT,img TEXT,likes INTEGER DEFAULT 0)")
  if request.method=="POST":
-  b=((request.get_json(silent=True) or {}).get("body") or "").strip()
+  b=(request.form.get("body") or (request.get_json(silent=True) or {}).get("body") or "").strip()
   u=session.get("user_id");row=c.execute("SELECT nickname FROM users WHERE id=?",(u,)).fetchone() if u else None
-  if b:c.execute("INSERT INTO sh_cmts(pid,nick,txt) VALUES(?,?,?)",(pid,row[0] if row else "عضو ش ✦",b));c.commit()
- rows=c.execute("SELECT nick,txt FROM sh_cmts WHERE pid=? ORDER BY id DESC LIMIT 40",(pid,)).fetchall();c.close();return jsonify({"ok":True,"comments":[{"n":r[0],"b":r[1]} for r in rows]})
+  im=""; f=request.files.get("img")
+  if f and f.filename:
+   fn=f"cmt_{int(time.time()*1000)}.jpg"; fp=os.path.join("static","uploads","wall",fn); os.makedirs(os.path.dirname(fp),exist_ok=True); f.save(fp); im="/"+fp
+  if b or im:c.execute("INSERT INTO sh_cmts2(pid,nick,txt,img,likes) VALUES(?,?,?,?,0)",(pid,row[0] if row else "عضو ش ✦",b,im));c.commit()
+ rows=c.execute("SELECT id,nick,txt,img,likes FROM sh_cmts2 WHERE pid=? ORDER BY id DESC LIMIT 40",(pid,)).fetchall();c.close();return jsonify({"ok":True,"count":len(rows),"comments":[{"id":r[0],"n":r[1],"b":r[2],"img":r[3],"lk":r[4]} for r in rows]})
+@wall_bp.route("/wall/cmt_like/<int:cid>",methods=["POST"])
+def sh_cmt_lk(cid):
+ c=sqlite3.connect(DB);c.execute("UPDATE sh_cmts2 SET likes=COALESCE(likes,0)+1 WHERE id=?",(cid,));c.commit();c.close();return jsonify({"ok":True})
