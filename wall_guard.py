@@ -138,7 +138,7 @@ def sh_cmt(pid):
   if f and f.filename:
    fn=f"cmt_{int(time.time()*1000)}.jpg"; fp=os.path.join("static","uploads","wall",fn); os.makedirs(os.path.dirname(fp),exist_ok=True); f.save(fp); im="/"+fp
   if b or im:c.execute("INSERT INTO sh_cmts2(pid,nick,txt,img,likes) VALUES(?,?,?,?,0)",(pid,row[0] if row else "عضو ش ✦",b,im));c.commit()
- rows=c.execute("SELECT c.id,c.nick,c.txt,c.img,c.likes,u.avatar FROM sh_cmts2 c LEFT JOIN users u ON c.nick=u.nickname WHERE pid=? ORDER BY id DESC LIMIT 40",(pid,)).fetchall();c.close();return jsonify({"ok":True,"count":len(rows),"comments":[{"id":r[0],"n":r[1],"b":r[2],"img":r[3],"lk":r[4],"av":r[5] or ""} for r in rows]})
+ rows=c.execute("SELECT c.id,c.nick,c.txt,c.img,c.likes,(CASE WHEN u.avatar LIKE '/%' OR u.avatar LIKE 'http%' THEN u.avatar WHEN u.avatar!='' THEN '/static/uploads/'||u.avatar ELSE '' END) FROM sh_cmts2 c LEFT JOIN users u ON c.nick=u.nickname WHERE pid=? ORDER BY id DESC LIMIT 40",(pid,)).fetchall();c.close();return jsonify({"ok":True,"count":len(rows),"comments":[{"id":r[0],"n":r[1],"b":r[2],"img":r[3],"lk":r[4],"av":r[5] or ""} for r in rows]})
 @wall_bp.route("/wall/cmt_like/<int:cid>",methods=["POST"])
 def sh_cmt_lk(cid):
  c=sqlite3.connect(DB);c.execute("CREATE TABLE IF NOT EXISTS sh_cmt_likes(uid INTEGER,cid INTEGER,PRIMARY KEY(uid,cid))");u=session.get("user_id") or 0
@@ -157,3 +157,11 @@ def wall_del_post(pid):
  if r and (r[0]==u or str(u)=="1"):
   c.execute("DELETE FROM wall WHERE id=?",(pid,));c.execute("DELETE FROM wall_likes WHERE post_id=?",(pid,));c.commit()
  c.close();return jsonify({"ok":True})
+
+@wall_bp.route("/wall/user/<nick>")
+def wall_uinfo(nick):
+ c=sqlite3.connect(DB);u=c.execute("SELECT nickname,pin,points,avatar FROM users WHERE nickname=?",(nick,)).fetchone();c.close()
+ if not u:return jsonify({"ok":False})
+ av=u[3] or "";
+ if av and not av.startswith("/") and not av.startswith("http"):av="/static/uploads/"+av
+ return jsonify({"ok":True,"nick":u[0],"pin":u[1],"pts":u[2] or 0,"av":av})
