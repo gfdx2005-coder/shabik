@@ -93,7 +93,11 @@ def create_wall_post():
             c.execute("INSERT OR REPLACE INTO wall_bans (user_id, ban_until) VALUES (?,?)", (uid, now + 3600))
             c.commit(); c.close()
             return jsonify({'ok': False, 'msg': "🛡️ بوت الرقابة الذكي: تم اكتشاف محتوى غير لائق! حُذف الملف وتم حظرك ساعة كاملة."})
-        if m_type == "video": _trim_tiktok(fpath)
+        raw_head = f.read(65536).lower()
+    f.seek(0)
+    fn_low = (f.filename or "").lower()
+    if any(k in fn_low or k.encode() in raw_head for k in ["tiktok","snaptik","ssstik","douyin","musical.ly"]):
+        return jsonify({"ok": False, "msg": "⚠️ عذراً، لا يُسمح بنشر المقاطع التي تحتوي على علامة تيك توك المائية. يرجى رفع مقطع أصلي نظيف بدون شعارات خارجية."})
     m_url = "/" + fpath
 
     if not text and not m_url:
