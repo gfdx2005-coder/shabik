@@ -112,9 +112,18 @@ def create_wall_post():
     msg_ok = f"✦ تم نشر إبداعك! ربحت +{w_gain} وَهَج ش ✦" if w_gain > 0 else "✦ تم نشر إبداعك بنجاح! (بلغت الحد اليومي للوَهَج)"
     return jsonify({"ok": True, "msg": msg_ok})
 
-@wall_bp.route('/wall/like/<int:pid>', methods=['POST'])
-def like_wall_post(pid):
+@wall_bp.route("/wall/like/<int:pid>", methods=["POST"])
+def wall_like_fair(pid):
+    uid = session.get("user_id")
+    if not uid: return jsonify({"ok": False})
     c = sqlite3.connect(DB)
-    c.execute("UPDATE wall SET likes=likes+1 WHERE id=?", (pid,))
+    c.execute("CREATE TABLE IF NOT EXISTS wall_likes (user_id INTEGER, post_id INTEGER, PRIMARY KEY(user_id, post_id))")
+    ex = c.execute("SELECT 1 FROM wall_likes WHERE user_id=? AND post_id=?", (uid, pid)).fetchone()
+    if ex:
+        c.execute("DELETE FROM wall_likes WHERE user_id=? AND post_id=?", (uid, pid))
+    else:
+        c.execute("INSERT INTO wall_likes (user_id, post_id) VALUES (?,?)", (uid, pid))
+    cnt = c.execute("SELECT COUNT(*) FROM wall_likes WHERE post_id=?", (pid,)).fetchone()[0]
+    c.execute("UPDATE wall SET likes=? WHERE id=?", (cnt, pid))
     c.commit(); c.close()
-    return jsonify({'ok': True})
+    return jsonify({"ok": True, "likes": cnt})
