@@ -148,3 +148,12 @@ def sh_cmt_lk(cid):
   else:c.execute("INSERT INTO sh_cmt_likes(uid,cid) VALUES(?,?)",(u,cid))
   cnt=c.execute("SELECT COUNT(*) FROM sh_cmt_likes WHERE cid=?",(cid,)).fetchone()[0];c.execute("UPDATE sh_cmts2 SET likes=? WHERE id=?",(cnt,cid));c.commit()
  c.close();return jsonify({"ok":True})
+
+@wall_bp.route("/wall/delete/<int:pid>",methods=["POST"])
+def wall_del_post(pid):
+ u=session.get("user_id")
+ if not u:return jsonify({"ok":False})
+ c=sqlite3.connect(DB);r=c.execute("SELECT user_id FROM wall WHERE id=?",(pid,)).fetchone()
+ if r and (r[0]==u or str(u)=="1"):
+  c.execute("DELETE FROM wall WHERE id=?",(pid,));c.execute("DELETE FROM wall_likes WHERE post_id=?",(pid,));c.commit()
+ c.close();return jsonify({"ok":True})
