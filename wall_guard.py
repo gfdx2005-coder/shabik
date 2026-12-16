@@ -128,57 +128,75 @@ def wall_like_fair(pid):
     c.commit(); c.close()
     return jsonify({"ok": True, "likes": cnt})
 
-@wall_bp.route("/wall/cmt/<int:pid>",methods=["GET","POST"])
-def sh_cmt(pid):
- c=sqlite3.connect(DB);c.execute("CREATE TABLE IF NOT EXISTS sh_cmts2(id INTEGER PRIMARY KEY AUTOINCREMENT,pid INTEGER,nick TEXT,txt TEXT,img TEXT,likes INTEGER DEFAULT 0)")
- if request.method=="POST":
-  b=(request.form.get("body") or (request.get_json(silent=True) or {}).get("body") or "").strip()
-  u=session.get("user_id");row=c.execute("SELECT nickname,avatar FROM users WHERE id=?",(u,)).fetchone() if u else None
-  im=""; f=request.files.get("img")
-  if f and f.filename:
-   fn=f"cmt_{int(time.time()*1000)}.jpg"; fp=os.path.join("static","uploads","wall",fn); os.makedirs(os.path.dirname(fp),exist_ok=True); f.save(fp); im="/"+fp
-  if b or im:c.execute("INSERT INTO sh_cmts2(pid,nick,txt,img,likes) VALUES(?,?,?,?,0)",(pid,row[0] if row else "عضو ش ✦",b,im));c.commit()
- rows=c.execute("SELECT c.id,c.nick,c.txt,c.img,c.likes,u.avatar FROM sh_cmts2 c LEFT JOIN users u ON c.nick=u.nickname WHERE pid=? ORDER BY id DESC LIMIT 40",(pid,)).fetchall();c.close();return jsonify({"ok":True,"count":len(rows),"comments":[{"id":r[0],"n":r[1],"b":r[2],"img":r[3],"lk":r[4],"av":r[5] or ""} for r in rows]})
-@wall_bp.route("/wall/cmt_like/<int:cid>",methods=["POST"])
-def sh_cmt_lk(cid):
- c=sqlite3.connect(DB);c.execute("CREATE TABLE IF NOT EXISTS sh_cmt_likes(uid INTEGER,cid INTEGER,PRIMARY KEY(uid,cid))");u=session.get("user_id") or 0
- if u:
-  ex=c.execute("SELECT 1 FROM sh_cmt_likes WHERE uid=? AND cid=?",(u,cid)).fetchone()
-  if ex:c.execute("DELETE FROM sh_cmt_likes WHERE uid=? AND cid=?",(u,cid))
-  else:c.execute("INSERT INTO sh_cmt_likes(uid,cid) VALUES(?,?)",(u,cid))
-  cnt=c.execute("SELECT COUNT(*) FROM sh_cmt_likes WHERE cid=?",(cid,)).fetchone()[0];c.execute("UPDATE sh_cmts2 SET likes=? WHERE id=?",(cnt,cid));c.commit()
- c.close();return jsonify({"ok":True})
 
-@wall_bp.route("/wall/delete/<int:pid>",methods=["POST"])
-def wall_del_post(pid):
- u=session.get("user_id")
- if not u:return jsonify({"ok":False})
- c=sqlite3.connect(DB);r=c.execute("SELECT user_id FROM wall WHERE id=?",(pid,)).fetchone()
- if r and (r[0]==u or str(u)=="1"):
-  c.execute("DELETE FROM wall WHERE id=?",(pid,));c.execute("DELETE FROM wall_likes WHERE post_id=?",(pid,));c.commit()
- c.close();return jsonify({"ok":True})
+@wall_bp.route("/wall/cmt/<int:pid>", methods=["GET", "POST"])
+def sh_cmt(pid):
+    c = sqlite3.connect(DB)
+    c.execute("CREATE TABLE IF NOT EXISTS sh_cmts2(id INTEGER PRIMARY KEY AUTOINCREMENT,pid INTEGER,nick TEXT,txt TEXT,img TEXT,likes INTEGER DEFAULT 0)")
+    if request.method == "POST":
+        b = (request.form.get("body") or (request.get_json(silent=True) or {}).get("body") or "").strip()
+        u = session.get("user_id")
+        row = c.execute("SELECT nickname FROM users WHERE id=?", (u,)).fetchone() if u else None
+        im = ""
+        f = request.files.get("img")
+        if f and f.filename:
+            fn = f"cmt_{int(time.time()*1000)}.jpg"
+            fp = os.path.join("static", "uploads", "wall", fn)
+            os.makedirs(os.path.dirname(fp), exist_ok=True)
+            f.save(fp)
+            im = "/" + fp
+        if b or im:
+            c.execute("INSERT INTO sh_cmts2(pid,nick,txt,img,likes) VALUES(?,?,?,?,0)", (pid, row[0] if row else "عضو ش ✦", b, im))
+            c.commit()
+    rows = c.execute("SELECT c.id,c.nick,c.txt,c.img,c.likes,u.avatar FROM sh_cmts2 c LEFT JOIN users u ON TRIM(c.nick)=TRIM(u.nickname) WHERE c.pid=? ORDER BY c.id DESC LIMIT 40", (pid,)).fetchall()
+    c.close()
+    return jsonify({"ok": True, "count": len(rows), "comments": [{"id": r[0], "n": r[1], "b": r[2], "img": r[3], "lk": r[4], "av": r[5] or ""} for r in rows]})
+
+@wall_bp.route("/wall/cmt_like/<int:cid>", methods=["POST"])
+def sh_cmt_lk(cid):
+    c = sqlite3.connect(DB)
+    c.execute("CREATE TABLE IF NOT EXISTS sh_cmt_likes(uid INTEGER,cid INTEGER,PRIMARY KEY(uid,cid))")
+    u = session.get("user_id") or 0
+    if u:
+        ex = c.execute("SELECT 1 FROM sh_cmt_likes WHERE uid=? AND cid=?", (u, cid)).fetchone()
+        if ex:
+            c.execute("DELETE FROM sh_cmt_likes WHERE uid=? AND cid=?", (u, cid))
+        else:
+            c.execute("INSERT INTO sh_cmt_likes(uid,cid) VALUES(?,?)", (u, cid))
+        cnt = c.execute("SELECT COUNT(*) FROM sh_cmt_likes WHERE cid=?", (cid,)).fetchone()[0]
+        c.execute("UPDATE sh_cmts2 SET likes=? WHERE id=?", (cnt, cid))
+        c.commit()
+    c.close()
+    return jsonify({"ok": True})
 
 @wall_bp.route("/wall/user/<nick>")
 def wall_uinfo(nick):
- c=sqlite3.connect(DB)
- cols=[x[1] for x in c.execute("PRAGMA table_info(users)").fetchall()]
- st_col="bio" if "bio" in cols else ""
- q=f"SELECT id,nickname,pin,points,avatar,{st_col if st_col else '""'} FROM users WHERE nickname=?"
- u=c.execute(q,(nick,)).fetchone()
- if not u:c.close();return jsonify({"ok":False})
- posts=c.execute("SELECT id,content,media_url,media_type,likes FROM wall WHERE user_id=? ORDER BY id DESC LIMIT 20",(u[0],)).fetchall();c.close()
- return jsonify({"ok":True,"id":u[0],"nick":u[1],"pin":u[2],"pts":u[3] or 0,"av":u[4] or "","st":u[5] or "","posts":[{"id":p[0],"txt":p[1],"url":p[2],"type":p[3],"lk":p[4] or 0} for p in posts]})
+    c = sqlite3.connect(DB)
+    u = c.execute("SELECT id,nickname,pin,points,avatar FROM users WHERE TRIM(nickname)=TRIM(?)", (nick,)).fetchone()
+    if not u:
+        c.close()
+        return jsonify({"ok": False})
+    posts = c.execute("SELECT id,content,media_url,media_type,likes FROM wall WHERE user_id=? ORDER BY id DESC LIMIT 20", (u[0],)).fetchall()
+    c.close()
+    return jsonify({"ok": True, "id": u[0], "nick": u[1], "pin": u[2], "pts": u[3] or 0, "av": u[4] or "", "posts": [{"id": p[0], "txt": p[1], "url": p[2], "type": p[3], "lk": p[4] or 0} for p in posts]})
 
-@wall_bp.route("/wall/story/<int:uid>",methods=["GET","POST"])
+@wall_bp.route("/wall/story/<int:uid>", methods=["GET", "POST"])
 def sh_story(uid):
- c=sqlite3.connect(DB);c.execute("CREATE TABLE IF NOT EXISTS sh_stories(id INTEGER PRIMARY KEY AUTOINCREMENT,uid INTEGER,url TEXT,mtype TEXT,exp REAL)")
- now=time.time();c.execute("DELETE FROM sh_stories WHERE exp<?",(now,))
- if request.method=="POST" and session.get("user_id")==uid:
-  f=request.files.get("media")
-  if f and f.filename:
-   ext=os.path.splitext(f.filename)[1].lower() or ".mp4"
-   mt="video" if ext in [".mp4",".mov",".webm"] else "image"
-   fn=f"st_{uid}_{int(now)}{ext}";fp=os.path.join("static","uploads","wall",fn);os.makedirs(os.path.dirname(fp),exist_ok=True);f.save(fp)
-   c.execute("INSERT INTO sh_stories(uid,url,mtype,exp) VALUES(?,?,?,?,?)",(uid,"/"+fp,mt,now+86400))
- c.commit();rows=c.execute("SELECT id,url,mtype FROM sh_stories WHERE uid=? AND exp>=? ORDER BY id DESC",(uid,now)).fetchall();c.close()
- return jsonify({"ok":True,"stories":[{"id":r[0],"url":r[1],"type":r[2]} for r in rows]})
+    c = sqlite3.connect(DB)
+    c.execute("CREATE TABLE IF NOT EXISTS sh_stories(id INTEGER PRIMARY KEY AUTOINCREMENT,uid INTEGER,url TEXT,mtype TEXT,exp REAL)")
+    now = time.time()
+    c.execute("DELETE FROM sh_stories WHERE exp<?", (now,))
+    if request.method == "POST" and session.get("user_id") == uid:
+        f = request.files.get("media")
+        if f and f.filename:
+            ext = os.path.splitext(f.filename)[1].lower() or ".mp4"
+            mt = "video" if ext in [".mp4", ".mov", ".webm"] else "image"
+            fn = f"st_{uid}_{int(now)}{ext}"
+            fp = os.path.join("static", "uploads", "wall", fn)
+            os.makedirs(os.path.dirname(fp), exist_ok=True)
+            f.save(fp)
+            c.execute("INSERT INTO sh_stories(uid,url,mtype,exp) VALUES(?,?,?,?)", (uid, "/" + fp, mt, now + 86400))
+    c.commit()
+    rows = c.execute("SELECT id,url,mtype FROM sh_stories WHERE uid=? AND exp>=? ORDER BY id DESC", (uid, now)).fetchall()
+    c.close()
+    return jsonify({"ok": True, "stories": [{"id": r[0], "url": r[1], "type": r[2]} for r in rows]})
