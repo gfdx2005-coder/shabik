@@ -99,7 +99,7 @@ def create_wall_post():
     if not text and not m_url:
         c.close(); return jsonify({'ok': False, 'msg': 'اكتب نصاً أو اختر صورة/فيديو أولاً'})
 
-    u = c.execute("SELECT nickname FROM users WHERE id=?", (uid,)).fetchone()
+    u = c.execute("SELECT nickname,avatar FROM users WHERE id=?", (uid,)).fetchone()
     c.execute("INSERT INTO wall (user_id, nickname, content, media_url, media_type, likes, created_at) VALUES (?,?,?,?,?,0,?)",
               (uid, u['nickname'], text, m_url, m_type, time.strftime("%H:%M")))
     today_str = time.strftime("%Y-%m-%d")
@@ -133,12 +133,12 @@ def sh_cmt(pid):
  c=sqlite3.connect(DB);c.execute("CREATE TABLE IF NOT EXISTS sh_cmts2(id INTEGER PRIMARY KEY AUTOINCREMENT,pid INTEGER,nick TEXT,txt TEXT,img TEXT,likes INTEGER DEFAULT 0)")
  if request.method=="POST":
   b=(request.form.get("body") or (request.get_json(silent=True) or {}).get("body") or "").strip()
-  u=session.get("user_id");row=c.execute("SELECT nickname FROM users WHERE id=?",(u,)).fetchone() if u else None
+  u=session.get("user_id");row=c.execute("SELECT nickname,avatar FROM users WHERE id=?",(u,)).fetchone() if u else None
   im=""; f=request.files.get("img")
   if f and f.filename:
    fn=f"cmt_{int(time.time()*1000)}.jpg"; fp=os.path.join("static","uploads","wall",fn); os.makedirs(os.path.dirname(fp),exist_ok=True); f.save(fp); im="/"+fp
   if b or im:c.execute("INSERT INTO sh_cmts2(pid,nick,txt,img,likes) VALUES(?,?,?,?,0)",(pid,row[0] if row else "عضو ش ✦",b,im));c.commit()
- rows=c.execute("SELECT id,nick,txt,img,likes FROM sh_cmts2 WHERE pid=? ORDER BY id DESC LIMIT 40",(pid,)).fetchall();c.close();return jsonify({"ok":True,"count":len(rows),"comments":[{"id":r[0],"n":r[1],"b":r[2],"img":r[3],"lk":r[4]} for r in rows]})
+ rows=c.execute("SELECT c.id,c.nick,c.txt,c.img,c.likes,u.avatar FROM sh_cmts2 c LEFT JOIN users u ON c.nick=u.nickname WHERE pid=? ORDER BY id DESC LIMIT 40",(pid,)).fetchall();c.close();return jsonify({"ok":True,"count":len(rows),"comments":[{"id":r[0],"n":r[1],"b":r[2],"img":r[3],"lk":r[4],"av":r[5] or ""} for r in rows]})
 @wall_bp.route("/wall/cmt_like/<int:cid>",methods=["POST"])
 def sh_cmt_lk(cid):
  c=sqlite3.connect(DB);c.execute("CREATE TABLE IF NOT EXISTS sh_cmt_likes(uid INTEGER,cid INTEGER,PRIMARY KEY(uid,cid))");u=session.get("user_id") or 0
