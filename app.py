@@ -118,7 +118,12 @@ def update_settings():
     c = get_db()
     locked = 1 if 'is_locked' in request.form else 0
     c.execute("UPDATE users SET nickname=?, topic=?, gender=?, status=?, is_locked=? WHERE id=?", (request.form['nickname'], request.form['topic'], request.form['gender'], request.form['status'], locked, session['user_id']))
-    for field in ['avatar', 'cover']:
+    import base64
+    f_av = request.files.get('avatar')
+    if f_av and f_av.filename:
+        b64 = base64.b64encode(f_av.read()).decode()
+        c.execute('UPDATE users SET avatar=? WHERE id=?', (f'data:image/jpeg;base64,{b64}', session['user_id']))
+    for field in ['cover']:
         f = request.files.get(field)
         if f and f.filename:
             fn = f"{session['user_id']}_{field}_{secure_filename(f.filename)}"
