@@ -1,14 +1,14 @@
 
 import os, subprocess, shutil
 def _trim_tiktok(fp):
- try:
-  import imageio_ffmpeg,subprocess,os
-  ff=imageio_ffmpeg.get_ffmpeg_exe()
-  t=fp+"_sh.mp4"
-  subprocess.run([ff,"-y","-i",fp,"-vf","crop=iw*0.86:ih*0.86","-c:a","copy",t],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-  if os.path.exists(t) and os.path.getsize(t)>1000: os.replace(t,fp)
- except Exception: pass
-
+    if not shutil.which("ffmpeg"): return
+    try:
+        d=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",fp]).decode().strip())
+        if d>5.0:
+            t=fp+"_sh.mp4"
+            subprocess.run(["ffmpeg","-y","-i",fp,"-t",str(round(d-2.5,2)),"-c","copy",t],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            if os.path.exists(t) and os.path.getsize(t)>1000: os.replace(t,fp)
+    except Exception: pass
 import os, time, sqlite3, subprocess
 from PIL import Image
 from flask import Blueprint, request, session, jsonify
@@ -93,8 +93,7 @@ def create_wall_post():
             c.execute("INSERT OR REPLACE INTO wall_bans (user_id, ban_until) VALUES (?,?)", (uid, now + 3600))
             c.commit(); c.close()
             return jsonify({'ok': False, 'msg': "🛡️ بوت الرقابة الذكي: تم اكتشاف محتوى غير لائق! حُذف الملف وتم حظرك ساعة كاملة."})
-        fn_low=(f.filename or "").lower()
-    if any(k in fn_low for k in ["tiktok","snaptik","ssstik","douyin"]): return jsonify({"ok":False,"msg":"⚠️ عذراً، لا يُسمح بنشر المقاطع التي تحتوي على علامة تيك توك المائية. يرجى رفع مقطع أصلي نظيف بدون شعارات خارجية."})
+        pass
     m_url = "/" + fpath
 
     if not text and not m_url:
@@ -119,16 +118,3 @@ def like_wall_post(pid):
     c.execute("UPDATE wall SET likes=likes+1 WHERE id=?", (pid,))
     c.commit(); c.close()
     return jsonify({'ok': True})
-
-@wall_bp.route("/wall/comment/<int:pid>",methods=["GET","POST"])
-def wc(pid):
- c=sqlite3.connect(DB);c.execute("CREATE TABLE IF NOT EXISTS wall_comments(id INTEGER PRIMARY KEY AUTOINCREMENT,post_id INTEGER,nickname TEXT,body TEXT)")
- if request.method=="POST":
-  u=session.get("user_id");b=(request.json.get("body") or "").strip()
-  if u and b:n=c.execute("SELECT nickname FROM users WHERE id=?",(u,)).fetchone()[0];c.execute("INSERT INTO wall_comments(post_id,nickname,body) VALUES(?,?,?)",(pid,n,b));c.commit()
- r=c.execute("SELECT nickname,body FROM wall_comments WHERE post_id=? ORDER BY id DESC LIMIT 20",(pid,)).fetchall();c.close();return jsonify({"ok":True,"comments":[{"n":x[0],"b":x[1]} for x in r]})
-@wall_bp.route("/wall/repost/<int:pid>",methods=["POST"])
-def wr(pid):
- u=session.get("user_id");c=sqlite3.connect(DB);o=c.execute("SELECT w.text,w.media_url,w.media_type,u.nickname,u.pin FROM wall w JOIN users u ON w.user_id=u.id WHERE w.id=?",(pid,)).fetchone()
- if u and o:c.execute("INSERT INTO wall(user_id,text,media_url,media_type,likes,created_at) VALUES(?,?,?,?,0,?)",(u,f"🔁 تدوين من {o[3]} (PIN:{o[4]})",o[1],o[2],time.strftime("%Y-%m-%d %H:%M")));c.commit()
- c.close();return jsonify({"ok":True})
