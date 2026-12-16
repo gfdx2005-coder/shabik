@@ -141,4 +141,10 @@ def sh_cmt(pid):
  rows=c.execute("SELECT id,nick,txt,img,likes FROM sh_cmts2 WHERE pid=? ORDER BY id DESC LIMIT 40",(pid,)).fetchall();c.close();return jsonify({"ok":True,"count":len(rows),"comments":[{"id":r[0],"n":r[1],"b":r[2],"img":r[3],"lk":r[4]} for r in rows]})
 @wall_bp.route("/wall/cmt_like/<int:cid>",methods=["POST"])
 def sh_cmt_lk(cid):
- c=sqlite3.connect(DB);c.execute("UPDATE sh_cmts2 SET likes=COALESCE(likes,0)+1 WHERE id=?",(cid,));c.commit();c.close();return jsonify({"ok":True})
+ c=sqlite3.connect(DB);c.execute("CREATE TABLE IF NOT EXISTS sh_cmt_likes(uid INTEGER,cid INTEGER,PRIMARY KEY(uid,cid))");u=session.get("user_id") or 0
+ if u:
+  ex=c.execute("SELECT 1 FROM sh_cmt_likes WHERE uid=? AND cid=?",(u,cid)).fetchone()
+  if ex:c.execute("DELETE FROM sh_cmt_likes WHERE uid=? AND cid=?",(u,cid))
+  else:c.execute("INSERT INTO sh_cmt_likes(uid,cid) VALUES(?,?)",(u,cid))
+  cnt=c.execute("SELECT COUNT(*) FROM sh_cmt_likes WHERE cid=?",(cid,)).fetchone()[0];c.execute("UPDATE sh_cmts2 SET likes=? WHERE id=?",(cnt,cid));c.commit()
+ c.close();return jsonify({"ok":True})
