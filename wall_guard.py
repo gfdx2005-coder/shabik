@@ -138,7 +138,7 @@ def sh_cmt(pid):
   if f and f.filename:
    fn=f"cmt_{int(time.time()*1000)}.jpg"; fp=os.path.join("static","uploads","wall",fn); os.makedirs(os.path.dirname(fp),exist_ok=True); f.save(fp); im="/"+fp
   if b or im:c.execute("INSERT INTO sh_cmts2(pid,nick,txt,img,likes) VALUES(?,?,?,?,0)",(pid,row[0] if row else "عضو ش ✦",b,im));c.commit()
- rows=c.execute("SELECT c.id,c.nick,c.txt,c.img,c.likes,(CASE WHEN u.avatar LIKE '/%' OR u.avatar LIKE 'http%' THEN u.avatar WHEN u.avatar!='' THEN '/static/uploads/'||u.avatar ELSE '' END) FROM sh_cmts2 c LEFT JOIN users u ON c.nick=u.nickname WHERE pid=? ORDER BY id DESC LIMIT 40",(pid,)).fetchall();c.close();return jsonify({"ok":True,"count":len(rows),"comments":[{"id":r[0],"n":r[1],"b":r[2],"img":r[3],"lk":r[4],"av":r[5] or ""} for r in rows]})
+ rows=c.execute("SELECT c.id,c.nick,c.txt,c.img,c.likes,u.avatar FROM sh_cmts2 c LEFT JOIN users u ON c.nick=u.nickname WHERE pid=? ORDER BY id DESC LIMIT 40",(pid,)).fetchall();c.close();return jsonify({"ok":True,"count":len(rows),"comments":[{"id":r[0],"n":r[1],"b":r[2],"img":r[3],"lk":r[4],"av":r[5] or ""} for r in rows]})
 @wall_bp.route("/wall/cmt_like/<int:cid>",methods=["POST"])
 def sh_cmt_lk(cid):
  c=sqlite3.connect(DB);c.execute("CREATE TABLE IF NOT EXISTS sh_cmt_likes(uid INTEGER,cid INTEGER,PRIMARY KEY(uid,cid))");u=session.get("user_id") or 0
@@ -160,7 +160,11 @@ def wall_del_post(pid):
 
 @wall_bp.route("/wall/user/<nick>")
 def wall_uinfo(nick):
- c=sqlite3.connect(DB);u=c.execute("SELECT id,nickname,pin,points,avatar FROM users WHERE nickname=?",(nick,)).fetchone()
+ c=sqlite3.connect(DB)
+ cols=[x[1] for x in c.execute("PRAGMA table_info(users)").fetchall()]
+ st_col="status" if "status" in cols else ("bio" if "bio" in cols else "")
+ q=f"SELECT id,nickname,pin,points,avatar,{st_col if st_col else '""'} FROM users WHERE nickname=?"
+ u=c.execute(q,(nick,)).fetchone()
  if not u:c.close();return jsonify({"ok":False})
  posts=c.execute("SELECT id,content,media_url,media_type,likes FROM wall WHERE user_id=? ORDER BY id DESC LIMIT 20",(u[0],)).fetchall();c.close()
- return jsonify({"ok":True,"nick":u[1],"pin":u[2],"pts":u[3] or 0,"av":u[4] or "","posts":[{"id":p[0],"txt":p[1],"url":p[2],"type":p[3],"lk":p[4] or 0} for p in posts]})
+ return jsonify({"ok":True,"id":u[0],"nick":u[1],"pin":u[2],"pts":u[3] or 0,"av":u[4] or "","st":u[5] or "","posts":[{"id":p[0],"txt":p[1],"url":p[2],"type":p[3],"lk":p[4] or 0} for p in posts]})
