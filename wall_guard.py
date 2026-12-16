@@ -160,8 +160,7 @@ def wall_del_post(pid):
 
 @wall_bp.route("/wall/user/<nick>")
 def wall_uinfo(nick):
- c=sqlite3.connect(DB);u=c.execute("SELECT nickname,pin,points,avatar FROM users WHERE nickname=?",(nick,)).fetchone();c.close()
- if not u:return jsonify({"ok":False})
- av=u[3] or "";
- if av and not av.startswith("/") and not av.startswith("http"):av="/static/uploads/"+av
- return jsonify({"ok":True,"nick":u[0],"pin":u[1],"pts":u[2] or 0,"av":av})
+ c=sqlite3.connect(DB);u=c.execute("SELECT id,nickname,pin,points,avatar FROM users WHERE nickname=?",(nick,)).fetchone()
+ if not u:c.close();return jsonify({"ok":False})
+ posts=c.execute("SELECT id,content,media_url,media_type,likes FROM wall WHERE user_id=? ORDER BY id DESC LIMIT 20",(u[0],)).fetchall();c.close()
+ return jsonify({"ok":True,"nick":u[1],"pin":u[2],"pts":u[3] or 0,"av":u[4] or "","posts":[{"id":p[0],"txt":p[1],"url":p[2],"type":p[3],"lk":p[4] or 0} for p in posts]})
