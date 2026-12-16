@@ -127,3 +127,12 @@ def wall_like_fair(pid):
     c.execute("UPDATE wall SET likes=? WHERE id=?", (cnt, pid))
     c.commit(); c.close()
     return jsonify({"ok": True, "likes": cnt})
+
+@wall_bp.route("/wall/cmt/<int:pid>",methods=["GET","POST"])
+def sh_cmt(pid):
+ c=sqlite3.connect(DB);c.execute("CREATE TABLE IF NOT EXISTS sh_cmts(id INTEGER PRIMARY KEY AUTOINCREMENT,pid INTEGER,nick TEXT,txt TEXT)")
+ if request.method=="POST":
+  b=((request.get_json(silent=True) or {}).get("body") or "").strip()
+  u=session.get("user_id");row=c.execute("SELECT nickname FROM users WHERE id=?",(u,)).fetchone() if u else None
+  if b:c.execute("INSERT INTO sh_cmts(pid,nick,txt) VALUES(?,?,?)",(pid,row[0] if row else "عضو ش ✦",b));c.commit()
+ rows=c.execute("SELECT nick,txt FROM sh_cmts WHERE pid=? ORDER BY id DESC LIMIT 40",(pid,)).fetchall();c.close();return jsonify({"ok":True,"comments":[{"n":r[0],"b":r[1]} for r in rows]})
