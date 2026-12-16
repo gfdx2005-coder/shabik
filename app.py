@@ -39,7 +39,7 @@ def init_db():
         _c.execute('CREATE TABLE IF NOT EXISTS post_likes (post_id INTEGER, user_id INTEGER, PRIMARY KEY(post_id, user_id))')
     c = get_db()
     c.executescript('''
-        CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, pin TEXT UNIQUE, nickname TEXT, password TEXT, gender TEXT DEFAULT 'male', status TEXT DEFAULT 'متصل', topic TEXT DEFAULT 'حياكم الله في شابك', avatar TEXT DEFAULT 'default.png', cover TEXT DEFAULT 'cover.png', points INTEGER DEFAULT 10, gold INTEGER DEFAULT 500, ship_level INTEGER DEFAULT 1, role TEXT DEFAULT 'user', banned INTEGER DEFAULT 0, is_locked INTEGER DEFAULT 0, votes INTEGER DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, pin TEXT UNIQUE, nickname TEXT, password TEXT, gender TEXT DEFAULT 'male', status TEXT DEFAULT 'متصل', topic TEXT DEFAULT '', avatar TEXT DEFAULT 'default.png', cover TEXT DEFAULT 'cover.png', points INTEGER DEFAULT 10, gold INTEGER DEFAULT 500, ship_level INTEGER DEFAULT 1, role TEXT DEFAULT 'user', banned INTEGER DEFAULT 0, is_locked INTEGER DEFAULT 0, votes INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS friends (user_id INTEGER, friend_id INTEGER, UNIQUE(user_id, friend_id));
         CREATE TABLE IF NOT EXISTS blocks (user_id INTEGER, blocked_id INTEGER, UNIQUE(user_id, blocked_id));
         CREATE TABLE IF NOT EXISTS visits (profile_id INTEGER, visitor_id INTEGER, visited_at TEXT);

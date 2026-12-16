@@ -162,9 +162,23 @@ def wall_del_post(pid):
 def wall_uinfo(nick):
  c=sqlite3.connect(DB)
  cols=[x[1] for x in c.execute("PRAGMA table_info(users)").fetchall()]
- st_col="status" if "status" in cols else ("bio" if "bio" in cols else "")
+ st_col="bio" if "bio" in cols else ""
  q=f"SELECT id,nickname,pin,points,avatar,{st_col if st_col else '""'} FROM users WHERE nickname=?"
  u=c.execute(q,(nick,)).fetchone()
  if not u:c.close();return jsonify({"ok":False})
  posts=c.execute("SELECT id,content,media_url,media_type,likes FROM wall WHERE user_id=? ORDER BY id DESC LIMIT 20",(u[0],)).fetchall();c.close()
  return jsonify({"ok":True,"id":u[0],"nick":u[1],"pin":u[2],"pts":u[3] or 0,"av":u[4] or "","st":u[5] or "","posts":[{"id":p[0],"txt":p[1],"url":p[2],"type":p[3],"lk":p[4] or 0} for p in posts]})
+
+@wall_bp.route("/wall/story/<int:uid>",methods=["GET","POST"])
+def sh_story(uid):
+ c=sqlite3.connect(DB);c.execute("CREATE TABLE IF NOT EXISTS sh_stories(id INTEGER PRIMARY KEY AUTOINCREMENT,uid INTEGER,url TEXT,mtype TEXT,exp REAL)")
+ now=time.time();c.execute("DELETE FROM sh_stories WHERE exp<?",(now,))
+ if request.method=="POST" and session.get("user_id")==uid:
+  f=request.files.get("media")
+  if f and f.filename:
+   ext=os.path.splitext(f.filename)[1].lower() or ".mp4"
+   mt="video" if ext in [".mp4",".mov",".webm"] else "image"
+   fn=f"st_{uid}_{int(now)}{ext}";fp=os.path.join("static","uploads","wall",fn);os.makedirs(os.path.dirname(fp),exist_ok=True);f.save(fp)
+   c.execute("INSERT INTO sh_stories(uid,url,mtype,exp) VALUES(?,?,?,?,?)",(uid,"/"+fp,mt,now+86400))
+ c.commit();rows=c.execute("SELECT id,url,mtype FROM sh_stories WHERE uid=? AND exp>=? ORDER BY id DESC",(uid,now)).fetchall();c.close()
+ return jsonify({"ok":True,"stories":[{"id":r[0],"url":r[1],"type":r[2]} for r in rows]})
