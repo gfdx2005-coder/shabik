@@ -695,7 +695,23 @@ function uploadShWahajCoin(inp){
     document.querySelectorAll('.sh-coin-img').forEach(img=>{ if(coinUrl){ img.style.display='block'; img.src=coinUrl; } });
     var xp = document.getElementById('shXpBarBox');
     if(xp && !xp.dataset.coinDone){
-      var pill = xp.querySelector('div');
+      var pill = xp.querySelector('div') || xp;
+      if(pill){
+        pill.style.display = 'flex';
+        pill.style.flexDirection = 'column';
+        pill.style.alignItems = 'center';
+        var txtNode = pill.firstElementChild || pill;
+        txtNode.style.display = 'inline-flex';
+        txtNode.style.alignItems = 'center';
+        txtNode.style.justifyContent = 'center';
+        txtNode.style.gap = '8px';
+        var cEl = document.createElement('span');
+        cEl.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;border:1.5px solid #ffd700;overflow:hidden;flex-shrink:0;background:#161029;' + spinCss;
+        cEl.innerHTML = '<img class="sh-coin-img" src="'+(coinUrl||'/static/wahaj_coin.png')+'" onerror="this.style.display=\'none\';this.parentNode.innerText=\'🪙\'" style="width:100%;height:100%;object-fit:cover;">';
+        txtNode.appendChild(cEl);
+        xp.dataset.coinDone = '1';
+      }
+      if(false){
       if(pill){
         pill.style.position = 'relative';
         var cEl = document.createElement('span');
