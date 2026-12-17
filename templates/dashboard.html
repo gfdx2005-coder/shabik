@@ -621,5 +621,35 @@ function openShDelConfirm(pid) {
   m.style.setProperty('display', 'flex', 'important');
 }
 </script>
+
+<div id="shPtrBar" style="display:none;position:fixed;top:0;left:0;right:0;z-index:10099;background:linear-gradient(90deg,#16122b,#241d42,#16122b);border-bottom:1.5px solid #ffd700;color:#ffd700;text-align:center;padding:9px;font-size:12.5px;font-weight:bold;box-shadow:0 4px 16px rgba(0,0,0,0.75);">
+  👑 جاري تحديث منصة ش ✦ ...
+</div>
+<script>
+(function(){
+  var sy = 0, pulling = false;
+  window.addEventListener('touchstart', function(e){
+    if (window.scrollY <= 2 && e.touches && e.touches.length === 1) {
+      sy = e.touches[0].clientY;
+      pulling = true;
+    } else { pulling = false; }
+  }, {passive: true});
+  window.addEventListener('touchmove', function(e){
+    if (!pulling) return;
+    var dy = e.touches[0].clientY - sy;
+    if (dy > 55 && window.scrollY <= 2) {
+      document.getElementById('shPtrBar').style.display = 'block';
+    }
+  }, {passive: true});
+  window.addEventListener('touchend', function(){
+    var bar = document.getElementById('shPtrBar');
+    if (bar && bar.style.display === 'block') {
+      if (typeof loadWallFeed === 'function') loadWallFeed();
+      setTimeout(function(){ bar.style.display = 'none'; }, 550);
+    }
+    pulling = false;
+  }, {passive: true});
+})();
+</script>
 </body>
 </html>
