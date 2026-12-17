@@ -160,27 +160,22 @@ room_online = {}
 
 @app.route('/api/room/<int:rid>', methods=['GET', 'POST'])
 def room_api(rid):
-    if 'user_id' not in session: return jsonify({'msgs': [], 'online': []})
-    c = get_db(); u = c.execute("SELECT * FROM users WHERE id=?", (session['user_id'],)).fetchone()
+    if 'user_id' not in session:
+        return jsonify({'msgs': [], 'online': [], 'mics': []})
+    c = get_db()
+    c.execute("CREATE TABLE IF NOT EXISTS room_msgs_live (id INTEGER PRIMARY KEY AUTOINCREMENT, rid INTEGER, sender_id INTEGER, nickname TEXT, gender TEXT, role TEXT, content TEXT, created_at TEXT, pts INTEGER DEFAULT 0, avatar TEXT DEFAULT '')")
+    u = c.execute("SELECT * FROM users WHERE id=?", (session['user_id'],)).fetchone()
     now = datetime.now().strftime("%H:%M")
-    room_online.setdefault(rid, {})[u['id']] = {'id': u['id'], 'pin': u['pin'], 'nickname': u['nickname'], 'gender': u['gender'], 'role': u['role'], 'topic': u['topic'], 'points': u['points']}
-    if rid in BOT_Q and rid not in active_q:
-        q, a = random.choice(BOT_Q[rid]); active_q[rid] = (q, a)
-        c.execute("INSERT INTO messages (room_id,sender_id,nickname,gender,role,content,created_at) VALUES (?,?,?,?,?,?,?)", (rid, 0, '🤖 بوت شابك', 'male', 'owner', f"🎯 تحدي (+25 نقطة): {q}", now))
     if request.method == 'POST':
-        txt = request.json.get('msg', '').strip()
-        if txt:
-            c.execute("INSERT INTO messages (room_id,sender_id,nickname,gender,role,content,created_at) VALUES (?,?,?,?,?,?,?)", (rid, u['id'], u['nickname'], u['gender'], u['role'], txt, now))
-            c.execute("UPDATE users SET points=points+1 WHERE id=?", (u['id'],))
-            if rid in active_q and txt == active_q[rid][1]:
-                c.execute("UPDATE users SET points=points+25 WHERE id=?", (u['id'],))
-                q, a = random.choice(BOT_Q[rid]); active_q[rid] = (q, a)
-                c.execute("INSERT INTO messages (room_id,sender_id,nickname,gender,role,content,created_at) VALUES (?,?,?,?,?,?,?)", (rid, 0, '🤖 بوت شابك', 'male', 'owner', f"🎉 كفو يا {u['nickname']}! +25 نقطة! تحدي جديد: {q}", now))
-    msgs = [dict(r) for r in c.execute("SELECT m.*, COALESCE(u.points,0) as pts, COALESCE(u.avatar,'') as avatar FROM messages m LEFT JOIN users u ON m.sender_id=u.id WHERE m.room_id=? ORDER BY id DESC LIMIT 35", (rid,)).fetchall()][::-1]
-    c.commit(); c.close()
-    aud = live_audio_feed.get(rid)
-    live_chunk = aud if (aud and time.time() - aud['ts'] < 4 and aud['uid'] != u['id']) else None
-    return jsonify({'msgs': msgs, 'online': list(room_online.get(rid, {}).values()), 'mics': list(stage_mics.get(rid, {}).values()), 'live_audio': live_chunk})
+        txt = (request.get_json(silent=True) or {}).get('msg', '').strip()
+        if txt and u:
+            c.execute("INSERT INTO room_msgs_live (rid,sender_id,nickname,gender,role,content,created_at,pts,avatar) VALUES (?,?,?,?,?,?,?,?,?)",
+                      (rid, u['id'], u['nickname'], u['gender'] or 'male', u['role'] or 'user', txt, now, u['points'] or 0, u['avatar'] or ''))
+            c.commit()
+    rows = c.execute("SELECT * FROM room_msgs_live WHERE rid=? ORDER BY id DESC LIMIT 60", (rid,)).fetchall()
+    msgs = [dict(r) for r in reversed(rows)]
+    c.close()
+    return jsonify({'msgs': msgs, 'online': [], 'mics': []})
 
 @app.route('/api/room/<int:rid>/clear', methods=['POST'])
 def clear_room(rid):
