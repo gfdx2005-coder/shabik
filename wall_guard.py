@@ -57,6 +57,7 @@ def ai_scan_media(path, mtype):
 @wall_bp.route('/wall/feed', methods=['GET'])
 def get_wall_feed():
     c = sqlite3.connect(DB); c.row_factory = sqlite3.Row
+    c.execute("CREATE TABLE IF NOT EXISTS sh_cmts2(id INTEGER PRIMARY KEY AUTOINCREMENT,pid INTEGER,nick TEXT,txt TEXT,img TEXT,likes INTEGER DEFAULT 0)")
     posts = [dict(r) for r in c.execute("SELECT w.*, u.role, u.gender, COALESCE(u.avatar,'') AS avatar, COALESCE(u.pin,'111') AS pin, (SELECT COUNT(*) FROM sh_cmts2 WHERE pid=w.id) AS cmt_cnt FROM wall w LEFT JOIN users u ON w.user_id=u.id ORDER BY w.id DESC LIMIT 30").fetchall()]
     c.close()
     return jsonify({'posts': posts})
