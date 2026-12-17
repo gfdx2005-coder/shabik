@@ -30,7 +30,7 @@ function renderShRank(pts, targetId='shRankOrbitBox', barId='shXpBarBox') {
         </div>`;
     }
     const wings = cur.lv >= 8 ? `<div style="position:absolute;inset:-6px;border-radius:50%;border:2px dashed #ffd700;opacity:0.65;animation:shSpin 18s linear infinite;"></div>` : '';
-    const gems = cur.lv >= 8 ? `<div style="font-size:8px;letter-spacing:2px;color:#38bdf8;margin-bottom:-4px;">💎💎💎</div>` : '';
+    const gems = cur.lv >= 8 ? `<div style="font-size:8px;letter-spacing:2px;color:#38bdf8;margin-bottom:-4px;">${cur.lv>=10?'💎💎💎':(cur.lv>=5?'💎💎':(cur.lv>=2?'💎':''))}</div>` : '';
     box.innerHTML = `<div style="position:relative;width:114px;height:114px;display:flex;align-items:center;justify-content:center;margin:0 auto;">
         ${wings}<div class="sh-orbit-ring" style="position:absolute;inset:0;">${orbitHtml}</div>
         <div style="position:relative;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#271f14,#090807);border:2px solid ${cur.c1};box-shadow:0 0 20px ${cur.glow};display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;">
@@ -43,7 +43,7 @@ function renderShRank(pts, targetId='shRankOrbitBox', barId='shXpBarBox') {
     if(!bar) return;
     if(cur.lv === 10) {
         bar.innerHTML = `<div style="background:linear-gradient(90deg,#1c160b,#2b200d);border:1px solid #ffd700;border-radius:12px;padding:8px;margin-top:8px;text-align:center;">
-            <div style="font-size:11px;color:#ffd700;font-weight:bold;">✦ بلغت القمة الإمبراطورية لـ ش (${pts.toLocaleString()} وَهَج ش ✦) ✦</div>
+            <div style="font-size:11px;color:#ffd700;font-weight:bold;">✦ بلغت القمة الإمبراطورية لـ ش (${pts.toLocaleString()} وَهَج ش ✦) ✦ <span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #ffd700;overflow:hidden;vertical-align:middle;margin-right:7px;background:#161029;${cur.lv>=5?'box-shadow:0 0 10px rgba(255,215,0,0.85);animation:spinSlow 12s linear infinite;':(cur.lv>=2?'box-shadow:0 0 8px rgba(220,230,255,0.75);':'')}"><img class="sh-coin-img" src="${window.SH_COIN_URL||'/static/wahaj_coin.png'}" onerror="this.style.display='none';this.parentNode.innerText='🪙'" style="width:100%;height:100%;object-fit:cover;"></span></div>
             <div style="height:6px;background:#ffd700;border-radius:6px;margin-top:5px;box-shadow:0 0 10px #ffd700;"></div>
         </div>`;
     } else {

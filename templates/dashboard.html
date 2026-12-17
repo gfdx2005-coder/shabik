@@ -692,7 +692,7 @@ function uploadShWahajCoin(inp){
   var spinCss = pts >= 5000 ? 'animation:spinSlow 12s linear infinite;box-shadow:0 0 10px rgba(255,215,0,0.8);' : (pts >= 1000 ? 'box-shadow:0 0 8px rgba(220,230,255,0.75);' : '');
   var dms = pts >= 100000 ? '💎💎💎' : (pts >= 5000 ? '💎💎' : (pts >= 1000 ? '💎' : ''));
   function applyWahajCoinUI(coinUrl){
-    document.querySelectorAll('.sh-coin-img').forEach(img=>{ if(coinUrl){ img.style.display='block'; img.src=coinUrl; } });
+    document.querySelectorAll('.sh-coin-img').forEach(img=>{ if(coinUrl){ window.SH_COIN_URL=coinUrl; img.style.display='block'; img.src=coinUrl; } });
     var xp = document.getElementById('shXpBarBox');
     if(xp && !xp.dataset.coinDone){
       var pill = xp.querySelector('div') || xp;
