@@ -739,23 +739,94 @@ function uploadShWahajCoin(inp){
 </div>
 <script>
 (function(){
-  if(typeof openShReels === "function"){
-    var _origShReels = openShReels;
     window.openShReels = function(pid){
-      _origShReels(pid);
-      var md = document.getElementById("shReelsModal");
-      if(md){
-        md.style.setProperty("display", "block", "important");
-        md.style.zIndex = "10099";
-        var el = document.getElementById("reel_" + pid);
-        if(el){
-          el.scrollIntoView({behavior: "instant"});
-          var v = el.querySelector("video");
-          if(v){ v.muted = false; v.play().catch(function(){}); }
-        }
+    var srcVid = document.getElementById("wv_" + pid);
+    var vUrl = srcVid ? (srcVid.currentSrc || srcVid.src) : "";
+    if(srcVid) srcVid.pause();
+    var md = document.getElementById("shReelsModal");
+    if(!md){
+      md = document.createElement("div");
+      md.id = "shReelsModal";
+      document.body.appendChild(md);
+    }
+    md.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;position:fixed;inset:0;background:#000;z-index:10099;";
+    md.innerHTML = `
+      <button onclick="var m=document.getElementById('shReelsModal');var v=m.querySelector('video');if(v)v.pause();m.style.display='none';" style="position:fixed;top:18px;right:18px;z-index:10105;width:42px;height:42px;border-radius:50%;background:rgba(15,12,24,0.88);border:2px solid #ffd700;color:#ffd700;font-size:20px;font-weight:bold;cursor:pointer;">✕</button>
+      <video src="${vUrl}" controls autoplay playsinline loop style="width:100%;height:100%;max-height:100vh;object-fit:contain;background:#000;"></video>
+      <div style="position:fixed;left:14px;bottom:92px;z-index:10105;display:flex;flex-direction:column;gap:14px;align-items:center;">
+        <button id="rlLikeBtn" onclick="shReelAction(${pid},'like')" style="width:48px;height:48px;border-radius:50%;background:rgba(18,14,32,0.88);border:1.8px solid #ffd700;color:#fff;font-size:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(255,215,0,0.4);">❤️<span id="rlLikeCnt" style="font-size:11px;color:#ffd700;font-weight:bold;">0</span></button>
+        <button onclick="shToggleReelCmts(${pid})" style="width:48px;height:48px;border-radius:50%;background:rgba(18,14,32,0.88);border:1.8px solid #ffd700;color:#ffd700;font-size:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(255,215,0,0.4);">💬<span id="rlCmtCnt" style="font-size:11px;color:#ffd700;font-weight:bold;">0</span></button>
+        <button onclick="shReelAction(${pid},'repost')" style="width:48px;height:48px;border-radius:50%;background:rgba(18,14,32,0.88);border:1.8px solid #ffd700;color:#ffd700;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(255,215,0,0.4);" title="تدوين">🔄</button>
+        <button id="rlSaveBtn" onclick="shReelAction(${pid},'save')" style="width:48px;height:48px;border-radius:50%;background:rgba(18,14,32,0.88);border:1.8px solid #ffd700;color:#ffd700;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(255,215,0,0.4);" title="حفظ">🔖</button>
+      </div>
+      <div id="rlToast" style="display:none;position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:10110;background:linear-gradient(90deg,#ffd700,#e6b800);color:#000;padding:8px 18px;border-radius:20px;font-weight:900;font-size:13px;box-shadow:0 0 20px rgba(255,215,0,0.6);"></div>
+      <div id="rlCmtDrawer" style="display:none;position:fixed;left:0;right:0;bottom:0;height:56vh;z-index:10108;background:linear-gradient(180deg,#18112b,#0b0814);border-top:2px solid #ffd700;border-radius:22px 22px 0 0;padding:14px;flex-direction:column;direction:rtl;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid rgba(255,215,0,0.25);">
+          <span style="color:#ffd700;font-weight:900;font-size:15px;">💬 التعليقات</span>
+          <button onclick="document.getElementById('rlCmtDrawer').style.display='none'" style="background:none;border:none;color:#ffd700;font-size:20px;font-weight:bold;cursor:pointer;">✕</button>
+        </div>
+        <div id="rlCmtList" style="flex:1;overflow-y:auto;padding:10px 2px;display:flex;flex-direction:column;gap:10px;"></div>
+        <div style="display:flex;gap:8px;padding-top:8px;border-top:1px solid rgba(255,215,0,0.2);">
+          <input id="rlCmtInp" placeholder="اكتب تعليقك..." style="flex:1;background:#1f1736;border:1.5px solid #ffd700;border-radius:16px;padding:9px 12px;color:#ffd700;outline:none;">
+          <button onclick="shSendReelCmt(${pid})" style="background:linear-gradient(90deg,#ffd700,#e6b800);border:none;border-radius:16px;padding:8px 16px;color:#000;font-weight:900;cursor:pointer;">إرسال</button>
+        </div>
+      </div>
+    `;
+    shLoadReelMeta(pid);
+  };
+  window.shToastReel = function(msg){
+    var t = document.getElementById("rlToast");
+    if(!t) return;
+    t.innerText = msg; t.style.display = "block";
+    setTimeout(function(){ t.style.display = "none"; }, 2200);
+  };
+  window.shLoadReelMeta = function(pid){
+    fetch("/wall/posts").then(function(r){return r.json();}).then(function(d){
+      var list = Array.isArray(d) ? d : (d.posts || []);
+      var p = list.find(function(x){ return x.id == pid; });
+      if(!p) return;
+      var lc = document.getElementById("rlLikeCnt"); if(lc) lc.innerText = p.likes || 0;
+      var cc = document.getElementById("rlCmtCnt"); if(cc) cc.innerText = (p.comments ? p.comments.length : (p.comments_count || 0));
+      var box = document.getElementById("rlCmtList");
+      if(box && p.comments){
+        box.innerHTML = p.comments.length ? p.comments.map(function(c){
+          var av = (c.avatar && !c.avatar.includes("default")) ? '<img src="'+c.avatar+'" style="width:100%;height:100%;object-fit:cover;">' : 'ش';
+          return '<div style="display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,0.04);padding:8px 10px;border-radius:14px;border:1px solid rgba(255,215,0,0.18);">'
+            + '<div onclick="openShUserCard(\''+c.nickname+'\')" style="width:36px;height:36px;border-radius:50%;border:1.5px solid #ffd700;background:#1b1b29;color:#ffd700;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;overflow:hidden;cursor:pointer;">'+av+'</div>'
+            + '<div style="flex:1;"><div onclick="openShUserCard(\''+c.nickname+'\')" style="color:#ffd700;font-weight:900;font-size:13px;cursor:pointer;">'+c.nickname+'</div><div style="color:#fff;font-size:13.5px;margin-top:2px;">'+(c.text||c.txt||"")+'</div></div></div>';
+        }).join("") : '<div style="text-align:center;color:#aaa;margin-top:20px;">لا توجد تعليقات بعد.. كن أول المعلقين ✦</div>';
       }
-    };
-  }
+    });
+  };
+  window.shReelAction = function(pid, act){
+    fetch("/wall/" + act + "/" + pid, {method: "POST"}).then(function(r){return r.json();}).then(function(d){
+      if(act === "like"){
+        var lc = document.getElementById("rlLikeCnt");
+        if(lc && d.likes !== undefined) lc.innerText = d.likes;
+        shToastReel(d.liked ? "❤️ تم الإعجاب بالمقطع" : "تم إلغاء الإعجاب");
+      } else if(act === "repost"){
+        shToastReel("🔄 تم تدوين المقطع في صفحتك بنجاح!");
+        if(typeof loadWallFeed === "function") loadWallFeed();
+      } else if(act === "save"){
+        shToastReel("🔖 تم حفظ المقطع في مفضلتك!");
+      }
+    });
+  };
+  window.shToggleReelCmts = function(pid){
+    var dr = document.getElementById("rlCmtDrawer");
+    if(!dr) return;
+    dr.style.display = (dr.style.display === "none") ? "flex" : "none";
+    if(dr.style.display === "flex") shLoadReelMeta(pid);
+  };
+  window.shSendReelCmt = function(pid){
+    var inp = document.getElementById("rlCmtInp");
+    if(!inp || !inp.value.trim()) return;
+    var fd = new FormData(); fd.append("text", inp.value.trim());
+    fetch("/wall/comment/" + pid, {method: "POST", body: fd}).then(function(){
+      inp.value = "";
+      shLoadReelMeta(pid);
+    });
+  };
 setInterval(function(){
     var sb = document.getElementById("micStageBar");
     if(sb){
