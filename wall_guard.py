@@ -216,3 +216,24 @@ def wall_del_post(pid):
         c.commit()
     c.close()
     return jsonify({"ok": True})
+
+
+@wall_bp.route("/wall/wahaj_coin", methods=["GET", "POST"])
+def sh_wahaj_coin():
+    import base64
+    c = sqlite3.connect(DB)
+    c.execute("CREATE TABLE IF NOT EXISTS sh_cfg(k TEXT PRIMARY KEY, v TEXT)")
+    if request.method == "POST" and session.get("user_id") == 1:
+        f = request.files.get("coin")
+        if f and f.filename:
+            raw = f.read()
+            os.makedirs("static", exist_ok=True)
+            with open("static/wahaj_coin.png", "wb") as out:
+                out.write(raw)
+            b64 = "data:image/png;base64," + base64.b64encode(raw).decode()
+            c.execute("INSERT OR REPLACE INTO sh_cfg(k,v) VALUES('coin',?)", (b64,))
+            c.commit()
+    row = c.execute("SELECT v FROM sh_cfg WHERE k='coin'").fetchone()
+    c.close()
+    url = row[0] if (row and row[0]) else ("/static/wahaj_coin.png" if os.path.exists("static/wahaj_coin.png") else "")
+    return jsonify({"ok": True, "url": url})
