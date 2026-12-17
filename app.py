@@ -174,8 +174,23 @@ def room_api(rid):
             c.commit()
     rows = c.execute("SELECT * FROM room_msgs_live WHERE rid=? ORDER BY id DESC LIMIT 60", (rid,)).fetchall()
     msgs = [dict(r) for r in reversed(rows)]
+    import time
+    now = int(time.time())
+    c.execute("CREATE TABLE IF NOT EXISTS sh_room_online(rid INTEGER, uid INTEGER, nick TEXT, avatar TEXT, ts INTEGER, PRIMARY KEY(rid, uid))")
+    c.execute("CREATE TABLE IF NOT EXISTS sh_room_mics(rid INTEGER, slot INTEGER, uid INTEGER, nick TEXT, avatar TEXT, ts INTEGER, PRIMARY KEY(rid, slot))")
+    if 'user_id' in session:
+        me = c.execute("SELECT id, nickname, avatar FROM users WHERE id=?", (session['user_id'],)).fetchone()
+        if me: c.execute("INSERT OR REPLACE INTO sh_room_online VALUES(?,?,?,?,?)", (rid, me['id'], me['nickname'], me['avatar'] or '', now))
+    c.execute("DELETE FROM sh_room_online WHERE ts < ?", (now - 25,))
+    c.commit()
+    on_rows = [dict(r) for r in c.execute("SELECT uid, nick AS nickname, avatar FROM sh_room_online WHERE rid=?", (rid,)).fetchall()]
+    mc_rows = {r['slot']: dict(r) for r in c.execute("SELECT slot, uid, nick AS nickname, avatar FROM sh_room_mics WHERE rid=?", (rid,)).fetchall()}
+    mics_arr = [mc_rows.get(i) for i in range(5)]
+    for m in msgs:
+        uav = c.execute("SELECT avatar FROM users WHERE id=?", (m.get('uid'),)).fetchone()
+        if uav and uav['avatar']: m['avatar'] = uav['avatar']
     c.close()
-    return jsonify({'msgs': msgs, 'online': [], 'mics': []})
+    return jsonify({'msgs': msgs, 'online': on_rows, 'mics': mics_arr})
 
 @app.route('/api/room/<int:rid>/clear', methods=['POST'])
 def clear_room(rid):
@@ -277,6 +292,22 @@ def api_set_status():
     with sqlite3.connect('shabik.db') as c:
         c.execute('UPDATE users SET status=? WHERE id=?', (st, session['user_id']))
     return jsonify({'ok': True, 'status': st})
+
+
+@app.route('/api/room/<int:rid>/mic', methods=['POST'])
+def room_mic_slot(rid):
+    if 'user_id' not in session: return jsonify({'ok': False})
+    slot = int((request.get_json(silent=True) or {}).get('slot', 0))
+    c = get_db()
+    c.execute('CREATE TABLE IF NOT EXISTS sh_room_mics(rid INTEGER, slot INTEGER, uid INTEGER, nick TEXT, avatar TEXT, ts INTEGER, PRIMARY KEY(rid, slot))')
+    cur = c.execute('SELECT uid FROM sh_room_mics WHERE rid=? AND slot=?', (rid, slot)).fetchone()
+    if cur and cur['uid'] == session['user_id']: c.execute('DELETE FROM sh_room_mics WHERE rid=? AND slot=?', (rid, slot))
+    elif not cur:
+        me = c.execute('SELECT id, nickname, avatar FROM users WHERE id=?', (session['user_id'],)).fetchone()
+        c.execute('DELETE FROM sh_room_mics WHERE rid=? AND uid=?', (rid, session['user_id']))
+        c.execute('INSERT INTO sh_room_mics VALUES(?,?,?,?,?,0)', (rid, slot, me['id'], me['nickname'], me['avatar'] or ''))
+    c.commit(); c.close()
+    return jsonify({'ok': True})
 
 if __name__ == '__main__':
     socketio.run(app, host='0.0.0.0', port=5000)

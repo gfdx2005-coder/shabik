@@ -732,5 +732,105 @@ function uploadShWahajCoin(inp){
   }).catch(()=>{});
 })();
 </script>
+
+<div id="shVoiceBar" style="display:none;position:fixed;bottom:118px;left:12px;right:12px;z-index:10095;background:linear-gradient(135deg,#1a122e,#0d0919);border:1.5px solid #ffd700;border-radius:16px;padding:10px 14px;box-shadow:0 0 24px rgba(255,215,0,0.35);align-items:center;justify-content:space-between;gap:10px;direction:rtl;">
+  <div id="shVoiceInfo" style="color:#ffd700;font-weight:900;font-size:13px;display:flex;align-items:center;gap:8px;">🎙️ جاري التسجيل... 00:30</div>
+  <div id="shVoiceBtns" style="display:flex;align-items:center;gap:8px;"></div>
+</div>
+<script>
+(function(){
+  if(typeof openShReels === "function"){
+    var origReels = openShReels;
+    openShReels = function(pid){
+      origReels(pid);
+      var md = document.getElementById("shReelsModal");
+      if(md){ md.style.setProperty("display","flex","important"); md.style.zIndex="10099"; }
+    };
+  }
+  setInterval(function(){
+    var sb = document.getElementById("micStageBar");
+    if(sb){
+      Array.from(sb.children).forEach(function(el, idx){
+        if(!el.dataset.mclk){
+          el.dataset.mclk = "1";
+          el.style.cursor = "pointer";
+          el.onclick = function(){
+            if(typeof curRoom !== "undefined" && curRoom){
+              fetch("/api/room/" + curRoom + "/mic", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({slot: idx})
+              }).then(function(){ if(typeof loadRoomMsgs === "function") loadRoomMsgs(); });
+            }
+          };
+        }
+      });
+    }
+    var inp = document.querySelector("input[placeholder*='رسالتك']");
+    if(inp && inp.parentElement){
+      var micBtn = inp.nextElementSibling || inp.parentElement.lastElementChild;
+      if(micBtn && micBtn !== inp && !micBtn.dataset.luxMic){
+        micBtn.dataset.luxMic = "1";
+        micBtn.style.cursor = "pointer";
+        var rec = null, chunks = [], tmr = null, sec = 30, audioData = "", durStr = "00:05";
+        var bar = document.getElementById("shVoiceBar"), info = document.getElementById("shVoiceInfo"), btns = document.getElementById("shVoiceBtns");
+        function resetBar(){
+          clearInterval(tmr);
+          bar.style.display = "none";
+          micBtn.style.boxShadow = "";
+          audioData = "";
+        }
+        function showPreview(){
+          clearInterval(tmr);
+          micBtn.style.boxShadow = "";
+          info.innerHTML = "👑 رسالة صوتية جاهزة (" + durStr + ")";
+          btns.innerHTML = '<button id="shVPlay" style="background:#261a44;border:1px solid #ffd700;color:#ffd700;border-radius:10px;padding:6px 10px;font-weight:bold;cursor:pointer;">▶️ سماع</button><button id="shVDel" style="background:#3a121b;border:1px solid #ff6b81;color:#ff6b81;border-radius:10px;padding:6px 10px;font-weight:bold;cursor:pointer;">🗑️ حذف</button><button id="shVSend" style="background:linear-gradient(90deg,#ffd700,#e6b800);border:none;color:#000;border-radius:10px;padding:6px 14px;font-weight:900;cursor:pointer;">➤ إرسال</button>';
+          var aud = new Audio(audioData);
+          document.getElementById("shVPlay").onclick = function(){ aud.paused ? aud.play() : aud.pause(); };
+          document.getElementById("shVDel").onclick = function(){ aud.pause(); resetBar(); };
+          document.getElementById("shVSend").onclick = function(){
+            if(typeof curRoom !== "undefined" && curRoom && audioData){
+              fetch("/api/room/" + curRoom + "/msgs", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({txt: "[صوت]|" + durStr + "|" + audioData})
+              }).then(function(){ resetBar(); if(typeof loadRoomMsgs === "function") loadRoomMsgs(); });
+            }
+          };
+        }
+        micBtn.onclick = async function(e){
+          e.preventDefault(); e.stopPropagation();
+          if(rec && rec.state === "recording"){ rec.stop(); return; }
+          try{
+            var st = await navigator.mediaDevices.getUserMedia({audio: true});
+            chunks = []; sec = 30;
+            rec = new MediaRecorder(st);
+            rec.ondataavailable = function(x){ if(x.data.size > 0) chunks.push(x.data); };
+            rec.onstop = function(){
+              st.getTracks().forEach(function(t){ t.stop(); });
+              var used = 30 - sec; if(used < 1) used = 1;
+              durStr = "00:" + (used < 10 ? "0" + used : used);
+              var rd = new FileReader();
+              rd.onload = function(v){ audioData = v.target.result; showPreview(); };
+              rd.readAsDataURL(new Blob(chunks, {type: "audio/webm"}));
+            };
+            rec.start();
+            micBtn.style.boxShadow = "0 0 18px #ef4444";
+            bar.style.display = "flex";
+            info.innerHTML = "🔴 جاري التسجيل... 00:30";
+            btns.innerHTML = '<button id="shVStop" style="background:#ef4444;border:none;color:#fff;border-radius:10px;padding:6px 12px;font-weight:900;cursor:pointer;">⏹️ إيقاف ومعاينة</button>';
+            document.getElementById("shVStop").onclick = function(){ if(rec && rec.state === "recording") rec.stop(); };
+            tmr = setInterval(function(){
+              sec--;
+              info.innerHTML = "🔴 جاري التسجيل... 00:" + (sec < 10 ? "0" + sec : sec);
+              if(sec <= 0 && rec && rec.state === "recording"){ rec.stop(); }
+            }, 1000);
+          }catch(err){}
+        };
+      }
+    }
+  }, 1200);
+})();
+</script>
 </body>
 </html>
