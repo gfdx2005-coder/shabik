@@ -201,3 +201,18 @@ def sh_story(uid):
     rows = c.execute("SELECT id,url,mtype FROM sh_stories WHERE uid=? AND exp>=? ORDER BY id DESC", (uid, now)).fetchall()
     c.close()
     return jsonify({"ok": True, "stories": [{"id": r[0], "url": r[1], "type": r[2]} for r in rows]})
+
+
+@wall_bp.route("/wall/delete/<int:pid>", methods=["POST"])
+def wall_del_post(pid):
+    u = session.get("user_id")
+    if not u:
+        return jsonify({"ok": False}), 401
+    c = sqlite3.connect(DB)
+    row = c.execute("SELECT user_id, media_url FROM wall WHERE id=?", (pid,)).fetchone()
+    if row and (row[0] == u or u == 1):
+        c.execute("DELETE FROM wall WHERE id=?", (pid,))
+        c.execute("DELETE FROM sh_cmts2 WHERE pid=?", (pid,))
+        c.commit()
+    c.close()
+    return jsonify({"ok": True})
