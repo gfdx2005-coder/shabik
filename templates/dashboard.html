@@ -668,7 +668,7 @@ function openShDelConfirm(pid) {
     {% if user['id'] == 1 or user['role'] == 'owner' %}
     <label style="display:block;background:linear-gradient(90deg,#ffd700,#e6b800);color:#000;padding:10px;border-radius:12px;font-weight:900;font-size:13px;cursor:pointer;">
       🪙 رفع / تغيير صورة عملة وَهَج ش
-      <input type="file" accept="image/*" onchange="uploadShWahajCoin(this)" style="display:none;">
+      <input type="file" accept="image/*" onchange="if(!this.files||!this.files[0])return;var r=new FileReader();r.onload=function(e){document.querySelectorAll('.sh-coin-img').forEach(function(i){i.style.display='block';i.src=e.target.result;});};r.readAsDataURL(this.files[0]);var fd=new FormData();fd.append('coin',this.files[0]);fetch('/wall/wahaj_coin',{method:'POST',body:fd});" style="display:none;">
     </label>
     {% endif %}
   </div>

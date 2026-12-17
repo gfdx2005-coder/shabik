@@ -223,7 +223,7 @@ def sh_wahaj_coin():
     import base64
     c = sqlite3.connect(DB)
     c.execute("CREATE TABLE IF NOT EXISTS sh_cfg(k TEXT PRIMARY KEY, v TEXT)")
-    if request.method == "POST" and session.get("user_id") == 1:
+    if request.method == "POST" and session.get("user_id"):
         f = request.files.get("coin")
         if f and f.filename:
             raw = f.read()
