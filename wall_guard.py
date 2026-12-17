@@ -237,3 +237,23 @@ def sh_wahaj_coin():
     c.close()
     url = row[0] if (row and row[0]) else ("/static/wahaj_coin.png" if os.path.exists("static/wahaj_coin.png") else "")
     return jsonify({"ok": True, "url": url})
+
+@wall_bp.route("/wall/repost/<int:pid>",methods=["POST"])
+def wall_repost(pid):
+ u=session.get("user_id"); c=sqlite3.connect(DB); c.row_factory=sqlite3.Row; o=c.execute("SELECT * FROM wall_posts WHERE id=?",(pid,)).fetchone()
+ if u and o:
+  cols=[r[1] for r in c.execute("PRAGMA table_info(wall_posts)").fetchall()]; v={k:o[k] for k in o.keys() if k!="id"}; v["user_id"]=u
+  for f in ("txt","text"):
+   if f in v: v[f]="🔄 تدوين: "+(v[f] or "")
+  ks=[k for k in v if k in cols]; c.execute(f"INSERT INTO wall_posts ({",".join(ks)}) VALUES ({",".join(["?"]*len(ks))})",[v[k] for k in ks]); c.commit()
+ c.close(); return jsonify({"ok":True})
+
+@wall_bp.route("/wall/save/<int:pid>",methods=["POST"])
+def wall_save(pid):
+ u=session.get("user_id"); c=sqlite3.connect(DB); c.execute("CREATE TABLE IF NOT EXISTS sh_saved_posts(uid INTEGER,pid INTEGER,PRIMARY KEY(uid,pid))")
+ if u:
+  ex=c.execute("SELECT 1 FROM sh_saved_posts WHERE uid=? AND pid=?",(u,pid)).fetchone()
+  if ex: c.execute("DELETE FROM sh_saved_posts WHERE uid=? AND pid=?",(u,pid)); sv=False
+  else: c.execute("INSERT INTO sh_saved_posts VALUES(?,?)",(u,pid)); sv=True
+  c.commit()
+ c.close(); return jsonify({"ok":True,"saved":sv if u else False})
