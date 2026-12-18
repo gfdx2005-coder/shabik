@@ -1040,20 +1040,47 @@ setInterval(function(){
 </script>
 
 <div id="shSnapModal" style="display:none;position:fixed;inset:0;background:#000;z-index:10140;flex-direction:column;justify-content:space-between;direction:rtl;user-select:none;-webkit-user-select:none;">
-  <div style="display:flex;justify-content:space-between;align-items:center;padding:16px;z-index:3;background:linear-gradient(180deg,rgba(0,0,0,0.65),transparent);">
-    <button onclick="closeShSnap()" style="width:40px;height:40px;border-radius:50%;background:rgba(15,12,24,0.75);border:1.5px solid #ffd700;color:#ffd700;font-size:18px;font-weight:bold;cursor:pointer;">✕</button>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:16px;z-index:10;pointer-events:none;">
+    <button onclick="closeShSnap()" style="pointer-events:auto;width:40px;height:40px;border-radius:50%;background:rgba(15,12,24,0.75);border:1.5px solid #ffd700;color:#ffd700;font-size:18px;font-weight:bold;cursor:pointer;">✕</button>
     <div id="snapTimerBadge" style="display:none;background:#e11d48;color:#fff;padding:5px 14px;border-radius:16px;font-weight:900;font-size:13px;box-shadow:0 0 12px rgba(225,29,72,0.8);">⏺ 15s</div>
-    <button onclick="flipShSnapCam()" style="width:40px;height:40px;border-radius:50%;background:rgba(15,12,24,0.75);border:1.5px solid #ffd700;color:#ffd700;font-size:18px;cursor:pointer;">🔄</button>
+    <div style="width:40px;"></div>
   </div>
-  <video id="snapLiveVid" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;transform:scaleX(-1);"></video>
+  <div ondblclick="flipShSnapCam()" ontouchend="snapHandleTap(event)" style="position:absolute;inset:0;z-index:1;overflow:hidden;">
+    <video id="snapLiveVid" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:brightness(1.06) contrast(1.06) saturate(1.12);"></video>
+    <div id="snapBeautyOverlay" style="position:absolute;inset:0;pointer-events:none;transition:all 0.25s;"></div>
+    <div id="snapCrownOverlay" style="display:none;position:absolute;top:11%;left:50%;transform:translateX(-50%);font-size:58px;pointer-events:none;filter:drop-shadow(0 0 16px rgba(255,215,0,0.85));">👑</div>
+  </div>
   <canvas id="snapCanvas" style="display:none;"></canvas>
-  <div style="position:relative;z-index:3;padding:12px 10px 28px;background:linear-gradient(0deg,rgba(0,0,0,0.85),transparent);display:flex;flex-direction:column;gap:16px;align-items:center;">
-    <div style="display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:2px 8px;flex-wrap:nowrap;scrollbar-width:none;">
-      <button onclick="setSnapFilter('none',this)" class="snFlt" style="flex-shrink:0;padding:6px 14px;border-radius:16px;border:1.5px solid #ffd700;background:#ffd700;color:#000;font-weight:900;font-size:12px;">طبيعي</button>
-      <button onclick="setSnapFilter('sepia(0.32) saturate(1.38) contrast(1.06)',this)" class="snFlt" style="flex-shrink:0;padding:6px 14px;border-radius:16px;border:1.5px solid #ffd700;background:rgba(15,12,24,0.65);color:#ffd700;font-weight:bold;font-size:12px;">ذهبي ملكي</button>
-      <button onclick="setSnapFilter('contrast(1.1) saturate(1.32) hue-rotate(-8deg)',this)" class="snFlt" style="flex-shrink:0;padding:6px 14px;border-radius:16px;border:1.5px solid #ffd700;background:rgba(15,12,24,0.65);color:#ffd700;font-weight:bold;font-size:12px;">دافئ</button>
-      <button onclick="setSnapFilter('grayscale(1) contrast(1.18)',this)" class="snFlt" style="flex-shrink:0;padding:6px 14px;border-radius:16px;border:1.5px solid #ffd700;background:rgba(15,12,24,0.65);color:#ffd700;font-weight:bold;font-size:12px;">أبيض وأسود</button>
-      <button onclick="setSnapFilter('brightness(1.1) contrast(1.02) saturate(1.12)',this)" class="snFlt" style="flex-shrink:0;padding:6px 14px;border-radius:16px;border:1.5px solid #ffd700;background:rgba(15,12,24,0.65);color:#ffd700;font-weight:bold;font-size:12px;">ناعم</button>
+  <div style="position:relative;z-index:10;padding:10px 6px 26px;background:linear-gradient(0deg,rgba(0,0,0,0.86),transparent);display:flex;flex-direction:column;gap:14px;align-items:center;">
+    <div style="display:flex;gap:12px;overflow-x:auto;width:100%;padding:4px 14px;flex-wrap:nowrap;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none;">
+      <div onclick="setSnapLens('clear',this)" class="snLens" style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;">
+        <div style="width:52px;height:52px;border-radius:50%;border:2.5px solid #ffd700;background:linear-gradient(135deg,#ffd700,#b8860b);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 0 12px rgba(255,215,0,0.6);">🌟</div>
+        <span style="color:#ffd700;font-size:11px;font-weight:bold;">وضوح HD</span>
+      </div>
+      <div onclick="setSnapLens('smooth',this)" class="snLens" style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;">
+        <div style="width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);background:rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;font-size:22px;">✨</div>
+        <span style="color:#fff;font-size:11px;">تصفية الوجه</span>
+      </div>
+      <div onclick="setSnapLens('makeup',this)" class="snLens" style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;">
+        <div style="width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);background:rgba(255,105,180,0.22);display:flex;align-items:center;justify-content:center;font-size:22px;">💄</div>
+        <span style="color:#fff;font-size:11px;">مكياج ناعم</span>
+      </div>
+      <div onclick="setSnapLens('rosy',this)" class="snLens" style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;">
+        <div style="width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);background:rgba(244,63,94,0.22);display:flex;align-items:center;justify-content:center;font-size:22px;">🌸</div>
+        <span style="color:#fff;font-size:11px;">إشراقة وردية</span>
+      </div>
+      <div onclick="setSnapLens('crown',this)" class="snLens" style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;">
+        <div style="width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);background:rgba(255,215,0,0.22);display:flex;align-items:center;justify-content:center;font-size:22px;">👑</div>
+        <span style="color:#fff;font-size:11px;">تاج ش</span>
+      </div>
+      <div onclick="setSnapLens('warm',this)" class="snLens" style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;">
+        <div style="width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);background:rgba(245,158,11,0.22);display:flex;align-items:center;justify-content:center;font-size:22px;">🌅</div>
+        <span style="color:#fff;font-size:11px;">دافئ</span>
+      </div>
+      <div onclick="setSnapLens('bw',this)" class="snLens" style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;">
+        <div style="width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);background:rgba(150,150,150,0.25);display:flex;align-items:center;justify-content:center;font-size:22px;">🎬</div>
+        <span style="color:#fff;font-size:11px;">كلاسيك</span>
+      </div>
     </div>
     <div style="display:flex;align-items:center;justify-content:center;gap:34px;width:100%;">
       <button onclick="openShMemories()" style="width:44px;height:44px;border-radius:14px;background:rgba(15,12,24,0.75);border:1.5px solid #ffd700;color:#ffd700;display:flex;align-items:center;justify-content:center;cursor:pointer;" title="ذكرياتي">
@@ -1064,7 +1091,7 @@ setInterval(function(){
       </div>
       <div style="width:44px;"></div>
     </div>
-    <div style="color:rgba(255,255,255,0.75);font-size:11px;">اضغط للصورة • استمر بالضغط للفيديو (15ث)</div>
+    <div style="color:rgba(255,255,255,0.8);font-size:11px;">المس الشاشة مرتين لقلب الكاميرا • اضغط للصورة • استمر للفيديو (15ث)</div>
   </div>
   <div id="snapPreviewBox" style="display:none;position:fixed;inset:0;background:#090612;z-index:10145;flex-direction:column;justify-content:space-between;padding:16px;direction:rtl;">
     <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1089,7 +1116,12 @@ setInterval(function(){
 </div>
 
 <script>
-var _snStream = null, _snAudioStream = null, _snFacing = "user", _snFilter = "none", _snRec = null, _snChunks = [], _snTimer = null, _snHoldTimer = null, _snIsRecording = false, _snBlob = null, _snType = "image";
+var _snStream = null, _snAudioStream = null, _snFacing = "user", _snLens = "clear", _snFilter = "brightness(1.06) contrast(1.06) saturate(1.12)", _snTint = "", _snCrown = false, _snLastTap = 0, _snRec = null, _snChunks = [], _snTimer = null, _snHoldTimer = null, _snIsRecording = false, _snBlob = null, _snType = "image";
+window.snapHandleTap = function(e){
+  var now = Date.now();
+  if(now - _snLastTap < 320){ e.preventDefault(); flipShSnapCam(); }
+  _snLastTap = now;
+};
 window.openShSnap = function(){
   if(typeof window.stopAllShMedia === "function") window.stopAllShMedia(null);
   document.getElementById("shSnapModal").style.display = "flex";
@@ -1121,12 +1153,33 @@ window.flipShSnapCam = function(){
   _snFacing = (_snFacing === "user") ? "environment" : "user";
   startShSnapCam();
 };
-window.setSnapFilter = function(flt, btn){
-  _snFilter = flt;
+window.setSnapLens = function(lens, el){
+  _snLens = lens;
+  _snTint = "";
+  _snCrown = false;
+  if(lens === "clear") _snFilter = "brightness(1.07) contrast(1.08) saturate(1.14)";
+  else if(lens === "smooth") _snFilter = "brightness(1.13) contrast(0.95) saturate(1.1) blur(0.45px)";
+  else if(lens === "makeup"){ _snFilter = "brightness(1.12) contrast(0.98) saturate(1.24) sepia(0.12)"; _snTint = "rgba(255,105,180,0.12)"; }
+  else if(lens === "rosy"){ _snFilter = "brightness(1.14) contrast(0.97) saturate(1.28) hue-rotate(-6deg)"; _snTint = "rgba(244,63,94,0.14)"; }
+  else if(lens === "crown"){ _snFilter = "brightness(1.1) contrast(1.04) saturate(1.18)"; _snCrown = true; }
+  else if(lens === "warm"){ _snFilter = "contrast(1.1) saturate(1.35) sepia(0.25)"; }
+  else if(lens === "bw"){ _snFilter = "grayscale(1) contrast(1.2)"; }
   var v = document.getElementById("snapLiveVid");
-  if(v) v.style.filter = flt;
-  document.querySelectorAll(".snFlt").forEach(function(b){ b.style.background = "rgba(15,12,24,0.65)"; b.style.color = "#ffd700"; });
-  if(btn){ btn.style.background = "#ffd700"; btn.style.color = "#000"; }
+  if(v) v.style.filter = _snFilter;
+  var ov = document.getElementById("snapBeautyOverlay");
+  if(ov) ov.style.background = _snTint ? "radial-gradient(circle, transparent 35%, " + _snTint + " 100%)" : "transparent";
+  var cr = document.getElementById("snapCrownOverlay");
+  if(cr) cr.style.display = _snCrown ? "block" : "none";
+  document.querySelectorAll(".snLens").forEach(function(item){
+    var c = item.querySelector("div"); var s = item.querySelector("span");
+    if(c){ c.style.border = "2px solid rgba(255,255,255,0.6)"; c.style.boxShadow = "none"; }
+    if(s){ s.style.color = "#fff"; s.style.fontWeight = "normal"; }
+  });
+  if(el){
+    var c2 = el.querySelector("div"); var s2 = el.querySelector("span");
+    if(c2){ c2.style.border = "2.5px solid #ffd700"; c2.style.boxShadow = "0 0 12px rgba(255,215,0,0.7)"; }
+    if(s2){ s2.style.color = "#ffd700"; s2.style.fontWeight = "bold"; }
+  }
 };
 window.snapPressStart = function(e){
   if(e) e.preventDefault();
@@ -1156,7 +1209,6 @@ window.snapPressEnd = function(e){
 };
 window.snapTakePhoto = function(){
   var v = document.getElementById("snapLiveVid");
-
   var cv = document.getElementById("snapCanvas");
   if(!v || !v.videoWidth) return;
   cv.width = v.videoWidth; cv.height = v.videoHeight;
@@ -1166,6 +1218,15 @@ window.snapTakePhoto = function(){
   ctx.filter = _snFilter;
   ctx.drawImage(v, 0, 0, cv.width, cv.height);
   ctx.restore();
+  if(_snTint){
+    ctx.fillStyle = _snTint;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+  }
+  if(_snCrown){
+    ctx.font = Math.round(cv.width * 0.14) + "px serif";
+    ctx.textAlign = "center";
+    ctx.fillText("👑", cv.width / 2, cv.height * 0.16);
+  }
   cv.toBlob(function(b){
     _snBlob = b; _snType = "image";
     var url = URL.createObjectURL(b);
@@ -1212,6 +1273,7 @@ window.submitSnapMedia = function(dest){
   var fd = new FormData();
   var fname = _snType === "video" ? "snap.webm" : "snap.jpg";
   if(dest === "memory"){
+
     fd.append("media", _snBlob, fname);
     fd.append("media_type", _snType);
     fd.append("caption", document.getElementById("snapCaptionInp").value || "");
