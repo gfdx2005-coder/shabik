@@ -1017,5 +1017,25 @@ setInterval(function(){
   background: #0b0814 !important;
 }
 </style>
+<script>
+(function(){
+  setInterval(function(){
+    var fb = document.getElementById("wallFeedBox");
+    if(!fb) return;
+    fb.querySelectorAll("div, p, span").forEach(function(el){
+      if(el.children.length === 0 && el.textContent && el.textContent.indexOf("REPOST_OF:") !== -1){
+        var raw = el.textContent.trim();
+        var parts = raw.split("|");
+        var origName = parts[1] || "عضو";
+        var rest = parts.slice(2).join("|");
+        el.innerHTML = '<div style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,215,0,0.12);border:1px solid rgba(255,215,0,0.4);color:#ffd700;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;margin-bottom:4px;">🔄 تم تدوينه من @' + origName + '</div>' + (rest ? '<div style="margin-top:4px;color:#fff;">' + rest + '</div>' : '');
+      }
+    });
+    fb.querySelectorAll("video").forEach(function(v){
+      if(!v.dataset.metaSet){ v.dataset.metaSet = "1"; v.setAttribute("preload", "metadata"); }
+    });
+  }, 500);
+})();
+</script>
 </body>
 </html>
