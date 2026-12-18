@@ -60,6 +60,13 @@ def get_wall_feed():
     c.execute("CREATE TABLE IF NOT EXISTS sh_cmts2(id INTEGER PRIMARY KEY AUTOINCREMENT,pid INTEGER,nick TEXT,txt TEXT,img TEXT,likes INTEGER DEFAULT 0)")
     posts = [dict(r) for r in c.execute("SELECT w.*, u.role, u.gender, COALESCE(u.avatar,'') AS avatar, COALESCE(u.pin,'111') AS pin, (SELECT COUNT(*) FROM sh_cmts2 WHERE pid=w.id) AS cmt_cnt FROM wall w LEFT JOIN users u ON w.user_id=u.id ORDER BY w.id DESC LIMIT 30").fetchall()]
     c.close()
+    for _p in posts:
+        _c = _p.get('content') or ''
+        if _c.startswith('REPOST_OF:'):
+            _pts = _c.split('|', 2)
+            _on = _pts[1] if len(_pts) > 1 else 'عضو'
+            _rt = _pts[2] if len(_pts) > 2 else ''
+            _p['content'] = f'<span style="font-size:11.5px;color:#d4af37;opacity:0.9;">🔄 أعاد تدوين منشور @{_on}</span>' + (f'<br>{_rt}' if _rt else '')
     return jsonify({'posts': posts})
 
 @wall_bp.route('/wall/post', methods=['POST'])
