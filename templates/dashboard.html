@@ -815,7 +815,21 @@ function uploadShWahajCoin(inp){
       if(bm){
         bm.innerHTML = '<div style="color:#ffd700;font-weight:900;font-size:14px;">👑 منصة ش ✦ • @'+p.nickname+(p.pin?' (PIN:'+p.pin+')':'')+'</div><div style="color:#fff;font-size:13px;margin-top:4px;">'+(p.txt||p.text||'')+'</div>';
       }
-      var box = document.getElementById("rlCmtList");
+      fetch("/wall/cmt/" + pid).then(function(r){return r.json();}).then(function(cd){
+        var cmts = Array.isArray(cd) ? cd : (cd.cmts || cd.comments || []);
+        var cc2 = document.getElementById("rlCmtCnt"); if(cc2) cc2.innerText = cmts.length;
+        var box2 = document.getElementById("rlCmtList");
+        if(box2){
+          box2.innerHTML = cmts.length ? cmts.map(function(c){
+            var nk = c.nick || c.nickname || "عضو";
+            var av = (c.avatar && !c.avatar.includes("default")) ? '<img src="'+c.avatar+'" style="width:100%;height:100%;object-fit:cover;">' : '<span style="font-size:10px;line-height:1;">👑</span><span style="font-size:13px;line-height:1;">ش</span>';
+            return '<div style="display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,0.04);padding:8px 10px;border-radius:14px;border:1px solid rgba(255,215,0,0.18);">'
+              + '<div onclick="openShUserCard(\''+nk+'\')" style="width:36px;height:36px;border-radius:50%;border:1.5px solid #ffd700;background:#1b1b29;color:#ffd700;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;overflow:hidden;cursor:pointer;">'+av+'</div>'
+              + '<div style="flex:1;"><div onclick="openShUserCard(\''+nk+'\')" style="color:#ffd700;font-weight:900;font-size:13px;cursor:pointer;">'+nk+'</div><div style="color:#fff;font-size:13.5px;margin-top:2px;">'+(c.txt||c.body||c.text||"")+'</div></div></div>';
+          }).join("") : '<div style="text-align:center;color:#aaa;margin-top:20px;">لا توجد تعليقات بعد.. كن أول المعلقين ✦</div>';
+        }
+      });
+      var box = null;
       if(box && p.comments){
         box.innerHTML = p.comments.length ? p.comments.map(function(c){
           var av = (c.avatar && !c.avatar.includes("default")) ? '<img src="'+c.avatar+'" style="width:100%;height:100%;object-fit:cover;">' : '<span style="font-size:10px;line-height:1;">👑</span><span style="font-size:13px;line-height:1;">ش</span>';
@@ -829,9 +843,11 @@ function uploadShWahajCoin(inp){
   window.shReelAction = function(pid, act){
     fetch("/wall/" + act + "/" + pid, {method: "POST"}).then(function(r){return r.json();}).then(function(d){
       if(act === "like"){
-        shLoadReelMeta(pid);
+        var lc = document.getElementById("rlLikeCnt");
+        var prev = lc ? parseInt(lc.innerText||"0") : 0;
+        if(lc && d.likes !== undefined) lc.innerText = d.likes;
         if(typeof loadWallFeed === "function") loadWallFeed();
-        shToastReel(d.liked ? "❤️ تم الإعجاب بالمقطع" : "تم إلغاء الإعجاب");
+        shToastReel((d.likes > prev) ? "❤️ تم الإعجاب بالمقطع" : "تم إلغاء الإعجاب");
       } else if(act === "repost"){
         shToastReel("🔄 تم تدوين المقطع في صفحتك بنجاح!");
         if(typeof loadWallFeed === "function") loadWallFeed();
@@ -849,8 +865,8 @@ function uploadShWahajCoin(inp){
   window.shSendReelCmt = function(pid){
     var inp = document.getElementById("rlCmtInp");
     if(!inp || !inp.value.trim()) return;
-    var fd = new FormData(); fd.append("text", inp.value.trim());
-    fetch("/wall/comment/" + pid, {method: "POST", body: fd}).then(function(){
+    var fd = new FormData(); fd.append("body", inp.value.trim());
+    fetch("/wall/cmt/" + pid, {method: "POST", body: fd}).then(function(){
       inp.value = "";
       shLoadReelMeta(pid);
       if(typeof loadWallFeed === "function") loadWallFeed();
