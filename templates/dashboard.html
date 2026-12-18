@@ -1039,26 +1039,32 @@ setInterval(function(){
 })();
 </script>
 
-<div id="shSnapModal" style="display:none;position:fixed;inset:0;background:#000;z-index:10140;flex-direction:column;justify-content:space-between;direction:rtl;">
-  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;z-index:2;background:linear-gradient(180deg,rgba(0,0,0,0.75),transparent);">
-    <button onclick="closeShSnap()" style="width:40px;height:40px;border-radius:50%;background:rgba(15,12,24,0.8);border:1.5px solid #ffd700;color:#ffd700;font-size:18px;font-weight:bold;cursor:pointer;">✕</button>
-    <div id="snapTimerBadge" style="display:none;background:#e11d48;color:#fff;padding:4px 14px;border-radius:16px;font-weight:900;font-size:13px;">⏺ 15s</div>
-    <button onclick="flipShSnapCam()" style="width:40px;height:40px;border-radius:50%;background:rgba(15,12,24,0.8);border:1.5px solid #ffd700;color:#ffd700;font-size:18px;cursor:pointer;" title="تبديل الكاميرا">🔄</button>
+<div id="shSnapModal" style="display:none;position:fixed;inset:0;background:#000;z-index:10140;flex-direction:column;justify-content:space-between;direction:rtl;user-select:none;-webkit-user-select:none;">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:16px;z-index:3;background:linear-gradient(180deg,rgba(0,0,0,0.65),transparent);">
+    <button onclick="closeShSnap()" style="width:40px;height:40px;border-radius:50%;background:rgba(15,12,24,0.75);border:1.5px solid #ffd700;color:#ffd700;font-size:18px;font-weight:bold;cursor:pointer;">✕</button>
+    <div id="snapTimerBadge" style="display:none;background:#e11d48;color:#fff;padding:5px 14px;border-radius:16px;font-weight:900;font-size:13px;box-shadow:0 0 12px rgba(225,29,72,0.8);">⏺ 15s</div>
+    <button onclick="flipShSnapCam()" style="width:40px;height:40px;border-radius:50%;background:rgba(15,12,24,0.75);border:1.5px solid #ffd700;color:#ffd700;font-size:18px;cursor:pointer;">🔄</button>
   </div>
-  <video id="snapLiveVid" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;"></video>
+  <video id="snapLiveVid" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;transform:scaleX(-1);"></video>
   <canvas id="snapCanvas" style="display:none;"></canvas>
-  <div id="snapControlsBar" style="position:relative;z-index:2;padding:14px 12px 26px;background:linear-gradient(0deg,rgba(0,0,0,0.88),transparent);display:flex;flex-direction:column;gap:14px;align-items:center;">
-    <div style="display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:4px;">
-      <button onclick="setSnapFilter('none',this)" class="snFlt" style="padding:5px 12px;border-radius:14px;border:1.5px solid #ffd700;background:#ffd700;color:#000;font-weight:bold;font-size:12px;">طبيعي</button>
-      <button onclick="setSnapFilter('sepia(0.45) saturate(1.5) brightness(1.06)',this)" class="snFlt" style="padding:5px 12px;border-radius:14px;border:1.5px solid #ffd700;background:rgba(0,0,0,0.6);color:#ffd700;font-weight:bold;font-size:12px;">✨ ذهبي ملكي</button>
-      <button onclick="setSnapFilter('contrast(1.12) saturate(1.4) hue-rotate(-10deg)',this)" class="snFlt" style="padding:5px 12px;border-radius:14px;border:1.5px solid #ffd700;background:rgba(0,0,0,0.6);color:#ffd700;font-weight:bold;font-size:12px;">🌅 دافئ</button>
-      <button onclick="setSnapFilter('grayscale(1) contrast(1.2)',this)" class="snFlt" style="padding:5px 12px;border-radius:14px;border:1.5px solid #ffd700;background:rgba(0,0,0,0.6);color:#ffd700;font-weight:bold;font-size:12px;">🎬 أبيض وأسود</button>
-      <button onclick="setSnapFilter('brightness(1.15) contrast(0.95) saturate(1.15)',this)" class="snFlt" style="padding:5px 12px;border-radius:14px;border:1.5px solid #ffd700;background:rgba(0,0,0,0.6);color:#ffd700;font-weight:bold;font-size:12px;">🌟 ناعم</button>
+  <div style="position:relative;z-index:3;padding:12px 10px 28px;background:linear-gradient(0deg,rgba(0,0,0,0.85),transparent);display:flex;flex-direction:column;gap:16px;align-items:center;">
+    <div style="display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:2px 8px;flex-wrap:nowrap;scrollbar-width:none;">
+      <button onclick="setSnapFilter('none',this)" class="snFlt" style="flex-shrink:0;padding:6px 14px;border-radius:16px;border:1.5px solid #ffd700;background:#ffd700;color:#000;font-weight:900;font-size:12px;">طبيعي</button>
+      <button onclick="setSnapFilter('sepia(0.32) saturate(1.38) contrast(1.06)',this)" class="snFlt" style="flex-shrink:0;padding:6px 14px;border-radius:16px;border:1.5px solid #ffd700;background:rgba(15,12,24,0.65);color:#ffd700;font-weight:bold;font-size:12px;">ذهبي ملكي</button>
+      <button onclick="setSnapFilter('contrast(1.1) saturate(1.32) hue-rotate(-8deg)',this)" class="snFlt" style="flex-shrink:0;padding:6px 14px;border-radius:16px;border:1.5px solid #ffd700;background:rgba(15,12,24,0.65);color:#ffd700;font-weight:bold;font-size:12px;">دافئ</button>
+      <button onclick="setSnapFilter('grayscale(1) contrast(1.18)',this)" class="snFlt" style="flex-shrink:0;padding:6px 14px;border-radius:16px;border:1.5px solid #ffd700;background:rgba(15,12,24,0.65);color:#ffd700;font-weight:bold;font-size:12px;">أبيض وأسود</button>
+      <button onclick="setSnapFilter('brightness(1.1) contrast(1.02) saturate(1.12)',this)" class="snFlt" style="flex-shrink:0;padding:6px 14px;border-radius:16px;border:1.5px solid #ffd700;background:rgba(15,12,24,0.65);color:#ffd700;font-weight:bold;font-size:12px;">ناعم</button>
     </div>
-    <div style="display:flex;align-items:center;gap:24px;">
-      <button onclick="snapTakePhoto()" style="width:66px;height:66px;border-radius:50%;background:#fff;border:4px solid #ffd700;box-shadow:0 0 18px rgba(255,215,0,0.75);cursor:pointer;font-size:22px;" title="التقاط صورة">📸</button>
-      <button id="snapRecBtn" onclick="snapToggleVideo()" style="width:66px;height:66px;border-radius:50%;background:#e11d48;border:4px solid #ffd700;box-shadow:0 0 18px rgba(225,29,72,0.75);cursor:pointer;color:#fff;font-weight:900;font-size:12px;">🎬 15ث</button>
+    <div style="display:flex;align-items:center;justify-content:center;gap:34px;width:100%;">
+      <button onclick="openShMemories()" style="width:44px;height:44px;border-radius:14px;background:rgba(15,12,24,0.75);border:1.5px solid #ffd700;color:#ffd700;display:flex;align-items:center;justify-content:center;cursor:pointer;" title="ذكرياتي">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </button>
+      <div id="snapShutterBtn" onpointerdown="snapPressStart(event)" onpointerup="snapPressEnd(event)" onpointercancel="snapPressEnd(event)" style="width:76px;height:76px;border-radius:50%;border:4.5px solid #ffd700;background:rgba(255,255,255,0.18);box-shadow:0 0 22px rgba(255,215,0,0.7);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform 0.15s;touch-action:none;">
+        <div id="snapShutterCore" style="width:58px;height:58px;border-radius:50%;background:#fff;transition:all 0.15s;"></div>
+      </div>
+      <div style="width:44px;"></div>
     </div>
+    <div style="color:rgba(255,255,255,0.75);font-size:11px;">اضغط للصورة • استمر بالضغط للفيديو (15ث)</div>
   </div>
   <div id="snapPreviewBox" style="display:none;position:fixed;inset:0;background:#090612;z-index:10145;flex-direction:column;justify-content:space-between;padding:16px;direction:rtl;">
     <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1074,7 +1080,7 @@ setInterval(function(){
   </div>
 </div>
 
-<div id="shMemoriesModal" style="display:none;position:fixed;inset:0;background:rgba(8,6,16,0.97);z-index:10135;flex-direction:column;padding:16px;direction:rtl;overflow-y:auto;">
+<div id="shMemoriesModal" style="display:none;position:fixed;inset:0;background:rgba(8,6,16,0.97);z-index:10150;flex-direction:column;padding:16px;direction:rtl;overflow-y:auto;">
   <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1.5px solid rgba(255,215,0,0.3);">
     <span style="color:#ffd700;font-weight:900;font-size:18px;">📸 ذكرياتي الخاصة (لك وحدك 🔒)</span>
     <button onclick="document.getElementById('shMemoriesModal').style.display='none'" style="width:38px;height:38px;border-radius:50%;background:#1a132b;border:1.5px solid #ffd700;color:#ffd700;font-size:18px;cursor:pointer;">✕</button>
@@ -1082,37 +1088,34 @@ setInterval(function(){
   <div id="shMemoriesGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px;"></div>
 </div>
 
-
 <script>
-var _snStream = null, _snFacing = "user", _snFilter = "none", _snRec = null, _snChunks = [], _snTimer = null, _snBlob = null, _snType = "image";
+var _snStream = null, _snAudioStream = null, _snFacing = "user", _snFilter = "none", _snRec = null, _snChunks = [], _snTimer = null, _snHoldTimer = null, _snIsRecording = false, _snBlob = null, _snType = "image";
 window.openShSnap = function(){
   if(typeof window.stopAllShMedia === "function") window.stopAllShMedia(null);
-  var md = document.getElementById("shSnapModal");
-  if(md) md.style.display = "flex";
+  document.getElementById("shSnapModal").style.display = "flex";
   document.getElementById("snapPreviewBox").style.display = "none";
   startShSnapCam();
 };
 window.closeShSnap = function(){
   if(_snStream){ _snStream.getTracks().forEach(function(t){t.stop();}); _snStream = null; }
+  if(_snAudioStream){ _snAudioStream.getTracks().forEach(function(t){t.stop();}); _snAudioStream = null; }
   if(_snTimer) clearInterval(_snTimer);
-  var md = document.getElementById("shSnapModal");
-  if(md) md.style.display = "none";
+  if(_snHoldTimer) clearTimeout(_snHoldTimer);
+  document.getElementById("shSnapModal").style.display = "none";
 };
 window.startShSnapCam = function(){
   if(_snStream){ _snStream.getTracks().forEach(function(t){t.stop();}); }
-  navigator.mediaDevices.getUserMedia({video: {facingMode: _snFacing}, audio: true}).then(function(st){
+  var v = document.getElementById("snapLiveVid");
+  v.style.transform = (_snFacing === "user") ? "scaleX(-1)" : "none";
+  navigator.mediaDevices.getUserMedia({
+    video: {facingMode: _snFacing, width: {ideal: 1920}, height: {ideal: 1080}},
+    audio: false
+  }).then(function(st){
     _snStream = st;
-    var v = document.getElementById("snapLiveVid");
     v.srcObject = st;
+    v.muted = true;
     v.style.filter = _snFilter;
-  }).catch(function(){
-    navigator.mediaDevices.getUserMedia({video: {facingMode: _snFacing}}).then(function(st){
-      _snStream = st;
-      var v = document.getElementById("snapLiveVid");
-      v.srcObject = st;
-      v.style.filter = _snFilter;
-    }).catch(function(){ alert("يرجى السماح بالوصول للكاميرا من إعدادات المتصفح"); });
-  });
+  }).catch(function(){ alert("يرجى السماح بالوصول للكاميرا من إعدادات المتصفح"); });
 };
 window.flipShSnapCam = function(){
   _snFacing = (_snFacing === "user") ? "environment" : "user";
@@ -1122,36 +1125,71 @@ window.setSnapFilter = function(flt, btn){
   _snFilter = flt;
   var v = document.getElementById("snapLiveVid");
   if(v) v.style.filter = flt;
-  document.querySelectorAll(".snFlt").forEach(function(b){ b.style.background = "rgba(0,0,0,0.6)"; b.style.color = "#ffd700"; });
+  document.querySelectorAll(".snFlt").forEach(function(b){ b.style.background = "rgba(15,12,24,0.65)"; b.style.color = "#ffd700"; });
   if(btn){ btn.style.background = "#ffd700"; btn.style.color = "#000"; }
+};
+window.snapPressStart = function(e){
+  if(e) e.preventDefault();
+  _snIsRecording = false;
+  var core = document.getElementById("snapShutterCore");
+  var ring = document.getElementById("snapShutterBtn");
+  if(ring) ring.style.transform = "scale(1.12)";
+  _snHoldTimer = setTimeout(function(){
+    _snIsRecording = true;
+    if(core){ core.style.background = "#e11d48"; core.style.borderRadius = "14px"; core.style.width = "32px"; core.style.height = "32px"; }
+    startSnapVideoRec();
+  }, 260);
+};
+window.snapPressEnd = function(e){
+  if(e) e.preventDefault();
+  if(_snHoldTimer){ clearTimeout(_snHoldTimer); _snHoldTimer = null; }
+  var core = document.getElementById("snapShutterCore");
+  var ring = document.getElementById("snapShutterBtn");
+  if(ring) ring.style.transform = "scale(1)";
+  if(core){ core.style.background = "#fff"; core.style.borderRadius = "50%"; core.style.width = "58px"; core.style.height = "58px"; }
+  if(_snIsRecording){
+    if(_snRec && _snRec.state === "recording") _snRec.stop();
+    _snIsRecording = false;
+  } else {
+    snapTakePhoto();
+  }
 };
 window.snapTakePhoto = function(){
   var v = document.getElementById("snapLiveVid");
+
   var cv = document.getElementById("snapCanvas");
   if(!v || !v.videoWidth) return;
   cv.width = v.videoWidth; cv.height = v.videoHeight;
   var ctx = cv.getContext("2d");
+  ctx.save();
+  if(_snFacing === "user"){ ctx.translate(cv.width, 0); ctx.scale(-1, 1); }
   ctx.filter = _snFilter;
   ctx.drawImage(v, 0, 0, cv.width, cv.height);
+  ctx.restore();
   cv.toBlob(function(b){
     _snBlob = b; _snType = "image";
     var url = URL.createObjectURL(b);
     document.getElementById("snapPreviewMedia").innerHTML = '<img src="'+url+'" style="max-width:100%;max-height:100%;object-fit:contain;">';
     document.getElementById("snapPreviewBox").style.display = "flex";
-  }, "image/jpeg", 0.9);
+  }, "image/jpeg", 0.95);
 };
-window.snapToggleVideo = function(){
-  var btn = document.getElementById("snapRecBtn");
-  var badge = document.getElementById("snapTimerBadge");
-  if(_snRec && _snRec.state === "recording"){ _snRec.stop(); return; }
+window.startSnapVideoRec = function(){
   if(!_snStream) return;
+  navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}).then(function(ast){
+    _snAudioStream = ast;
+    var combined = new MediaStream([].concat(_snStream.getVideoTracks(), ast.getAudioTracks()));
+    runMediaRecorder(combined);
+  }).catch(function(){ runMediaRecorder(_snStream); });
+};
+function runMediaRecorder(stream){
+  var badge = document.getElementById("snapTimerBadge");
   _snChunks = [];
-  _snRec = new MediaRecorder(_snStream);
+  _snRec = new MediaRecorder(stream);
   _snRec.ondataavailable = function(e){ if(e.data && e.data.size > 0) _snChunks.push(e.data); };
   _snRec.onstop = function(){
     clearInterval(_snTimer);
     badge.style.display = "none";
-    btn.innerText = "🎬 15ث";
+    if(_snAudioStream){ _snAudioStream.getTracks().forEach(function(t){t.stop();}); _snAudioStream = null; }
     _snBlob = new Blob(_snChunks, {type: "video/webm"});
     _snType = "video";
     var url = URL.createObjectURL(_snBlob);
@@ -1162,16 +1200,13 @@ window.snapToggleVideo = function(){
   var sec = 15;
   badge.style.display = "block";
   badge.innerText = "⏺ " + sec + "s";
-  btn.innerText = "⏹ إيقاف";
   _snTimer = setInterval(function(){
     sec--;
     badge.innerText = "⏺ " + sec + "s";
     if(sec <= 0 && _snRec && _snRec.state === "recording"){ _snRec.stop(); }
   }, 1000);
-};
-window.resetSnapPreview = function(){
-  document.getElementById("snapPreviewBox").style.display = "none";
-};
+}
+window.resetSnapPreview = function(){ document.getElementById("snapPreviewBox").style.display = "none"; };
 window.submitSnapMedia = function(dest){
   if(!_snBlob) return;
   var fd = new FormData();
@@ -1229,7 +1264,6 @@ window.deleteShMemory = function(mid){
   fetch("/wall/memories/delete/" + mid, {method: "POST"}).then(function(){ openShMemories(); });
 };
 document.addEventListener("DOMContentLoaded", function(){
-  // 1. إضافة زر الكاميرا الدائري الذهبي في المنتصف بين شات ومزاد ش
   var navs = Array.from(document.querySelectorAll("div, nav")).filter(function(el){
     return el.textContent.includes("البروفايل") && el.textContent.includes("مزاد ش") && el.textContent.includes("النشرة") && el.children.length >= 4 && el.children.length <= 6;
   });
@@ -1241,7 +1275,6 @@ document.addEventListener("DOMContentLoaded", function(){
     camBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
     bar.insertBefore(camBtn, bar.children[2]);
   }
-  // 2. إضافة بطاقة ذكرياتي الخاصة في قائمة البروفايل
   var walletRow = Array.from(document.querySelectorAll("div")).find(function(el){
     return el.textContent.includes("محفظة وَهَج ش") && el.children.length >= 2 && el.offsetHeight > 35 && el.offsetHeight < 90;
   });
@@ -1253,6 +1286,7 @@ document.addEventListener("DOMContentLoaded", function(){
   }
 });
 </script>
+
 
 </body>
 </html>
