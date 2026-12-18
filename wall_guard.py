@@ -239,22 +239,29 @@ def sh_wahaj_coin():
     return jsonify({"ok": True, "url": url})
 
 
+
 @wall_bp.route("/wall/repost/<int:pid>", methods=["POST"])
 def wall_repost(pid):
     u = session.get("user_id")
     c = sqlite3.connect(DB)
     c.row_factory = sqlite3.Row
-    o = c.execute("SELECT w.*, u.nickname AS orig_nick FROM wall w LEFT JOIN users u ON w.user_id=u.id WHERE w.id=?", (pid,)).fetchone()
+    o = c.execute("SELECT * FROM wall WHERE id=?", (pid,)).fetchone()
     if u and o:
-        cols = [r[1] for r in c.execute("PRAGMA table_info(wall)").fetchall()]
-        v = {k: o[k] for k in o.keys() if k in cols and k != "id"}
-        v["user_id"] = u
-        orig_name = o["orig_nick"] or "عضو"
-        prefix = f"🔄 تدوين من @{orig_name}: "
-        for f in ("txt", "text", "body"):
-            if f in v: v[f] = prefix + (v[f] or "")
-        ks = [k for k in v if k in cols]
-        c.execute(f"INSERT INTO wall ({','.join(ks)}) VALUES ({','.join(['?']*len(ks))})", [v[k] for k in ks])
+        me = c.execute("SELECT nickname FROM users WHERE id=?", (u,)).fetchone()
+        orig_id = pid
+        old_c = o["content"] or ""
+        if old_c.startswith("REPOST_OF:"):
+            parts = old_c.split("|", 2)
+            orig_id = int(parts[0].split(":")[1])
+            orig_nick = parts[1]
+            clean_txt = parts[2] if len(parts) > 2 else ""
+        else:
+            orig_nick = o["nickname"] or "عضو"
+            clean_txt = old_c
+        new_content = f"REPOST_OF:{orig_id}|{orig_nick}|{clean_txt}"
+        import time
+        c.execute("INSERT INTO wall (user_id, nickname, content, media_url, media_type, likes, created_at) VALUES (?,?,?,?,?,0,?)",
+                  (u, me["nickname"] if me else "عضو", new_content, o["media_url"], o["media_type"], time.strftime("%Y-%m-%d %H:%M")))
         c.commit()
     c.close()
     return jsonify({"ok": True})
@@ -272,3 +279,39 @@ def wall_save(pid):
         c.commit()
     c.close()
     return jsonify({"ok": True, "saved": sv})
+
+@wall_bp.route("/wall/reel_meta/<int:pid>")
+def wall_reel_meta(pid):
+    c = sqlite3.connect(DB)
+    c.row_factory = sqlite3.Row
+    p = c.execute("SELECT w.*, u.avatar AS u_av, u.pin AS u_pin FROM wall w LEFT JOIN users u ON w.user_id=u.id WHERE w.id=?", (pid,)).fetchone()
+    if not p:
+        c.close()
+        return jsonify({"ok": False})
+    cnt = p["content"] or ""
+    base_id = pid
+    reposter = None
+    orig_nick = p["nickname"]
+    orig_av = p["u_av"] or ""
+    orig_pin = p["u_pin"] or ""
+    clean_txt = cnt
+    if cnt.startswith("REPOST_OF:"):
+        parts = cnt.split("|", 2)
+        base_id = int(parts[0].split(":")[1])
+        orig_nick = parts[1]
+        clean_txt = parts[2] if len(parts) > 2 else ""
+        reposter = p["nickname"]
+        bp = c.execute("SELECT w.likes, u.avatar, u.pin FROM wall w LEFT JOIN users u ON w.user_id=u.id WHERE w.id=?", (base_id,)).fetchone()
+        likes = bp["likes"] if bp else p["likes"]
+        if bp and bp["avatar"]: orig_av = bp["avatar"]
+        if bp and bp["pin"]: orig_pin = bp["pin"]
+    else:
+        likes = p["likes"] or 0
+    cmts = c.execute("SELECT c.id, c.nick, c.txt, u.avatar FROM sh_cmts2 c LEFT JOIN users u ON TRIM(c.nick)=TRIM(u.nickname) WHERE c.pid=? ORDER BY c.id DESC LIMIT 50", (base_id,)).fetchall()
+    c.close()
+    return jsonify({
+        "ok": True, "id": pid, "base_id": base_id, "likes": likes,
+        "nickname": orig_nick, "avatar": orig_av, "pin": orig_pin,
+        "reposter": reposter, "text": clean_txt,
+        "comments": [{"id": r["id"], "u": r["nick"], "b": r["txt"], "av": r["avatar"] or ""} for r in cmts]
+    })

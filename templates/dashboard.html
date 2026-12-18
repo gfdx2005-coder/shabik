@@ -739,45 +739,68 @@ function uploadShWahajCoin(inp){
 </div>
 <script>
 (function(){
-      window.closeShReels = function(){
+        window.stopAllShMedia = function(exceptEl){
+    document.querySelectorAll("video, audio").forEach(function(m){
+      if(m !== exceptEl){ try{ m.pause(); }catch(e){} }
+    });
+  };
+  document.addEventListener("play", function(e){
+    if(e.target && (e.target.tagName === "VIDEO" || e.target.tagName === "AUDIO")){
+      window.stopAllShMedia(e.target);
+    }
+  }, true);
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden) window.stopAllShMedia(null);
+  });
+  window.closeShReels = function(){
+    window.stopAllShMedia(null);
     var m = document.getElementById("shReelsModal");
-    if(m){ var v = m.querySelector("video"); if(v) v.pause(); m.style.display = "none"; }
+    if(m) m.style.display = "none";
     if(typeof loadWallFeed === "function") loadWallFeed();
   };
-  window.openShReels = function(pid){
-    var srcVid = document.getElementById("wv_" + pid);
-    var vUrl = srcVid ? (srcVid.currentSrc || srcVid.src) : "";
-    if(srcVid) srcVid.pause();
+  window.openShReels = function(startPid){
+    window.stopAllShMedia(null);
+    var vids = Array.from(document.querySelectorAll("video[id^='wv_']"));
+    if(!vids.length) return;
     var md = document.getElementById("shReelsModal");
     if(!md){ md = document.createElement("div"); md.id = "shReelsModal"; document.body.appendChild(md); }
-    md.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;position:fixed;inset:0;background:#000;z-index:10099;";
-    md.innerHTML = `
-      <button onclick="closeShReels()" style="position:fixed;top:18px;right:18px;z-index:10105;width:42px;height:42px;border-radius:50%;background:rgba(15,12,24,0.88);border:2px solid #ffd700;color:#ffd700;font-size:20px;font-weight:bold;cursor:pointer;">✕</button>
-      <video src="${vUrl}" controls autoplay playsinline loop style="width:100%;height:100%;max-height:100vh;object-fit:contain;background:#000;"></video>
-      <div style="position:fixed;left:14px;bottom:95px;z-index:10105;display:flex;flex-direction:column;gap:14px;align-items:center;">
-        <div id="rlOwnerAv" style="width:50px;height:50px;border-radius:50%;border:2px solid #ffd700;background:radial-gradient(circle,#1c1530,#090612);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;box-shadow:0 0 14px rgba(255,215,0,0.55);margin-bottom:4px;">
-          <span style="font-size:12px;line-height:1;">👑</span><span style="color:#ffd700;font-weight:900;font-size:17px;line-height:1.05;">ش</span>
+    md.style.cssText = "display:block;position:fixed;inset:0;background:#000;z-index:10099;overflow-y:scroll;scroll-snap-type:y mandatory;";
+    var slides = vids.map(function(v){
+      var pid = v.id.replace("wv_", "");
+      var vUrl = v.currentSrc || v.src || "";
+      return `
+        <div id="rlSlide_${pid}" data-pid="${pid}" style="position:relative;width:100%;height:100vh;scroll-snap-align:start;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+          <video id="rlVid_${pid}" src="${vUrl}" controls playsinline loop style="width:100%;height:100%;object-fit:contain;background:#000;"></video>
+          <div style="position:absolute;left:14px;bottom:95px;z-index:10105;display:flex;flex-direction:column;gap:14px;align-items:center;">
+            <div id="rlOwnerAv_${pid}" style="width:50px;height:50px;border-radius:50%;border:2px solid #ffd700;background:radial-gradient(circle,#1c1530,#090612);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;box-shadow:0 0 14px rgba(255,215,0,0.55);margin-bottom:4px;">
+              <span style="font-size:12px;line-height:1;">👑</span><span style="color:#ffd700;font-weight:900;font-size:17px;line-height:1.05;">ش</span>
+            </div>
+            <button onclick="shReelAction(${pid},'like')" style="background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.9));">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="#ff2e55"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              <span id="rlLikeCnt_${pid}" style="font-size:13px;color:#fff;font-weight:900;">0</span>
+            </button>
+            <button onclick="shOpenReelCmts(${pid})" style="background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.9));">
+              <svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span id="rlCmtCnt_${pid}" style="font-size:13px;color:#fff;font-weight:900;">0</span>
+            </button>
+            <button onclick="shReelAction(${pid},'repost')" style="background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.9));">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              <span style="font-size:11px;color:#fff;font-weight:bold;">تدوين</span>
+            </button>
+            <button onclick="shReelAction(${pid},'save')" style="background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.9));">
+              <svg width="29" height="29" viewBox="0 0 24 24" fill="#ffd700"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              <span style="font-size:11px;color:#fff;font-weight:bold;">حفظ</span>
+            </button>
+          </div>
+          <div id="rlBottomMeta_${pid}" style="position:absolute;right:14px;left:76px;bottom:24px;z-index:10104;direction:rtl;text-align:right;pointer-events:none;text-shadow:0 2px 6px #000;"></div>
         </div>
-        <button id="rlLikeBtn" onclick="shReelAction(${pid},'like')" style="background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.9));">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="#ff2e55"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-          <span id="rlLikeCnt" style="font-size:13px;color:#fff;font-weight:900;">0</span>
-        </button>
-        <button onclick="shToggleReelCmts(${pid})" style="background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.9));">
-          <svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-          <span id="rlCmtCnt" style="font-size:13px;color:#fff;font-weight:900;">0</span>
-        </button>
-        <button onclick="shReelAction(${pid},'repost')" style="background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.9));">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-          <span style="font-size:11px;color:#fff;font-weight:bold;">تدوين</span>
-        </button>
-        <button onclick="shReelAction(${pid},'save')" style="background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.9));">
-          <svg width="29" height="29" viewBox="0 0 24 24" fill="#ffd700"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          <span style="font-size:11px;color:#fff;font-weight:bold;">حفظ</span>
-        </button>
-      </div>
-      <div id="rlBottomMeta" style="position:fixed;right:14px;left:76px;bottom:24px;z-index:10104;direction:rtl;text-align:right;pointer-events:none;text-shadow:0 2px 6px #000;"></div>
-      <div id="rlToast" style="display:none;position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:10110;background:linear-gradient(90deg,#ffd700,#e6b800);color:#000;padding:8px 18px;border-radius:20px;font-weight:900;font-size:13px;"></div>
-      <div id="rlCmtDrawer" style="display:none;position:fixed;left:0;right:0;bottom:0;height:56vh;z-index:10108;background:linear-gradient(180deg,#18112b,#0b0814);border-top:2px solid #ffd700;border-radius:22px 22px 0 0;padding:14px;flex-direction:column;direction:rtl;">
+      `;
+    }).join("");
+    md.innerHTML = `
+      <button onclick="closeShReels()" style="position:fixed;top:18px;right:18px;z-index:10106;width:42px;height:42px;border-radius:50%;background:rgba(15,12,24,0.88);border:2px solid #ffd700;color:#ffd700;font-size:20px;font-weight:bold;cursor:pointer;">✕</button>
+      ${slides}
+      <div id="rlToast" style="display:none;position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:10112;background:linear-gradient(90deg,#ffd700,#e6b800);color:#000;padding:8px 18px;border-radius:20px;font-weight:900;font-size:13px;"></div>
+      <div id="rlCmtDrawer" style="display:none;position:fixed;left:0;right:0;bottom:0;height:56vh;z-index:10110;background:linear-gradient(180deg,#18112b,#0b0814);border-top:2px solid #ffd700;border-radius:22px 22px 0 0;padding:14px;flex-direction:column;direction:rtl;">
         <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid rgba(255,215,0,0.25);">
           <span style="color:#ffd700;font-weight:900;font-size:15px;">💬 التعليقات</span>
           <button onclick="document.getElementById('rlCmtDrawer').style.display='none'" style="background:none;border:none;color:#ffd700;font-size:20px;font-weight:bold;cursor:pointer;">✕</button>
@@ -785,11 +808,29 @@ function uploadShWahajCoin(inp){
         <div id="rlCmtList" style="flex:1;overflow-y:auto;padding:10px 2px;display:flex;flex-direction:column;gap:10px;"></div>
         <div style="display:flex;gap:8px;padding-top:8px;border-top:1px solid rgba(255,215,0,0.2);">
           <input id="rlCmtInp" placeholder="اكتب تعليقك..." style="flex:1;background:#1f1736;border:1.5px solid #ffd700;border-radius:16px;padding:9px 12px;color:#ffd700;outline:none;">
-          <button onclick="shSendReelCmt(${pid})" style="background:linear-gradient(90deg,#ffd700,#e6b800);border:none;border-radius:16px;padding:8px 16px;color:#000;font-weight:900;cursor:pointer;">إرسال</button>
+          <button id="rlCmtSendBtn" style="background:linear-gradient(90deg,#ffd700,#e6b800);border:none;border-radius:16px;padding:8px 16px;color:#000;font-weight:900;cursor:pointer;">إرسال</button>
         </div>
       </div>
     `;
-    shLoadReelMeta(pid);
+    vids.forEach(function(v){ shLoadReelMeta(v.id.replace("wv_", "")); });
+    var target = document.getElementById("rlSlide_" + startPid);
+    if(target){ target.scrollIntoView({behavior: "instant"}); }
+    var tv = document.getElementById("rlVid_" + startPid);
+    if(tv){ window.stopAllShMedia(tv); tv.play().catch(function(){}); }
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(ent){
+        var v = ent.target.querySelector("video");
+        if(!v) return;
+        if(ent.isIntersecting && ent.intersectionRatio > 0.65){
+          window.stopAllShMedia(v);
+          v.play().catch(function(){});
+        } else { v.pause(); }
+      });
+    }, {root: md, threshold: 0.65});
+    vids.forEach(function(v){
+      var sl = document.getElementById("rlSlide_" + v.id.replace("wv_", ""));
+      if(sl) obs.observe(sl);
+    });
   };
   window.shToastReel = function(msg){
     var t = document.getElementById("rlToast");
@@ -797,56 +838,34 @@ function uploadShWahajCoin(inp){
     t.innerText = msg; t.style.display = "block";
     setTimeout(function(){ t.style.display = "none"; }, 2200);
   };
+  window.shBaseMap = {};
   window.shLoadReelMeta = function(pid){
-    fetch("/wall/posts").then(function(r){return r.json();}).then(function(d){
-      var list = Array.isArray(d) ? d : (d.posts || []);
-      var p = list.find(function(x){ return x.id == pid; });
-      if(!p) return;
-      var lc = document.getElementById("rlLikeCnt"); if(lc) lc.innerText = p.likes || 0;
-      var cc = document.getElementById("rlCmtCnt"); if(cc) cc.innerText = (p.comments ? p.comments.length : (p.comments_count || 0));
-      var oav = document.getElementById("rlOwnerAv");
+    fetch("/wall/reel_meta/" + pid).then(function(r){return r.json();}).then(function(p){
+      if(!p || !p.ok) return;
+      window.shBaseMap[pid] = p.base_id || pid;
+      var lc = document.getElementById("rlLikeCnt_" + pid); if(lc) lc.innerText = p.likes || 0;
+      var cc = document.getElementById("rlCmtCnt_" + pid); if(cc) cc.innerText = (p.comments ? p.comments.length : 0);
+      var oav = document.getElementById("rlOwnerAv_" + pid);
       if(oav){
         oav.onclick = function(){ openShUserCard(p.nickname); };
         if(p.avatar && !p.avatar.includes("default")){
           oav.innerHTML = '<img src="'+p.avatar+'" style="width:100%;height:100%;object-fit:cover;">';
         }
       }
-      var bm = document.getElementById("rlBottomMeta");
+      var bm = document.getElementById("rlBottomMeta_" + pid);
       if(bm){
-        bm.innerHTML = '<div style="color:#ffd700;font-weight:900;font-size:14px;">👑 منصة ش ✦ • @'+p.nickname+(p.pin?' (PIN:'+p.pin+')':'')+'</div><div style="color:#fff;font-size:13px;margin-top:4px;">'+(p.txt||p.text||'')+'</div>';
-      }
-      fetch("/wall/cmt/" + pid).then(function(r){return r.json();}).then(function(cd){
-        var cmts = Array.isArray(cd) ? cd : (cd.cmts || cd.comments || []);
-        var cc2 = document.getElementById("rlCmtCnt"); if(cc2) cc2.innerText = cmts.length;
-        var box2 = document.getElementById("rlCmtList");
-        if(box2){
-          box2.innerHTML = cmts.length ? cmts.map(function(c){
-            var nk = c.nick || c.nickname || "عضو";
-            var av = (c.avatar && !c.avatar.includes("default")) ? '<img src="'+c.avatar+'" style="width:100%;height:100%;object-fit:cover;">' : '<span style="font-size:10px;line-height:1;">👑</span><span style="font-size:13px;line-height:1;">ش</span>';
-            return '<div style="display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,0.04);padding:8px 10px;border-radius:14px;border:1px solid rgba(255,215,0,0.18);">'
-              + '<div onclick="openShUserCard(\''+nk+'\')" style="width:36px;height:36px;border-radius:50%;border:1.5px solid #ffd700;background:#1b1b29;color:#ffd700;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;overflow:hidden;cursor:pointer;">'+av+'</div>'
-              + '<div style="flex:1;"><div onclick="openShUserCard(\''+nk+'\')" style="color:#ffd700;font-weight:900;font-size:13px;cursor:pointer;">'+nk+'</div><div style="color:#fff;font-size:13.5px;margin-top:2px;">'+(c.txt||c.body||c.text||"")+'</div></div></div>';
-          }).join("") : '<div style="text-align:center;color:#aaa;margin-top:20px;">لا توجد تعليقات بعد.. كن أول المعلقين ✦</div>';
-        }
-      });
-      var box = null;
-      if(box && p.comments){
-        box.innerHTML = p.comments.length ? p.comments.map(function(c){
-          var av = (c.avatar && !c.avatar.includes("default")) ? '<img src="'+c.avatar+'" style="width:100%;height:100%;object-fit:cover;">' : '<span style="font-size:10px;line-height:1;">👑</span><span style="font-size:13px;line-height:1;">ش</span>';
-          return '<div style="display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,0.04);padding:8px 10px;border-radius:14px;border:1px solid rgba(255,215,0,0.18);">'
-            + '<div onclick="openShUserCard(\''+c.nickname+'\')" style="width:36px;height:36px;border-radius:50%;border:1.5px solid #ffd700;background:#1b1b29;color:#ffd700;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;overflow:hidden;cursor:pointer;">'+av+'</div>'
-            + '<div style="flex:1;"><div onclick="openShUserCard(\''+c.nickname+'\')" style="color:#ffd700;font-weight:900;font-size:13px;cursor:pointer;">'+c.nickname+'</div><div style="color:#fff;font-size:13.5px;margin-top:2px;">'+(c.text||c.txt||"")+'</div></div></div>';
-        }).join("") : '<div style="text-align:center;color:#aaa;margin-top:20px;">لا توجد تعليقات بعد.. كن أول المعلقين ✦</div>';
+        var repTag = p.reposter ? '<div style="color:#ffd700;font-size:12px;margin-bottom:3px;">🔄 تم تدوينه بواسطة @'+p.reposter+'</div>' : '';
+        bm.innerHTML = repTag + '<div style="color:#ffd700;font-weight:900;font-size:14px;">👑 منصة ش ✦ • @'+p.nickname+(p.pin?' (PIN:'+p.pin+')':'')+'</div><div style="color:#fff;font-size:13px;margin-top:4px;">'+(p.text||'')+'</div>';
       }
     });
   };
   window.shReelAction = function(pid, act){
-    fetch("/wall/" + act + "/" + pid, {method: "POST"}).then(function(r){return r.json();}).then(function(d){
+    var targetId = (act === "like") ? (window.shBaseMap[pid] || pid) : pid;
+    fetch("/wall/" + act + "/" + targetId, {method: "POST"}).then(function(r){return r.json();}).then(function(d){
       if(act === "like"){
-        var lc = document.getElementById("rlLikeCnt");
+        var lc = document.getElementById("rlLikeCnt_" + pid);
         var prev = lc ? parseInt(lc.innerText||"0") : 0;
         if(lc && d.likes !== undefined) lc.innerText = d.likes;
-        if(typeof loadWallFeed === "function") loadWallFeed();
         shToastReel((d.likes > prev) ? "❤️ تم الإعجاب بالمقطع" : "تم إلغاء الإعجاب");
       } else if(act === "repost"){
         shToastReel("🔄 تم تدوين المقطع في صفحتك بنجاح!");
@@ -856,21 +875,32 @@ function uploadShWahajCoin(inp){
       }
     });
   };
-  window.shToggleReelCmts = function(pid){
+  window.shOpenReelCmts = function(pid){
+    var baseId = window.shBaseMap[pid] || pid;
     var dr = document.getElementById("rlCmtDrawer");
-    if(!dr) return;
-    dr.style.display = (dr.style.display === "none") ? "flex" : "none";
-    if(dr.style.display === "flex") shLoadReelMeta(pid);
-  };
-  window.shSendReelCmt = function(pid){
+    var box = document.getElementById("rlCmtList");
+    var btn = document.getElementById("rlCmtSendBtn");
     var inp = document.getElementById("rlCmtInp");
-    if(!inp || !inp.value.trim()) return;
-    var fd = new FormData(); fd.append("body", inp.value.trim());
-    fetch("/wall/cmt/" + pid, {method: "POST", body: fd}).then(function(){
-      inp.value = "";
-      shLoadReelMeta(pid);
-      if(typeof loadWallFeed === "function") loadWallFeed();
-    });
+    if(!dr || !box) return;
+    dr.style.display = "flex";
+    function refreshCmts(){
+      fetch("/wall/reel_meta/" + baseId).then(function(r){return r.json();}).then(function(p){
+        var cmts = p.comments || [];
+        var cc = document.getElementById("rlCmtCnt_" + pid); if(cc) cc.innerText = cmts.length;
+        box.innerHTML = cmts.length ? cmts.map(function(c){
+          var av = (c.av && !c.av.includes("default")) ? '<img src="'+c.av+'" style="width:100%;height:100%;object-fit:cover;">' : '<span style="font-size:10px;line-height:1;">👑</span><span style="font-size:13px;line-height:1;">ش</span>';
+          return '<div style="display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,0.04);padding:8px 10px;border-radius:14px;border:1px solid rgba(255,215,0,0.18);">'
+            + '<div onclick="openShUserCard(\''+c.u+'\')" style="width:36px;height:36px;border-radius:50%;border:1.5px solid #ffd700;background:#1b1b29;color:#ffd700;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;overflow:hidden;cursor:pointer;">'+av+'</div>'
+            + '<div style="flex:1;"><div onclick="openShUserCard(\''+c.u+'\')" style="color:#ffd700;font-weight:900;font-size:13px;cursor:pointer;">'+c.u+'</div><div style="color:#fff;font-size:13.5px;margin-top:2px;">'+(c.b||"")+'</div></div></div>';
+        }).join("") : '<div style="text-align:center;color:#aaa;margin-top:20px;">لا توجد تعليقات بعد.. كن أول المعلقين ✦</div>';
+      });
+    }
+    refreshCmts();
+    btn.onclick = function(){
+      if(!inp || !inp.value.trim()) return;
+      var fd = new FormData(); fd.append("body", inp.value.trim());
+      fetch("/wall/cmt/" + baseId, {method: "POST", body: fd}).then(function(){ inp.value = ""; refreshCmts(); });
+    };
   };
 setInterval(function(){
     var sb = document.getElementById("micStageBar");
