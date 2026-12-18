@@ -761,14 +761,14 @@ function uploadShWahajCoin(inp){
   };
   window.openShReels = function(startPid){
     window.stopAllShMedia(null);
-    var vids = Array.from(document.querySelectorAll("video[id^='wv_']"));
+    var vids = Array.from(document.querySelectorAll("video[id^='wv_'], #wallFeedBox img"));
     if(!vids.length) return;
     var md = document.getElementById("shReelsModal");
     if(!md){ md = document.createElement("div"); md.id = "shReelsModal"; document.body.appendChild(md); }
     md.style.cssText = "display:block;position:fixed;inset:0;background:#000;z-index:10099;overflow-y:scroll;scroll-snap-type:y mandatory;";
     var slides = vids.map(function(v){
-      var pid = v.id.replace("wv_", "");
-      var vUrl = v.currentSrc || v.src || "";
+      if(v.tagName === "IMG" && v.clientHeight < 100) return ""; var isImg = (v.tagName === "IMG"); var cardEl = v.closest("div[style*='border']") || v.parentElement.parentElement; var pid = (v.id || "").replace("wv_", ""); if(!pid && cardEl){ var bm = cardEl.innerHTML.match(/openShReels\((\d+)\)/); if(bm) pid = bm[1]; }
+      var vUrl = isImg ? (v.src || "") : (v.currentSrc || v.src || "");
       return `
         <div id="rlSlide_${pid}" data-pid="${pid}" style="position:relative;width:100%;height:100dvh;scroll-snap-align:start;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;">
           <video id="rlVid_${pid}" src="${vUrl}" onclick="this.paused?this.play():this.pause()" playsinline loop style="width:100%;height:100%;object-fit:contain;background:#000;"></video>
@@ -1495,5 +1495,6 @@ document.addEventListener("DOMContentLoaded", function(){
 </script>
 
 
+<script>document.addEventListener("click",function(e){if(e.target&&e.target.tagName==="IMG"&&e.target.closest("#wallFeedBox")&&e.target.clientHeight>100){var card=e.target.closest("div[style*='border']")||e.target.parentElement.parentElement;var m=card?card.innerHTML.match(/openShReels\((\d+)\)/):null;if(m&&typeof window.openShReels==="function")window.openShReels(parseInt(m[1]));}});</script>
 </body>
 </html>
