@@ -333,3 +333,54 @@ def wall_reel_meta(pid):
         "reposter": reposter, "text": clean_txt,
         "comments": [{"id": r["id"], "u": r["nick"], "b": r["txt"], "lk": r["likes"] or 0, "av": r["avatar"] or ""} for r in cmts]
     })
+
+
+@wall_bp.route("/wall/memories", methods=["GET", "POST"])
+def wall_memories():
+    u = session.get("user_id")
+    if not u: return jsonify({"ok": False, "items": []})
+    c = sqlite3.connect(DB)
+    c.row_factory = sqlite3.Row
+    c.execute("CREATE TABLE IF NOT EXISTS sh_memories (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, media_url TEXT, media_type TEXT, caption TEXT, created_at TEXT)")
+    if request.method == "POST":
+        f = request.files.get("media")
+        cap = (request.form.get("caption") or "").strip()
+        m_type = request.form.get("media_type") or "image"
+        if f and f.filename:
+            ext = os.path.splitext(f.filename)[1].lower() or (".webm" if m_type == "video" else ".jpg")
+            fname = f"mem_{u}_{int(time.time())}{ext}"
+            fpath = os.path.join("static/wall", fname)
+            f.save(fpath)
+            c.execute("INSERT INTO sh_memories (user_id, media_url, media_type, caption, created_at) VALUES (?,?,?,?,?)",
+                      (u, "/" + fpath, m_type, cap, time.strftime("%Y-%m-%d %H:%M")))
+            c.commit()
+        c.close()
+        return jsonify({"ok": True})
+    rows = [dict(r) for r in c.execute("SELECT * FROM sh_memories WHERE user_id=? ORDER BY id DESC", (u,)).fetchall()]
+    c.close()
+    return jsonify({"ok": True, "items": rows})
+
+@wall_bp.route("/wall/memories/publish/<int:mid>", methods=["POST"])
+def wall_memory_publish(mid):
+    u = session.get("user_id")
+    if not u: return jsonify({"ok": False})
+    c = sqlite3.connect(DB)
+    c.row_factory = sqlite3.Row
+    m = c.execute("SELECT * FROM sh_memories WHERE id=? AND user_id=?", (mid, u)).fetchone()
+    me = c.execute("SELECT nickname FROM users WHERE id=?", (u,)).fetchone()
+    if m and me:
+        c.execute("INSERT INTO wall (user_id, nickname, content, media_url, media_type, likes, created_at) VALUES (?,?,?,?,?,0,?)",
+                  (u, me["nickname"], m["caption"] or "", m["media_url"], m["media_type"], time.strftime("%Y-%m-%d %H:%M")))
+        c.commit()
+    c.close()
+    return jsonify({"ok": True, "msg": "✦ تم نشر ذكراك في النشرة العامة بنجاح! ✦"})
+
+@wall_bp.route("/wall/memories/delete/<int:mid>", methods=["POST"])
+def wall_memory_delete(mid):
+    u = session.get("user_id")
+    if not u: return jsonify({"ok": False})
+    c = sqlite3.connect(DB)
+    c.execute("DELETE FROM sh_memories WHERE id=? AND user_id=?", (mid, u))
+    c.commit()
+    c.close()
+    return jsonify({"ok": True})
