@@ -104,7 +104,7 @@ def create_wall_post():
     c.execute("INSERT INTO wall (user_id, nickname, content, media_url, media_type, likes, created_at) VALUES (?,?,?,?,?,0,?)",
               (uid, u['nickname'], text, m_url, m_type, time.strftime("%H:%M")))
     today_str = time.strftime("%Y-%m-%d")
-    limits = {"video": (2, 400), "image": (3, 200), "text": (3, 90)}
+    limits = {"video": (2, 400), "image": (2, 200), "text": (1, 90)}
     max_c, w_gain = limits.get(m_type, (3, 90))
     day_c = c.execute("SELECT COUNT(*) FROM wall WHERE user_id=? AND substr(created_at,1,10)=?", (uid, today_str)).fetchone()[0]
     if day_c > 8: w_gain = 0
