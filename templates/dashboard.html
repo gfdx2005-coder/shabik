@@ -848,7 +848,7 @@ function uploadShWahajCoin(inp){
       var oav = document.getElementById("rlOwnerAv_" + pid);
       if(oav){
         oav.onclick = function(){ var m=document.getElementById('shUserModal'); if(m) m.style.zIndex='10130'; openShUserCard(p.nickname); };
-        if(p.avatar && !p.avatar.includes("default")){
+        if(p.avatar && p.avatar.length > 10 && !p.avatar.includes("default") && !p.avatar.includes("crown")){
           oav.innerHTML = '<img src="'+p.avatar+'" style="width:100%;height:100%;object-fit:cover;">';
         }
       }
@@ -1001,5 +1001,21 @@ setInterval(function(){
   }, 1200);
 })();
 </script>
+<style>
+#wallFeedBox video[id^="wv_"] {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 76vh !important;
+  object-fit: contain !important;
+  display: block !important;
+  background: transparent !important;
+}
+#wallFeedBox div:has(> video[id^="wv_"]) {
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  background: #0b0814 !important;
+}
+</style>
 </body>
 </html>

@@ -307,7 +307,7 @@ def wall_reel_meta(pid):
         if bp and bp["pin"]: orig_pin = bp["pin"]
     else:
         likes = p["likes"] or 0
-    cmts = c.execute("SELECT c.id, c.nick, c.txt, c.likes, u.avatar FROM sh_cmts2 c LEFT JOIN users u ON TRIM(c.nick)=TRIM(u.nickname) WHERE c.pid=? ORDER BY c.id DESC LIMIT 50", (base_id,)).fetchall()
+    cmts = c.execute("SELECT c.id, c.nick, c.txt, COALESCE(c.likes,0) AS likes, u.avatar FROM sh_cmts2 c LEFT JOIN users u ON TRIM(c.nick)=TRIM(u.nickname) WHERE c.pid=? ORDER BY c.id DESC LIMIT 50", (base_id,)).fetchall()
     c.close()
     return jsonify({
         "ok": True, "id": pid, "base_id": base_id, "likes": likes,
