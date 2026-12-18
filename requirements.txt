@@ -5,3 +5,4 @@ werkzeug
 gunicorn
 Pillow
 imageio-ffmpeg
+psycopg2-binary

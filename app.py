@@ -1,3 +1,4 @@
+import db_cloud
 from wall_guard import wall_bp
 from royal_auction import auction_bp
 from shabik_apps import apps_bp

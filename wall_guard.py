@@ -1,3 +1,4 @@
+import db_cloud
 
 import os, subprocess, shutil
 def _trim_tiktok(fp):
