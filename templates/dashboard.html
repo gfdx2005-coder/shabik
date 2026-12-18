@@ -875,6 +875,17 @@ function uploadShWahajCoin(inp){
       }
     });
   };
+  window.shLikeReelCmt = function(cid, btn){
+    fetch("/wall/cmt/like/" + cid, {method: "POST"}).then(function(r){return r.json();}).then(function(d){
+      if(d && d.ok && btn){
+        var sp = btn.querySelectorAll("span");
+        var cnt = d.likes || 0;
+        if(sp[0]) sp[0].innerText = cnt > 0 ? "❤️" : "♡";
+        if(sp[1]) sp[1].innerText = cnt;
+        btn.style.color = cnt > 0 ? "#ff2e55" : "#888";
+      }
+    });
+  };
   window.shOpenReelCmts = function(pid){
     var baseId = window.shBaseMap[pid] || pid;
     var dr = document.getElementById("rlCmtDrawer");
@@ -889,10 +900,12 @@ function uploadShWahajCoin(inp){
         var cc = document.getElementById("rlCmtCnt_" + pid); if(cc) cc.innerText = cmts.length;
         box.innerHTML = cmts.length ? cmts.map(function(c){
           var av = (c.av && !c.av.includes("default")) ? '<img src="'+c.av+'" style="width:100%;height:100%;object-fit:cover;">' : '<span style="font-size:10px;line-height:1;">👑</span><span style="font-size:13px;line-height:1;">ش</span>';
-          return '<div style="display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,0.06);">'
-            + '<div onclick="var m=document.getElementById(\'shUserModal\');if(m)m.style.zIndex=\'10130\';openShUserCard(\''+c.u+'\')" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #ffd700;background:#1b1b29;color:#ffd700;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;overflow:hidden;cursor:pointer;">'+av+'</div>'
-            + '<div style="flex:1;"><div onclick="var m=document.getElementById(\'shUserModal\');if(m)m.style.zIndex=\'10130\';openShUserCard(\''+c.u+'\')" style="color:#ffd700;font-weight:bold;font-size:12px;cursor:pointer;">'+c.u+'</div><div style="color:#f3f4f6;font-size:13.5px;line-height:1.4;margin-top:2px;">'+(c.b||"")+'</div></div>'
-            + '<button onclick="this.style.color=\'#ff2e55\'" style="background:none;border:none;color:#888;font-size:14px;cursor:pointer;padding:4px;">♡</button></div>';
+          var bodyHtml = (c.b||"").replace(/(@[^\s]+)/g, '<span style="color:#ffd700;font-weight:bold;">$1</span>');
+          return '<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,0.06);">'
+            + '<div onclick="var m=document.getElementById(\'shUserModal\');if(m)m.style.zIndex=\'10130\';openShUserCard(\''+c.u+'\')" style="width:35px;height:35px;border-radius:50%;border:1.5px solid #ffd700;background:#1b1b29;color:#ffd700;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;overflow:hidden;cursor:pointer;">'+av+'</div>'
+            + '<div style="flex:1;"><div onclick="var m=document.getElementById(\'shUserModal\');if(m)m.style.zIndex=\'10130\';openShUserCard(\''+c.u+'\')" style="color:#ffd700;font-weight:bold;font-size:12px;cursor:pointer;">'+c.u+'</div><div style="color:#f3f4f6;font-size:13.5px;line-height:1.4;margin-top:2px;">'+bodyHtml+'</div>'
+            + '<div style="margin-top:4px;"><span onclick="var i=document.getElementById(\'rlCmtInp\');if(i){i.value=\'@'+c.u+' \';i.focus();}" style="color:#a1a1aa;font-size:11.5px;font-weight:bold;cursor:pointer;">رد</span></div></div>'
+            + '<button onclick="shLikeReelCmt('+c.id+',this)" style="background:none;border:none;color:'+(c.lk>0?'#ff2e55':'#888')+';cursor:pointer;padding:2px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;"><span style="font-size:15px;">'+(c.lk>0?'❤️':'♡')+'</span><span style="font-size:11px;color:#ccc;font-weight:bold;">'+(c.lk||0)+'</span></button></div>';
         }).join("") : '<div style="text-align:center;color:#aaa;margin-top:20px;">لا توجد تعليقات بعد.. كن أول المعلقين ✦</div>';
       });
     }
