@@ -876,7 +876,7 @@ function uploadShWahajCoin(inp){
     });
   };
   window.shLikeReelCmt = function(cid, btn){
-    fetch("/wall/cmt/like/" + cid, {method: "POST"}).then(function(r){return r.json();}).then(function(d){
+    fetch("/wall/cmt_like/" + cid, {method: "POST"}).then(function(r){return r.json();}).then(function(d){
       if(d && d.ok && btn){
         var sp = btn.querySelectorAll("span");
         var cnt = d.likes || 0;

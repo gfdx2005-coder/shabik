@@ -156,6 +156,10 @@ def sh_cmt(pid):
 @wall_bp.route("/wall/cmt_like/<int:cid>", methods=["POST"])
 def sh_cmt_lk(cid):
     c = sqlite3.connect(DB)
+    try:
+        c.execute("ALTER TABLE sh_cmts2 ADD COLUMN likes INTEGER DEFAULT 0")
+    except Exception:
+        pass
     c.execute("CREATE TABLE IF NOT EXISTS sh_cmt_likes(uid INTEGER,cid INTEGER,PRIMARY KEY(uid,cid))")
     u = session.get("user_id") or 0
     if u:
