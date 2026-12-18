@@ -172,7 +172,7 @@ def sh_cmt_lk(cid):
         c.execute("UPDATE sh_cmts2 SET likes=? WHERE id=?", (cnt, cid))
         c.commit()
     c.close()
-    return jsonify({"ok": True})
+    return jsonify({"ok": True, "likes": cnt})
 
 @wall_bp.route("/wall/user/<nick>")
 def wall_uinfo(nick):

@@ -848,7 +848,7 @@ function uploadShWahajCoin(inp){
       var oav = document.getElementById("rlOwnerAv_" + pid);
       if(oav){
         oav.onclick = function(){ var m=document.getElementById('shUserModal'); if(m) m.style.zIndex='10130'; openShUserCard(p.nickname); };
-        if(p.avatar && p.avatar.length > 10 && !p.avatar.includes("default") && !p.avatar.includes("crown")){
+        if(p.avatar && p.avatar.length > 20 && !p.avatar.includes("default") && !p.avatar.includes("crown")){
           oav.innerHTML = '<img src="'+p.avatar+'" style="width:100%;height:100%;object-fit:cover;">';
         }
       }
