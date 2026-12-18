@@ -257,6 +257,7 @@ def wall_repost(pid):
     c = sqlite3.connect(DB)
     c.row_factory = sqlite3.Row
     o = c.execute("SELECT * FROM wall WHERE id=?", (pid,)).fetchone()
+    reposted = False
     if u and o:
         me = c.execute("SELECT nickname FROM users WHERE id=?", (u,)).fetchone()
         orig_id = pid
@@ -269,13 +270,19 @@ def wall_repost(pid):
         else:
             orig_nick = o["nickname"] or "عضو"
             clean_txt = old_c
-        new_content = f"REPOST_OF:{orig_id}|{orig_nick}|{clean_txt}"
-        import time
-        c.execute("INSERT INTO wall (user_id, nickname, content, media_url, media_type, likes, created_at) VALUES (?,?,?,?,?,0,?)",
-                  (u, me["nickname"] if me else "عضو", new_content, o["media_url"], o["media_type"], time.strftime("%Y-%m-%d %H:%M")))
+        ex = c.execute("SELECT id FROM wall WHERE user_id=? AND content LIKE ?", (u, f"REPOST_OF:{orig_id}|%")).fetchone()
+        if ex:
+            c.execute("DELETE FROM wall WHERE id=?", (ex["id"],))
+            reposted = False
+        else:
+            new_content = f"REPOST_OF:{orig_id}|{orig_nick}|{clean_txt}"
+            import time
+            c.execute("INSERT INTO wall (user_id, nickname, content, media_url, media_type, likes, created_at) VALUES (?,?,?,?,?,0,?)",
+                      (u, me["nickname"] if me else "عضو", new_content, o["media_url"], o["media_type"], time.strftime("%Y-%m-%d %H:%M")))
+            reposted = True
         c.commit()
     c.close()
-    return jsonify({"ok": True})
+    return jsonify({"ok": True, "reposted": reposted})
 
 @wall_bp.route("/wall/save/<int:pid>", methods=["POST"])
 def wall_save(pid):

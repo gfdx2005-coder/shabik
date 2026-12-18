@@ -869,7 +869,7 @@ function uploadShWahajCoin(inp){
         if(lc && d.likes !== undefined) lc.innerText = d.likes;
         shToastReel((d.likes > prev) ? "❤️ تم الإعجاب بالمقطع" : "تم إلغاء الإعجاب");
       } else if(act === "repost"){
-        shToastReel("🔄 تم تدوين المقطع في صفحتك بنجاح!");
+        shToastReel(d.reposted ? "🔄 تم تدوين المقطع في صفحتك بنجاح!" : "تم إلغاء التدوين وحذفه من صفحتك");
         if(typeof loadWallFeed === "function") loadWallFeed();
       } else if(act === "save"){
         shToastReel(d.saved ? "🔖 تم حفظ المقطع في مفضلتك!" : "تمت الإزالة من المحفوظات");
