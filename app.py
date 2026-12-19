@@ -332,5 +332,8 @@ def room_mic_slot(rid):
     c.commit(); c.close()
     return jsonify({'ok': True})
 
+from wahaj_vip_shop import vip_bp
+app.register_blueprint(vip_bp)
+
 if __name__ == '__main__':
     socketio.run(app, host='0.0.0.0', port=5000)
