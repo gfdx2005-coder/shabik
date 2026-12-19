@@ -1133,7 +1133,7 @@ setInterval(function(){
 
 <div id="shMemoriesModal" style="display:none;position:fixed;inset:0;background:rgba(8,6,16,0.97);z-index:10150;flex-direction:column;padding:16px;direction:rtl;overflow-y:auto;">
   <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1.5px solid rgba(255,215,0,0.3);">
-    <span style="color:#ffd700;font-weight:900;font-size:18px;">📸 ذكرياتي الخاصة (لك وحدك 🔒)</span>
+    <span style="color:#ffd700;font-weight:900;font-size:18px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 30% 30%, rgba(255,215,0,0.35), rgba(42,15,75,0.95));border:1.5px solid #ffd700;box-shadow:0 0 12px rgba(255,215,0,0.45), inset 0 0 6px rgba(255,215,0,0.3);color:#ffd700;font-size:18px;font-weight:900;text-shadow:0 0 8px rgba(255,215,0,0.85);">✦</span> ذكرياتي الخاصة (لك وحدك 🔒)</span>
     <button onclick="document.getElementById('shMemoriesModal').style.display='none'" style="width:38px;height:38px;border-radius:50%;background:#1a132b;border:1.5px solid #ffd700;color:#ffd700;font-size:18px;cursor:pointer;">✕</button>
   </div>
   <div id="shMemoriesGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px;"></div>
@@ -1487,7 +1487,7 @@ document.addEventListener("DOMContentLoaded", function(){
   });
   if(walletRow && walletRow.parentElement){
     var memRow = walletRow.cloneNode(true);
-    memRow.innerHTML = memRow.innerHTML.replace("محفظة وَهَج ش", "📸 ذكرياتي الخاصة (سناب ش)");
+    memRow.innerHTML = memRow.innerHTML.replace("محفظة وَهَج ش", "<span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 30% 30%, rgba(255,215,0,0.35), rgba(42,15,75,0.95));border:1.5px solid #ffd700;box-shadow:0 0 12px rgba(255,215,0,0.45), inset 0 0 6px rgba(255,215,0,0.3);color:#ffd700;font-size:18px;font-weight:900;text-shadow:0 0 8px rgba(255,215,0,0.85);">✦</span> ذكرياتي الخاصة");
     memRow.onclick = openShMemories;
     walletRow.parentElement.insertBefore(memRow, walletRow.nextSibling);
   }
