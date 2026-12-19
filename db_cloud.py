@@ -18,6 +18,7 @@ class _PgCursorWrap:
         s = sql.strip()
         up = s.upper()
         is_insert = up.startswith("INSERT")
+        is_ignore = "INSERT OR IGNORE" in up or "INSERT OR REPLACE" in up
         if "SQLITE_MASTER" in up:
             s = "SELECT table_name AS name FROM information_schema.tables WHERE table_schema='public'"
             params = ()
@@ -33,10 +34,12 @@ class _PgCursorWrap:
                 s = re.sub(r"\bDATETIME\b", "TIMESTAMP", s, flags=re.I)
             s = re.sub(r"INSERT\s+OR\s+IGNORE\s+INTO", "INSERT INTO", s, flags=re.I)
             s = re.sub(r"INSERT\s+OR\s+REPLACE\s+INTO", "INSERT INTO", s, flags=re.I)
+            s = re.sub(r"\bIFNULL\s*\(", "COALESCE(", s, flags=re.I)
+            s = re.sub(r"datetime\s*\(\s*'now'\s*\)", "CURRENT_TIMESTAMP", s, flags=re.I)
             s = s.replace("?", "%s")
-            if "INSERT OR IGNORE" in up and "ON CONFLICT" not in up:
+            if is_ignore and "ON CONFLICT" not in s.upper():
                 s += " ON CONFLICT DO NOTHING"
-            if is_insert and "RETURNING" not in up and "ON CONFLICT" not in up:
+            elif is_insert and "RETURNING" not in s.upper() and "ON CONFLICT" not in s.upper():
                 s += " RETURNING id"
         try:
             self._cur.execute(s, params or ())
@@ -46,6 +49,7 @@ class _PgCursorWrap:
                 s2 = s.replace(" RETURNING id", "")
                 self._cur.execute(s2, params or ())
             else:
+                self._cur.connection.rollback()
                 raise e
         if self._cur.description:
             cols = [d[0] for d in self._cur.description]
