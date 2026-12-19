@@ -71,7 +71,7 @@ body {
   color: #fff !important;
   border-color: #ffd700 !important;
 }
-form {
+form:not([style*="display: none"]):not([style*="display:none"]) {
   display: flex !important;
   flex-direction: column !important;
   gap: 12px !important;
@@ -114,211 +114,223 @@ form button[type="submit"], button.btn-primary {
   var c = document.getElementById("royalShPoster");
   if(!c) return;
   var ctx = c.getContext("2d");
-  var W = 900, H = 1060;
+  var W = 900, H = 1020, t = 0;
 
-  // 1. الخلفية البنفسجية الملكية المتدرجة
-  var bg = ctx.createRadialGradient(W/2, 370, 40, W/2, 450, 680);
-  bg.addColorStop(0, "#431a75");
-  bg.addColorStop(0.55, "#230b42");
-  bg.addColorStop(1, "#120424");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
+  function render(){
+    t += 0.018;
+    ctx.clearRect(0, 0, W, H);
 
-  // 2. نقوش هندسية إسلامية خفيفة في الزوايا
-  function drawMandala(cx, cy, r){
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.strokeStyle = "rgba(255, 215, 0, 0.08)";
-    ctx.lineWidth = 2;
-    for(var i=0; i<16; i++){
-      ctx.rotate(Math.PI / 8);
-      ctx.strokeRect(-r/2, -r/2, r, r);
-      ctx.beginPath();
-      ctx.arc(0, 0, r*0.72, 0, Math.PI*2);
-      ctx.stroke();
+    // 1. الخلفية البنفسجية الملكية
+    var bg = ctx.createRadialGradient(W/2, 355, 40, W/2, 430, 680);
+    bg.addColorStop(0, "#471c7d");
+    bg.addColorStop(0.55, "#230b42");
+    bg.addColorStop(1, "#110322");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. نقوش هندسية دوّارة بهدوء في الزوايا
+    function drawMandala(cx, cy, r, dir){
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.12 * dir);
+      ctx.strokeStyle = "rgba(255, 215, 0, 0.09)";
+      ctx.lineWidth = 2;
+      for(var i=0; i<16; i++){
+        ctx.rotate(Math.PI / 8);
+        ctx.strokeRect(-r/2, -r/2, r, r);
+        ctx.beginPath();
+        ctx.arc(0, 0, r*0.72, 0, Math.PI*2);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
-    ctx.restore();
-  }
-  drawMandala(820, 120, 190);
-  drawMandala(80, 940, 190);
+    drawMandala(820, 120, 190, 1);
+    drawMandala(80, 900, 190, -1);
 
-  // 3. الإطار الذهبي المزدوج المتوهج
-  var gold = ctx.createLinearGradient(0, 0, W, H);
-  gold.addColorStop(0, "#fff3ad");
-  gold.addColorStop(0.35, "#ffd700");
-  gold.addColorStop(0.7, "#c98b0e");
-  gold.addColorStop(1, "#fff099");
+    // 3. الإطار الذهبي المزدوج المتوهج
+    var gold = ctx.createLinearGradient(0, 0, W, H);
+    gold.addColorStop(0, "#fff3ad");
+    gold.addColorStop(0.35, "#ffd700");
+    gold.addColorStop(0.7, "#c98b0e");
+    gold.addColorStop(1, "#fff099");
 
-  ctx.save();
-  ctx.shadowColor = "rgba(255, 215, 0, 0.65)";
-  ctx.shadowBlur = 18;
-  ctx.strokeStyle = gold;
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.roundRect(36, 36, W-72, H-72, 42);
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.strokeStyle = "rgba(255, 215, 0, 0.35)";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.roundRect(50, 50, W-100, H-100, 34);
-  ctx.stroke();
-
-  // 4. الحلقات المدارية الذهبية المتقاطعة حول الشعار
-  var cx = W/2, cy = 365;
-  ctx.save();
-  ctx.shadowColor = "rgba(255, 215, 0, 0.85)";
-  ctx.shadowBlur = 22;
-  ctx.strokeStyle = gold;
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 210, 0, Math.PI*2);
-  ctx.stroke();
-
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 186, 0, Math.PI*2);
-  ctx.stroke();
-
-  // حلقتان مائلتان متقاطعتان
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(-0.32);
-  ctx.lineWidth = 3.5;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 245, 165, 0, 0, Math.PI*2);
-  ctx.stroke();
-  ctx.rotate(0.64);
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 238, 155, 0, 0, Math.PI*2);
-  ctx.stroke();
-  ctx.restore();
-  ctx.restore();
-
-  // 5. النجوم والكرات الذهبية المتلألئة حول الحلقات
-  var orbs = [[242,275,9],[658,455,9],[265,480,6],[635,245,7],[450,152,7]];
-  orbs.forEach(function(o){
     ctx.save();
-    ctx.shadowColor = "#fff6b3";
-    ctx.shadowBlur = 16;
-    ctx.fillStyle = "#fff4ad";
+    ctx.shadowColor = "rgba(255, 215, 0, 0.7)";
+    ctx.shadowBlur = 18 + Math.sin(t*2)*5;
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.arc(o[0], o[1], o[2], 0, Math.PI*2);
-    ctx.fill();
-    ctx.restore();
-  });
-  function drawSparkle(sx, sy, sz){
-    ctx.save();
-    ctx.translate(sx, sy);
-    ctx.fillStyle = "#ffe97d";
-    ctx.shadowColor = "#ffd700";
-    ctx.shadowBlur = 12;
-    ctx.beginPath();
-    ctx.moveTo(0, -sz); ctx.quadraticCurveTo(0, 0, sz, 0);
-    ctx.quadraticCurveTo(0, 0, 0, sz); ctx.quadraticCurveTo(0, 0, -sz, 0);
-    ctx.quadraticCurveTo(0, 0, 0, -sz);
-    ctx.fill();
-    ctx.restore();
-  }
-  drawSparkle(215, 220, 18);
-  drawSparkle(685, 215, 16);
-  drawSparkle(210, 515, 15);
-  drawSparkle(690, 505, 19);
-  drawSparkle(325, 165, 12);
-  drawSparkle(580, 550, 13);
-
-  // 6. حرف "ش" الذهبي المجسم ثلاثي الأبعاد في المنتصف
-  ctx.save();
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = "900 265px Tahoma, Arial, sans-serif";
-  // ظل ثلاثي الأبعاد عميق
-  ctx.fillStyle = "#5c3900";
-  ctx.fillText("ش", cx + 7, cy + 52);
-  ctx.fillStyle = "#8c5800";
-  ctx.fillText("ش", cx + 4, cy + 48);
-  // الوجه الذهبي اللامع
-  var letterGold = ctx.createLinearGradient(cx-110, cy-90, cx+110, cy+130);
-  letterGold.addColorStop(0, "#fff9c4");
-  letterGold.addColorStop(0.3, "#ffd700");
-  letterGold.addColorStop(0.65, "#d99b16");
-  letterGold.addColorStop(1, "#fff29c");
-  ctx.shadowColor = "rgba(255, 215, 0, 0.7)";
-  ctx.shadowBlur = 24;
-  ctx.fillStyle = letterGold;
-  ctx.fillText("ش", cx, cy + 44);
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "#fff5b8";
-  ctx.strokeText("ش", cx, cy + 44);
-  ctx.restore();
-
-  // 7. الماسات الثلاث المرصّعة بإطار ذهبي فوق حرف ش
-  function drawDiamond(dx, dy, s){
-    ctx.save();
-    ctx.translate(dx, dy);
-    ctx.shadowColor = "rgba(186, 230, 253, 0.95)";
-    ctx.shadowBlur = 14;
-    var dg = ctx.createLinearGradient(-s, -s, s, s);
-    dg.addColorStop(0, "#ffffff");
-    dg.addColorStop(0.45, "#bae6fd");
-    dg.addColorStop(1, "#38bdf8");
-    ctx.fillStyle = dg;
-    ctx.beginPath();
-    ctx.moveTo(0, -s); ctx.lineTo(s, 0); ctx.lineTo(0, s); ctx.lineTo(-s, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.lineWidth = 3.5;
-    ctx.strokeStyle = "#ffd700";
+    ctx.roundRect(36, 36, W-72, H-72, 42);
     ctx.stroke();
     ctx.restore();
+
+    ctx.strokeStyle = "rgba(255, 215, 0, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(50, 50, W-100, H-100, 34);
+    ctx.stroke();
+
+    // 4. الحلقات المدارية الذهبية المتحركة حول الشعار
+    var cx = W/2, cy = 350;
+    ctx.save();
+    ctx.shadowColor = "rgba(255, 215, 0, 0.85)";
+    ctx.shadowBlur = 22;
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 5.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 205, 0, Math.PI*2);
+    ctx.stroke();
+
+    // حلقة متقطعة تدور باستمرار
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(t * 0.35);
+    ctx.setLineDash([28, 16]);
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 182, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+
+    // حلقتان مداريتان مائلتان تدوران بعكس بعضهما مع كرات مضيئة
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.32 + Math.sin(t*0.7)*0.12);
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 242, 160, 0, 0, Math.PI*2);
+    ctx.stroke();
+    var ox1 = Math.cos(t*1.4) * 242, oy1 = Math.sin(t*1.4) * 160;
+    ctx.fillStyle = "#fff7c2";
+    ctx.beginPath(); ctx.arc(ox1, oy1, 8, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(0.32 - Math.sin(t*0.7)*0.12);
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 236, 152, 0, 0, Math.PI*2);
+    ctx.stroke();
+    var ox2 = Math.cos(-t*1.2 + 2) * 236, oy2 = Math.sin(-t*1.2 + 2) * 152;
+    ctx.fillStyle = "#ffe566";
+    ctx.beginPath(); ctx.arc(ox2, oy2, 7, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+    ctx.restore();
+
+    // 5. نجوم متلألئة تنبض بالبريق
+    function drawSparkle(sx, sy, baseSz, phase){
+      var sz = baseSz * (0.75 + 0.35 * Math.sin(t*3 + phase));
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.fillStyle = "#ffe97d";
+      ctx.shadowColor = "#ffd700";
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.moveTo(0, -sz); ctx.quadraticCurveTo(0, 0, sz, 0);
+      ctx.quadraticCurveTo(0, 0, 0, sz); ctx.quadraticCurveTo(0, 0, -sz, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -sz);
+      ctx.fill();
+      ctx.restore();
+    }
+    drawSparkle(210, 205, 19, 0);
+    drawSparkle(690, 205, 17, 1.5);
+    drawSparkle(205, 495, 16, 3.0);
+    drawSparkle(695, 490, 20, 4.5);
+
+    // 6. حرف "ش" الذهبي المجسم ثلاثي الأبعاد مع طفو ناعم
+    var floatY = Math.sin(t * 1.8) * 5;
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "900 258px Tahoma, Arial, sans-serif";
+    ctx.fillStyle = "#5c3900";
+    ctx.fillText("ش", cx + 7, cy + 50 + floatY);
+    ctx.fillStyle = "#8c5800";
+    ctx.fillText("ش", cx + 4, cy + 46 + floatY);
+    var letterGold = ctx.createLinearGradient(cx-110, cy-90, cx+110, cy+130);
+    letterGold.addColorStop(0, "#fff9c4");
+    letterGold.addColorStop(0.3, "#ffd700");
+    letterGold.addColorStop(0.65, "#d99b16");
+    letterGold.addColorStop(1, "#fff29c");
+    ctx.shadowColor = "rgba(255, 215, 0, 0.75)";
+    ctx.shadowBlur = 24;
+    ctx.fillStyle = letterGold;
+    ctx.fillText("ش", cx, cy + 42 + floatY);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#fff5b8";
+    ctx.strokeText("ش", cx, cy + 42 + floatY);
+    ctx.restore();
+
+    // 7. الماسات الثلاث المرصّعة بلمعان متناوب
+    function drawDiamond(dx, dy, s, phase){
+      ctx.save();
+      ctx.translate(dx, dy + floatY);
+      ctx.shadowColor = "rgba(186, 230, 253, 0.95)";
+      ctx.shadowBlur = 12 + Math.sin(t*4 + phase)*6;
+      var dg = ctx.createLinearGradient(-s, -s, s, s);
+      dg.addColorStop(0, "#ffffff");
+      dg.addColorStop(0.45, "#bae6fd");
+      dg.addColorStop(1, "#38bdf8");
+      ctx.fillStyle = dg;
+      ctx.beginPath();
+      ctx.moveTo(0, -s); ctx.lineTo(s, 0); ctx.lineTo(0, s); ctx.lineTo(-s, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "#ffd700";
+      ctx.stroke();
+      ctx.restore();
+    }
+    drawDiamond(cx + 38, cy - 92, 21, 0);
+    drawDiamond(cx + 10, cy - 64, 21, 1.2);
+    drawDiamond(cx + 66, cy - 64, 21, 2.4);
+
+    // 8. العنوان الذهبي المجسم "منصة ش" و "عالمك الخاص"
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.font = "900 100px Tahoma, Arial, sans-serif";
+    ctx.fillStyle = "#5c3900";
+    ctx.fillText("منصة ش", cx + 4, 668);
+    ctx.shadowColor = "rgba(255, 215, 0, 0.55)";
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = letterGold;
+    ctx.fillText("منصة ش", cx, 664);
+
+    ctx.shadowBlur = 8;
+    ctx.font = "800 48px Tahoma, Arial, sans-serif";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("عالمك الخاص", cx, 745);
+    ctx.restore();
+
+    // 9. شارة "انضم الآن ✦ قمة التميز" الذهبية المضيئة
+    ctx.save();
+    var bw = 470, bh = 66, bx = (W - bw)/2, by = 805;
+    var pillBg = ctx.createLinearGradient(bx, by, bx + bw, by);
+    pillBg.addColorStop(0, "#b88214");
+    pillBg.addColorStop(0.5, "#ffe675");
+    pillBg.addColorStop(1, "#b88214");
+    ctx.shadowColor = "rgba(255, 215, 0, 0.65)";
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = pillBg;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 33);
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#fff6bd";
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "900 32px Tahoma, Arial, sans-serif";
+    ctx.fillStyle = "#2b1100";
+    ctx.fillText("انضم الآن  ✦  قمة التميز", cx, by + bh/2 + 2);
+    ctx.restore();
+
+    requestAnimationFrame(render);
   }
-  drawDiamond(cx + 38, cy - 92, 22);
-  drawDiamond(cx + 10, cy - 64, 22);
-  drawDiamond(cx + 66, cy - 64, 22);
-
-  // 8. العنوان الذهبي المجسم "منصة ش" و "عالمك الخاص"
-  ctx.save();
-  ctx.textAlign = "center";
-  ctx.font = "900 102px Tahoma, Arial, sans-serif";
-  ctx.fillStyle = "#5c3900";
-  ctx.fillText("منصة ش", cx + 4, 694);
-  ctx.shadowColor = "rgba(255, 215, 0, 0.55)";
-  ctx.shadowBlur = 18;
-  ctx.fillStyle = letterGold;
-  ctx.fillText("منصة ش", cx, 690);
-
-  ctx.shadowBlur = 8;
-  ctx.font = "800 50px Tahoma, Arial, sans-serif";
-  ctx.fillStyle = "#ffffff";
-  ctx.fillText("عالمك الخاص", cx, 775);
-  ctx.restore();
-
-  // 9. شارة "انضم الآن ✦ قمة التميز" الذهبية المضيئة
-  ctx.save();
-  var bw = 470, bh = 68, bx = (W - bw)/2, by = 835;
-  var pillBg = ctx.createLinearGradient(bx, by, bx + bw, by);
-  pillBg.addColorStop(0, "#b88214");
-  pillBg.addColorStop(0.5, "#ffe46b");
-  pillBg.addColorStop(1, "#b88214");
-  ctx.shadowColor = "rgba(255, 215, 0, 0.65)";
-  ctx.shadowBlur = 20;
-  ctx.fillStyle = pillBg;
-  ctx.beginPath();
-  ctx.roundRect(bx, by, bw, bh, 34);
-  ctx.fill();
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = "#fff6bd";
-  ctx.stroke();
-
-  ctx.shadowBlur = 0;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = "900 32px Tahoma, Arial, sans-serif";
-  ctx.fillStyle = "#2b1100";
-  ctx.fillText("انضم الآن  ✦  قمة التميز", cx, by + bh/2 + 2);
-  ctx.restore();
+  render();
 })();
 </script>
 
