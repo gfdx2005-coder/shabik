@@ -172,3 +172,55 @@ def smart_connect(db_path, *args, **kwargs):
     return _orig_connect(db_path, *args, **kwargs)
 
 sqlite3.connect = smart_connect
+
+
+def init_cloud_media_routes(flask_app):
+    import os, base64
+    from flask import Response, request
+    try:
+        with sqlite3.connect("shabik.db") as _c:
+            _c.execute("CREATE TABLE IF NOT EXISTS cloud_files (filename TEXT PRIMARY KEY, mime TEXT, b64 TEXT)")
+            _c.commit()
+    except Exception:
+        pass
+
+    @flask_app.after_request
+    def _auto_backup_uploaded_media(resp):
+        try:
+            if request.method == "POST" and request.files:
+                up_dir = os.path.join("static", "uploads")
+                if os.path.isdir(up_dir):
+                    with sqlite3.connect("shabik.db") as _c:
+                        for fn in os.listdir(up_dir):
+                            fp = os.path.join(up_dir, fn)
+                            if os.path.isfile(fp) and os.path.getsize(fp) <= 18 * 1024 * 1024:
+                                exists = _c.execute("SELECT 1 FROM cloud_files WHERE filename=?", (fn,)).fetchone()
+                                if not exists:
+                                    ext = fn.rsplit(".", 1)[-1].lower() if "." in fn else ""
+                                    mime = "video/mp4" if ext == "mp4" else ("video/webm" if ext == "webm" else ("image/png" if ext == "png" else "image/jpeg"))
+                                    b64 = base64.b64encode(open(fp, "rb").read()).decode("ascii")
+                                    _c.execute("INSERT OR IGNORE INTO cloud_files (filename, mime, b64) VALUES (?, ?, ?)", (fn, mime, b64))
+                        _c.commit()
+        except Exception:
+            pass
+        return resp
+
+    @flask_app.route("/static/uploads/<path:filename>")
+    def _serve_cloud_media(filename):
+        import os, base64
+        from flask import send_from_directory, Response
+        fp = os.path.join("static", "uploads", filename)
+        if os.path.isfile(fp):
+            return send_from_directory(os.path.join("static", "uploads"), filename)
+        try:
+            with sqlite3.connect("shabik.db") as _c:
+                row = _c.execute("SELECT mime, b64 FROM cloud_files WHERE filename=?", (filename,)).fetchone()
+                if row:
+                    raw = base64.b64decode(row["b64"] if isinstance(row, dict) else row[1])
+                    os.makedirs(os.path.join("static", "uploads"), exist_ok=True)
+                    open(fp, "wb").write(raw)
+                    mime = row["mime"] if isinstance(row, dict) else row[0]
+                    return Response(raw, mimetype=mime, headers={"Cache-Control": "public, max-age=31536000"})
+        except Exception:
+            pass
+        return Response(status=404)

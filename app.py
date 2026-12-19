@@ -12,6 +12,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
+db_cloud.init_cloud_media_routes(app)
 os.makedirs('static/uploads/wall', exist_ok=True)
 import subprocess, shutil
 def trim_tiktok_outro(fp):
