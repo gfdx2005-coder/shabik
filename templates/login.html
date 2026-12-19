@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><title>منصة ش • عالمك الخاص</title>
 <style>
 *{box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}
-body{margin:0;padding:12px;min-height:100vh;background:radial-gradient(circle at 50% 22%,#3a1666 0%,#1c0836 58%,#0d021c 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
-.royal-poster-card{width:100%;max-width:430px;border-radius:26px;overflow:hidden;border:2px solid #ffd700;box-shadow:0 14px 40px rgba(0,0,0,.8),0 0 28px rgba(255,215,0,.32);background:#1c0836;margin-bottom:16px}
-.royal-poster-card canvas{width:100%;height:auto;display:block}
-.btns-row{width:100%;max-width:430px;display:flex;gap:12px}
+body{margin:0;padding:10px;height:100dvh;min-height:100vh;overflow:hidden;background:#110322;display:flex;align-items:center;justify-content:center;color:#fff}
+.royal-poster-card{position:relative;width:100%;max-width:450px;height:100%;border-radius:28px;overflow:hidden;border:2px solid #ffd700;box-shadow:0 14px 40px rgba(0,0,0,.85),0 0 30px rgba(255,215,0,.38);background:#1c0836}
+.royal-poster-card canvas{width:100%;height:100%;display:block}
+.btns-row{position:absolute;bottom:34px;left:22px;right:22px;display:flex;gap:12px;z-index:10}
 .rbtn{flex:1;padding:16px 10px;border-radius:18px;font-size:16px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .b-in{background:linear-gradient(135deg,#b88214,#ffe46b,#c98b0e);color:#260f00;border:1.5px solid #fff6bd;box-shadow:0 6px 22px rgba(255,215,0,.42)}
 .b-up{background:rgba(34,12,64,.92);color:#ffe875;border:1.5px solid #ffd700;box-shadow:0 6px 22px rgba(0,0,0,.55)}
@@ -21,13 +21,21 @@ input,select{width:100%;padding:14px;border-radius:14px;background:#110322;borde
 {% if error %}<div class="err">{{ error }}</div>{% endif %}
 <div class="royal-poster-card">
   <canvas id="royalShPoster" width="900" height="1060"></canvas>
+<div class="btns-row">
+  <button type="button" class="rbtn b-in" onclick="document.getElementById('mIn').classList.add('open')">🔑 تسجيل الدخول</button>
+  <button type="button" class="rbtn b-up" onclick="document.getElementById('mUp').classList.add('open')">✨ إنشاء حساب</button>
+</div>
+<div id="mIn" class="mbg" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="mcard"><div class="mhd"><b style="color:#ffd700">🔑 تسجيل الدخول</b><button type="button" class="xbtn" onclick="document.getElementById('mIn').classList.remove('open')">✕ رجوع</button></div>
+  <form method="POST" action="/login"><input type="text" name="pin" placeholder="الاسم المستعار أو رمز PIN" required><input type="password" name="password" placeholder="كلمة المرور" required><button type="submit" class="sub">دخول الآن ✦</button></form></div>
+</div>
 </div>
 <script>
 (function(){
   var c = document.getElementById("royalShPoster");
   if(!c) return;
   var ctx = c.getContext("2d");
-  var W = 900, H = 820, t = 0;
+  var W = 900, H = 1500, t = 0;
 
   function render(){
     t += 0.018;
@@ -58,7 +66,7 @@ input,select{width:100%;padding:14px;border-radius:14px;background:#110322;borde
       ctx.restore();
     }
     drawMandala(820, 120, 190, 1);
-    drawMandala(80, 720, 165, -1);
+    drawMandala(80, 1380, 190, -1);
 
     // 3. الإطار الذهبي المزدوج المتوهج
     var gold = ctx.createLinearGradient(0, 0, W, H);
@@ -84,7 +92,7 @@ input,select{width:100%;padding:14px;border-radius:14px;background:#110322;borde
     ctx.stroke();
 
     // 4. الحلقات المدارية الذهبية المتحركة حول الشعار
-    var cx = W/2, cy = 285;
+    var cx = W/2, cy = 490;
     ctx.save();
     ctx.shadowColor = "rgba(255, 215, 0, 0.85)";
     ctx.shadowBlur = 22;
@@ -204,16 +212,16 @@ input,select{width:100%;padding:14px;border-radius:14px;background:#110322;borde
     ctx.textAlign = "center";
     ctx.font = "900 100px Tahoma, Arial, sans-serif";
     ctx.fillStyle = "#5c3900";
-    ctx.fillText("منصة ش", cx + 4, 568);
+    ctx.fillText("منصة ش", cx + 4, 824);
     ctx.shadowColor = "rgba(255, 215, 0, 0.55)";
     ctx.shadowBlur = 18;
     ctx.fillStyle = letterGold;
-    ctx.fillText("منصة ش", cx, 564);
+    ctx.fillText("منصة ش", cx, 820);
 
     ctx.shadowBlur = 8;
     ctx.font = "800 48px Tahoma, Arial, sans-serif";
     ctx.fillStyle = "#ffffff";
-    ctx.fillText("عالمك الخاص", cx, 638);
+    ctx.fillText("عالمك الخاص", cx, 905);
     ctx.restore();
 
     // 9. شارة "انضم الآن ✦ قمة التميز" الذهبية المضيئة
@@ -246,14 +254,7 @@ input,select{width:100%;padding:14px;border-radius:14px;background:#110322;borde
   render();
 })();
 </script>
-<div class="btns-row">
-  <button type="button" class="rbtn b-in" onclick="document.getElementById('mIn').classList.add('open')">🔑 تسجيل الدخول</button>
-  <button type="button" class="rbtn b-up" onclick="document.getElementById('mUp').classList.add('open')">✨ إنشاء حساب</button>
-</div>
-<div id="mIn" class="mbg" onclick="if(event.target===this)this.classList.remove('open')">
-  <div class="mcard"><div class="mhd"><b style="color:#ffd700">🔑 تسجيل الدخول</b><button type="button" class="xbtn" onclick="document.getElementById('mIn').classList.remove('open')">✕ رجوع</button></div>
-  <form method="POST" action="/login"><input type="text" name="pin" placeholder="الاسم المستعار أو رمز PIN" required><input type="password" name="password" placeholder="كلمة المرور" required><button type="submit" class="sub">دخول الآن ✦</button></form></div>
-</div>
+
 <div id="mUp" class="mbg" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="mcard"><div class="mhd"><b style="color:#ffd700">✨ إنشاء حساب جديد</b><button type="button" class="xbtn" onclick="document.getElementById('mUp').classList.remove('open')">✕ رجوع</button></div>
   <form method="POST" action="/register"><input type="text" name="nickname" placeholder="الاسم المستعار (عادي أو مزخرف)" required><select name="gender"><option value="male">ذكر (♂)</option><option value="female">أنثى (♀)</option></select><input type="password" name="password" placeholder="كلمة المرور" required><button type="submit" class="sub">إنشاء حساب واستلام PIN ✦</button></form></div>
