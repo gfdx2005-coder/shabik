@@ -1496,5 +1496,26 @@ document.addEventListener("DOMContentLoaded", function(){
 
 
 <script>document.addEventListener("click",function(e){if(e.target&&e.target.tagName==="IMG"&&e.target.closest("#wallFeedBox")&&e.target.clientHeight>100){var card=e.target.closest("div[style*='border']")||e.target.parentElement.parentElement;var m=card?card.innerHTML.match(/openShReels\((\d+)\)/):null;if(m&&typeof window.openShReels==="function")window.openShReels(parseInt(m[1]));}});</script>
+<script>
+(function(){
+  function styleOnlyMemories(){
+    document.querySelectorAll("div, button, a").forEach(function(el){
+      var t = el.innerText || "";
+      if(t.includes("ذكرياتي الخاصة") && !t.includes("محفظة") && el.offsetHeight > 35 && el.offsetHeight < 95){
+        el.querySelectorAll("img").forEach(function(im){
+          if(im.offsetWidth >= 22 && im.offsetWidth <= 55){
+            var box = document.createElement("div");
+            box.style.cssText = "width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#3b1768,#160829);border:1.5px solid #ffd700;box-shadow:0 0 12px rgba(255,215,0,0.45),inset 0 0 8px rgba(168,85,247,0.55);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;";
+            box.innerHTML = "💎";
+            im.parentNode.replaceChild(box, im);
+          }
+        });
+      }
+    });
+  }
+  setInterval(styleOnlyMemories, 400);
+  document.addEventListener("DOMContentLoaded", styleOnlyMemories);
+})();
+</script>
 </body>
 </html>
