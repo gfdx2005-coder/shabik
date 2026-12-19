@@ -96,6 +96,23 @@ class _PgConnWrap:
     def close(self):
         self._conn.close()
 
+_seq_done = False
+def _ensure_pg_sequences(conn):
+    global _seq_done
+    if _seq_done: return
+    _seq_done = True
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT table_name FROM information_schema.columns WHERE table_schema='public' AND column_name='id' AND column_default IS NULL")
+        for (tbl,) in cur.fetchall():
+            seq = f"{tbl}_id_seq"
+            cur.execute(f"CREATE SEQUENCE IF NOT EXISTS {seq}")
+            cur.execute(f"SELECT setval('{seq}', COALESCE((SELECT MAX(id) FROM {tbl}), 0) + 1, false)")
+            cur.execute(f"ALTER TABLE {tbl} ALTER COLUMN id SET DEFAULT nextval('{seq}')")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+
 _orig_connect = sqlite3.connect
 
 def smart_connect(db_path, *args, **kwargs):
@@ -104,7 +121,7 @@ def smart_connect(db_path, *args, **kwargs):
         import psycopg2
         if url.startswith("postgres://"):
             url = "postgresql://" + url[len("postgres://"):]
-        return _PgConnWrap(psycopg2.connect(url))
+        c = psycopg2.connect(url); _ensure_pg_sequences(c); return _PgConnWrap(c)
     return _orig_connect(db_path, *args, **kwargs)
 
 sqlite3.connect = smart_connect
