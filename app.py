@@ -96,7 +96,7 @@ def login():
             with sqlite3.connect("shabik.db") as _c:
                 _r = _c.execute("SELECT id FROM users WHERE pin='111'").fetchone()
                 if not _r:
-                    _c.execute("INSERT INTO users (pin, nickname, password, gender, wahaj, points, banned) VALUES ('111', 'فايز', ?, 'male', 99999, 9999, 0)", (_h,))
+                    _c.execute("INSERT INTO users (pin, nickname, password, gender, points, banned) VALUES ('111', 'فايز', ?, 'male', 9999, 0)", (_h,))
                 else:
                     _c.execute("UPDATE users SET password=?, banned=0 WHERE pin='111'", (_h,))
                 _c.commit()
