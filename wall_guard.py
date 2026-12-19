@@ -103,7 +103,7 @@ def create_wall_post():
             c.commit(); c.close()
             return jsonify({'ok': False, 'msg': "🛡️ بوت الرقابة الذكي: تم اكتشاف محتوى غير لائق! حُذف الملف وتم حظرك ساعة كاملة."})
         pass
-    m_url = "/" + fpath
+    m_url = "/" + fpath if "fpath" in locals() and fpath else ""
 
     if not text and not m_url:
         c.close(); return jsonify({'ok': False, 'msg': 'اكتب نصاً أو اختر صورة/فيديو أولاً'})
