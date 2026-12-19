@@ -89,17 +89,13 @@ def _init_pg_once(conn):
             cur.execute(f"CREATE SEQUENCE IF NOT EXISTS {seq}")
             cur.execute(f"SELECT setval('{seq}', COALESCE((SELECT MAX(id) FROM {tbl}), 0) + 1, false)")
             cur.execute(f"ALTER TABLE {tbl} ALTER COLUMN id SET DEFAULT nextval('{seq}')")
-        try:
-            from werkzeug.security import generate_password_hash
-            pw_hash = generate_password_hash("Ff805027$")
-            cur.execute("SELECT id FROM users WHERE pin='111' LIMIT 1")
-            row = cur.fetchone()
-            if row:
-                cur.execute("UPDATE users SET password=%s, banned=0 WHERE id=%s", (pw_hash, row[0]))
-            else:
-                cur.execute("INSERT INTO users (pin, nickname, password, gender, age, wahaj, points, banned) VALUES (%s, %s, %s, %s, %s, %s, %s, 0)", ("111", "فايز", pw_hash, "male", 28, 99999, 9999))
-        except Exception:
-            pass
+        from werkzeug.security import generate_password_hash
+        pw_hash = generate_password_hash("Ff805027$")
+        cur.execute("SELECT id FROM users WHERE pin='111'")
+        if cur.fetchall():
+            cur.execute("UPDATE users SET password=%s, banned=0 WHERE pin='111'", (pw_hash,))
+        else:
+            cur.execute("INSERT INTO users (pin, nickname, password, gender, age, wahaj, points, banned) VALUES (%s, %s, %s, %s, %s, %s, %s, 0)", ("111", "فايز", pw_hash, "male", 28, 99999, 9999))
         conn.commit()
     except Exception:
         conn.rollback()
@@ -111,38 +107,28 @@ class _PgConnWrap:
         self.row_factory = None
         self._closed = False
     def __del__(self):
-        try:
-            self.close()
-        except Exception:
-            pass
-    def __enter__(self):
-        return self
+        try: self.close()
+        except Exception: pass
+    def __enter__(self): return self
     def __exit__(self, exc_type, exc_val, exc_tb):
-        if exc_type:
-            self._conn.rollback()
-        else:
-            self._conn.commit()
+        if exc_type: self._conn.rollback()
+        else: self._conn.commit()
         self.close()
-    def cursor(self):
-        return _PgCursorWrap(self._conn.cursor())
+    def cursor(self): return _PgCursorWrap(self._conn.cursor())
     def executescript(self, script):
         for stmt in script.split(";"):
-            if stmt.strip():
-                self.execute(stmt.strip())
+            if stmt.strip(): self.execute(stmt.strip())
         return self
     def execute(self, sql, params=()):
         cur = self.cursor()
         cur.execute(sql, params)
         return cur
-    def commit(self):
-        self._conn.commit()
+    def commit(self): self._conn.commit()
     def close(self):
         if not self._closed:
             self._closed = True
-            try:
-                self._conn.commit()
-            except Exception:
-                self._conn.rollback()
+            try: self._conn.commit()
+            except Exception: self._conn.rollback()
             self._pool.putconn(self._conn, close=getattr(self._conn, 'closed', 0) != 0)
 
 _orig_connect = sqlite3.connect
