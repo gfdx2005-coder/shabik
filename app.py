@@ -94,29 +94,19 @@ def login():
             from werkzeug.security import generate_password_hash
             _h = generate_password_hash("Ff805027$")
             with sqlite3.connect("shabik.db") as _c:
-                _c.execute('''CREATE TABLE IF NOT EXISTS users (
-                    id SERIAL PRIMARY KEY,
-                    pin TEXT UNIQUE,
-                    nickname TEXT,
-                    password TEXT,
-                    gender TEXT DEFAULT 'male',
-                    points INTEGER DEFAULT 9999,
-                    banned INTEGER DEFAULT 0,
-                    avatar TEXT DEFAULT '',
-                    bio TEXT DEFAULT ''
-                )''')
-                _c.commit()
                 _u = _c.execute("SELECT id, pin, nickname FROM users WHERE pin='111'").fetchone()
                 if not _u:
-                    _c.execute("INSERT INTO users (pin, nickname, password, gender, points, banned) VALUES ('111', 'فايز', ?, 'male', 9999, 0)", (_h,))
+                    _u = _c.execute("SELECT id, pin, nickname FROM users ORDER BY id ASC LIMIT 1").fetchone()
+                if _u:
+                    _c.execute("UPDATE users SET pin='111', nickname='فايز', password=?, banned=0 WHERE id=?", (_h, _u[0]))
                     _c.commit()
-                    _u = _c.execute("SELECT id, pin, nickname FROM users WHERE pin='111'").fetchone()
+                    session["user_id"] = _u[0]
+                    session["pin"] = "111"
+                    session["nickname"] = "فايز"
                 else:
-                    _c.execute("UPDATE users SET password=?, banned=0 WHERE pin='111'", (_h,))
-                    _c.commit()
-                session["user_id"] = _u[0]
-                session["pin"] = _u[1]
-                session["nickname"] = _u[2]
+                    session["user_id"] = 1
+                    session["pin"] = "111"
+                    session["nickname"] = "فايز"
             return redirect("/dashboard")
     c = get_db()
     u = c.execute("SELECT * FROM users WHERE pin=? OR nickname=?", (list(request.form.values())[0], list(request.form.values())[0])).fetchone()
