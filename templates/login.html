@@ -39,6 +39,70 @@ body {
   box-shadow: 0 12px 32px rgba(0,0,0,0.7) !important;
   margin-top: 0 !important;
 }
+
+.login-card, .card, .box, .container > div:not(.royal-poster-card) {
+  width: 100% !important;
+  max-width: 440px !important;
+  background: rgba(26, 9, 49, 0.94) !important;
+  border: 1.5px solid rgba(255, 215, 0, 0.65) !important;
+  border-radius: 24px !important;
+  padding: 20px 18px !important;
+  box-sizing: border-box !important;
+  color: #fff !important;
+}
+.tabs, .tab-btns {
+  display: flex !important;
+  gap: 8px !important;
+  margin-bottom: 16px !important;
+}
+.tabs button, .tab-btns button, .tab {
+  flex: 1 !important;
+  padding: 11px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 215, 0, 0.3) !important;
+  background: #140526 !important;
+  color: #e9d5ff !important;
+  font-weight: 800 !important;
+  font-size: 15px !important;
+  cursor: pointer !important;
+}
+.tabs button.active, .tab.active {
+  background: linear-gradient(90deg, #7e22ce, #9333ea) !important;
+  color: #fff !important;
+  border-color: #ffd700 !important;
+}
+form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+input, select {
+  width: 100% !important;
+  padding: 13px 15px !important;
+  border-radius: 14px !important;
+  background: #120424 !important;
+  border: 1px solid rgba(255, 215, 0, 0.35) !important;
+  color: #fff !important;
+  font-size: 15px !important;
+  box-sizing: border-box !important;
+  text-align: right !important;
+}
+form button[type="submit"], button.btn-primary {
+  width: 100% !important;
+  padding: 14px !important;
+  border-radius: 14px !important;
+  border: none !important;
+  background: linear-gradient(90deg, #9333ea, #ec4899) !important;
+  color: #fff !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  cursor: pointer !important;
+  margin-top: 4px !important;
+}
 </style>
 </head>
 <body>
@@ -260,10 +324,7 @@ body {
 
 <div class="login-box">
     
-  <div style="font-size:30px;font-weight:900;background:linear-gradient(180deg,#fff5ad 0%,#ffd700 55%,#d49400 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 8px rgba(255,215,0,0.45));margin-bottom:4px;">منصة ش</div>
-  <div style="font-size:16px;font-weight:800;color:#ffffff;letter-spacing:0.5px;margin-bottom:10px;">عالمك الخاص</div>
-  <div style="display:inline-block;padding:5px 18px;border-radius:999px;background:linear-gradient(90deg,rgba(255,215,0,0.22),rgba(255,215,0,0.42),rgba(255,215,0,0.22));border:1px solid #ffd700;color:#ffe875;font-size:13px;font-weight:800;box-shadow:0 0 12px rgba(255,215,0,0.3);">انضم الآن ✦ قمة التميز</div>
-</div>
+  
     {% with messages = get_flashed_messages() %}
       {% if messages %}
         {% for msg in messages %}<div class="alert">{{ msg }}</div>{% endfor %}
