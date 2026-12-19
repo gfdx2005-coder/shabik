@@ -76,6 +76,13 @@ def _init_pg_once(conn):
     _init_done = True
     try:
         cur = conn.cursor()
+        for ddl in [
+            "CREATE TABLE IF NOT EXISTS wall_likes (id SERIAL PRIMARY KEY, post_id INTEGER, user_id INTEGER)",
+            "CREATE TABLE IF NOT EXISTS sh_likes (pid INTEGER, uid INTEGER, PRIMARY KEY(pid, uid))",
+            "CREATE TABLE IF NOT EXISTS sh_cmt_likes (cid INTEGER, uid INTEGER, PRIMARY KEY(cid, uid))",
+            "CREATE TABLE IF NOT EXISTS sh_saved_posts (uid INTEGER, pid INTEGER, PRIMARY KEY(uid, pid))"
+        ]:
+            cur.execute(ddl)
         cur.execute("SELECT table_name FROM information_schema.columns WHERE table_schema='public' AND column_name='id' AND column_default IS NULL")
         for (tbl,) in cur.fetchall():
             seq = f"{tbl}_id_seq"
