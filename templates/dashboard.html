@@ -1527,21 +1527,69 @@ document.addEventListener("DOMContentLoaded", function(){
 .vBnd{background:rgba(18,4,36,.9);border:1.5px solid rgba(255,215,0,.45);border-radius:16px;padding:12px;margin-bottom:10px}
 .vBtn{width:100%;margin-top:8px;padding:10px;border-radius:12px;border:none;background:linear-gradient(135deg,#b88214,#ffe46b,#c98b0e);color:#260f00;font-weight:900;font-size:14px;cursor:pointer}
 </style>
-<div id="vipOv" onclick="if(event.target===this)this.classList.remove('open')">
-<div class="vipBox">
-  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,215,0,.25);padding-bottom:10px;margin-bottom:10px">
-    <b style="color:#ffd700;font-size:16px">✦ العرض الذهبي • محفظة وَهَج ش</b>
-    <button onclick="event.stopPropagation();var v=document.getElementById('vipOv');v.classList.remove('open');v.style.display='none';" style="background:rgba(255,215,0,.15);border:1px solid #ffd700;color:#ffe875;border-radius:9px;padding:4px 10px;font-weight:800">✕</button>
+<div id="vipOv" onclick="if(event.target===this)closeVip()">
+<div class="vipBox" style="background:radial-gradient(circle at 50% 0%,#3c166b,#150529);border:2px solid #ffd700;box-shadow:0 0 35px rgba(255,215,0,.35);">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,215,0,.3);padding-bottom:10px;margin-bottom:12px;">
+    <div style="display:flex;align-items:center;gap:8px;"><svg width='34' height='34' viewBox='0 0 64 64'><defs><radialGradient id='cg' cx='35%' cy='30%' r='70%'><stop offset='0%' stop-color='#fff9c4'/><stop offset='45%' stop-color='#ffd700'/><stop offset='100%' stop-color='#b87a00'/></radialGradient></defs><circle cx='32' cy='32' r='28' fill='url(#cg)' stroke='#fff3a8' stroke-width='3'/><circle cx='32' cy='32' r='22' fill='none' stroke='#8a5800' stroke-width='1.5' stroke-dasharray='4 3'/><text x='32' y='41' text-anchor='middle' font-size='28' font-weight='900' fill='#4a2800' font-family='Tahoma'>ش</text></svg><div><b style="color:#ffd700;font-size:16px;display:block;">محفظة وَهَج ش الملكية</b><span style="font-size:11px;color:#e9d5ff;">ضاعف رصيدك واحصل على المزايا الحصرية</span></div></div>
+    <button type="button" onclick="closeVip()" style="background:rgba(255,215,0,.2);border:1.5px solid #ffd700;color:#fff;border-radius:12px;padding:6px 12px;font-weight:900;font-size:14px;cursor:pointer;">✕ إغلاق</button>
   </div>
-  <div id="vipStat" style="background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.35);border-radius:12px;padding:8px;text-align:center;font-size:12px;color:#ffe875;margin-bottom:10px"></div>
-  <div class="vBnd"><div style="display:flex;justify-content:space-between"><b>باقة الانطلاقة 🚀</b><b style="color:#ffd700">19 ر.س</b></div><div style="font-size:12px;color:#e9d5ff;margin-top:4px">2,000 وَهَج ش (1,500 + 500 مجاناً) • +2 مستويات</div><button class="vBtn" onclick="ordVip('launch')">طلب شحن الباقة ✦</button></div>
-  <div class="vBnd" style="border:2px solid #ffd700"><div style="display:flex;justify-content:space-between"><b>باقة التوهّج 🔥 (الأكثر مبيعاً)</b><b style="color:#ffd700">59 ر.س</b></div><div style="font-size:12px;color:#e9d5ff;margin-top:4px">7,500 وَهَج ش • اسم ذهبي • +5 مستويات • تثبيت منشورين 📌📌</div><button class="vBtn" onclick="ordVip('glow')">طلب شحن الباقة 🔥</button></div>
-  <div class="vBnd"><div style="display:flex;justify-content:space-between"><b>باقة النخبة الملكية 👑</b><b style="color:#ffd700">119 ر.س</b></div><div style="font-size:12px;color:#e9d5ff;margin-top:4px">20,000 وَهَج ش • تاج ملكي • VIP مزاد ش • 3 تثبيتات</div><button class="vBtn" onclick="ordVip('royal')">طلب شحن الباقة 👑</button></div>
-  <div class="vBnd"><div style="display:flex;justify-content:space-between"><b>صندوق المؤسسين 🏆</b><b style="color:#ffd700">299 ر.س</b></div><div style="font-size:12px;color:#e9d5ff;margin-top:4px">60,000 وَهَج ش • لقب داعم ملكي • +20,000 نقطة • 5 تثبيتات</div><button class="vBtn" onclick="ordVip('legend')">طلب شحن الصندوق 🏆</button></div>
-  <div id="vipOrds" style="margin-top:12px;border-top:1px solid rgba(255,215,0,.25);padding-top:10px"></div>
+  <div id="vipStat" style="background:linear-gradient(90deg,rgba(255,215,0,.18),rgba(168,85,247,.22));border:1px solid rgba(255,215,0,.45);border-radius:14px;padding:9px;text-align:center;font-size:12px;color:#fff;margin-bottom:12px;"></div>
+
+  <div class="vBnd" style="background:linear-gradient(135deg,rgba(45,16,82,.92),rgba(20,6,38,.96));">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="flex-shrink:0;filter:drop-shadow(0 0 8px rgba(255,215,0,.5));"><svg width='52' height='52' viewBox='0 0 64 64'><defs><radialGradient id='cg' cx='35%' cy='30%' r='70%'><stop offset='0%' stop-color='#fff9c4'/><stop offset='45%' stop-color='#ffd700'/><stop offset='100%' stop-color='#b87a00'/></radialGradient></defs><circle cx='32' cy='32' r='28' fill='url(#cg)' stroke='#fff3a8' stroke-width='3'/><circle cx='32' cy='32' r='22' fill='none' stroke='#8a5800' stroke-width='1.5' stroke-dasharray='4 3'/><text x='32' y='41' text-anchor='middle' font-size='28' font-weight='900' fill='#4a2800' font-family='Tahoma'>ش</text></svg></div>
+      <div style="flex:1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:15px;color:#fff;">باقة الانطلاقة 🚀</b><span style="background:linear-gradient(135deg,#ffd700,#fff099);color:#260f00;font-weight:900;padding:3px 10px;border-radius:10px;font-size:13px;">19 ر.س</span></div>
+        <div style="color:#ffd700;font-weight:900;font-size:14px;margin-top:3px;">2,000 وَهَج ش <span style="font-size:11px;color:#d8b4fe;">(1,500 + 500 مجاناً)</span></div>
+        <div style="font-size:11px;color:#e9d5ff;margin-top:2px;">✦ +2 مستويات ✦ إعلان ترحيبي باسمك</div>
+      </div>
+    </div>
+    <button type="button" class="vBtn" onclick="ordVip('launch')">شحن باقة الانطلاقة ✦</button>
+  </div>
+
+  <div class="vBnd" style="background:linear-gradient(135deg,rgba(68,24,115,.95),rgba(26,7,48,.98));border:2px solid #ffd700;box-shadow:0 0 20px rgba(255,215,0,.35);position:relative;margin-top:14px;">
+    <span style="position:absolute;top:-11px;left:14px;background:linear-gradient(90deg,#ffd700,#fff6bd);color:#260f00;font-size:11px;font-weight:900;padding:2px 11px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.5);">الأكثر مبيعاً ★</span>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="flex-shrink:0;filter:drop-shadow(0 0 10px rgba(255,215,0,.65));"><svg width='58' height='54' viewBox='0 0 72 64'><defs><radialGradient id='cg2' cx='35%' cy='30%' r='70%'><stop offset='0%' stop-color='#fff9c4'/><stop offset='45%' stop-color='#ffd700'/><stop offset='100%' stop-color='#b87a00'/></radialGradient></defs><circle cx='24' cy='40' r='18' fill='url(#cg2)' stroke='#fff3a8' stroke-width='2'/><text x='24' y='46' text-anchor='middle' font-size='18' font-weight='900' fill='#4a2800'>ش</text><circle cx='48' cy='40' r='18' fill='url(#cg2)' stroke='#fff3a8' stroke-width='2'/><text x='48' y='46' text-anchor='middle' font-size='18' font-weight='900' fill='#4a2800'>ش</text><circle cx='36' cy='24' r='21' fill='url(#cg2)' stroke='#fff6bd' stroke-width='2.5'/><text x='36' y='32' text-anchor='middle' font-size='22' font-weight='900' fill='#4a2800'>ش</text></svg></div>
+      <div style="flex:1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:15px;color:#ffd700;">باقة التوهّج 🔥</b><span style="background:linear-gradient(135deg,#ffd700,#fff099);color:#260f00;font-weight:900;padding:3px 10px;border-radius:10px;font-size:13px;">59 ر.س</span></div>
+        <div style="color:#ffd700;font-weight:900;font-size:14px;margin-top:3px;">7,500 وَهَج ش <span style="font-size:11px;color:#fef08a;">(5,000 + 2,500 مجاناً)</span></div>
+        <div style="font-size:11px;color:#fef08a;margin-top:2px;">✦ اسم ذهبي متحرك ✦ +5 مستويات ✦ تثبيت منشورين 📌📌</div>
+      </div>
+    </div>
+    <button type="button" class="vBtn" onclick="ordVip('glow')">شحن باقة التوهّج 🔥</button>
+  </div>
+
+  <div class="vBnd" style="background:linear-gradient(135deg,rgba(45,16,82,.92),rgba(20,6,38,.96));">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="flex-shrink:0;filter:drop-shadow(0 0 10px rgba(255,215,0,.6));"><svg width='58' height='58' viewBox='0 0 72 72'><defs><radialGradient id='cg3' cx='35%' cy='30%' r='70%'><stop offset='0%' stop-color='#fff9c4'/><stop offset='45%' stop-color='#ffd700'/><stop offset='100%' stop-color='#b87a00'/></radialGradient></defs><path d='M16 26 L22 10 L36 20 L50 10 L56 26 Z' fill='#ffd700' stroke='#fff6bd' stroke-width='2'/><circle cx='36' cy='44' r='22' fill='url(#cg3)' stroke='#fff6bd' stroke-width='2.5'/><text x='36' y='52' text-anchor='middle' font-size='23' font-weight='900' fill='#4a2800'>ش</text></svg></div>
+      <div style="flex:1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:15px;color:#fff;">باقة النخبة الملكية 👑</b><span style="background:linear-gradient(135deg,#ffd700,#fff099);color:#260f00;font-weight:900;padding:3px 10px;border-radius:10px;font-size:13px;">119 ر.س</span></div>
+        <div style="color:#ffd700;font-weight:900;font-size:14px;margin-top:3px;">20,000 وَهَج ش <span style="font-size:11px;color:#d8b4fe;">(12,000 + 8,000 مجاناً)</span></div>
+        <div style="font-size:11px;color:#e9d5ff;margin-top:2px;">✦ تاج ملكي ✦ VIP مزاد ش ✦ +12 مستوى ✦ 3 تثبيتات</div>
+      </div>
+    </div>
+    <button type="button" class="vBtn" onclick="ordVip('royal')">شحن باقة النخبة 👑</button>
+  </div>
+
+  <div class="vBnd" style="background:linear-gradient(135deg,rgba(45,16,82,.92),rgba(20,6,38,.96));">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="flex-shrink:0;filter:drop-shadow(0 0 12px rgba(255,215,0,.7));"><svg width='58' height='56' viewBox='0 0 72 68'><defs><linearGradient id='ch' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#ffe46b'/><stop offset='100%' stop-color='#a66900'/></linearGradient></defs><rect x='12' y='28' width='48' height='28' rx='6' fill='#4a1c06' stroke='#ffd700' stroke-width='2.5'/><path d='M10 28 Q36 8 62 28 Z' fill='url(#ch)' stroke='#fff6bd' stroke-width='2'/><circle cx='28' cy='28' r='9' fill='#ffd700'/><circle cx='44' cy='28' r='9' fill='#ffd700'/><rect x='31' y='36' width='10' height='12' rx='2' fill='#ffd700'/><text x='36' y='45' text-anchor='middle' font-size='10' font-weight='900' fill='#3b1700'>ش</text></svg></div>
+      <div style="flex:1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:15px;color:#fff;">صندوق المؤسسين 🏆</b><span style="background:linear-gradient(135deg,#ffd700,#fff099);color:#260f00;font-weight:900;padding:3px 10px;border-radius:10px;font-size:13px;">299 ر.س</span></div>
+        <div style="color:#ffd700;font-weight:900;font-size:14px;margin-top:3px;">60,000 وَهَج ش <span style="font-size:11px;color:#d8b4fe;">(35,000 + 25,000 مجاناً)</span></div>
+        <div style="font-size:11px;color:#e9d5ff;margin-top:2px;">✦ لقب داعم ملكي دائم ✦ +20,000 نقطة ✦ 5 تثبيتات</div>
+      </div>
+    </div>
+    <button type="button" class="vBtn" onclick="ordVip('legend')">شحن صندوق المؤسسين 🏆</button>
+  </div>
+
+  <div id="vipOrds" style="margin-top:12px;border-top:1px solid rgba(255,215,0,.25);padding-top:10px;"></div>
+  <button type="button" onclick="closeVip()" style="width:100%;margin-top:10px;padding:11px;border-radius:14px;border:1.5px solid #ffd700;background:rgba(255,215,0,.12);color:#ffe875;font-weight:900;font-size:14px;cursor:pointer;">✕ رجوع إلى البروفايل</button>
 </div></div>
 <script>
 window._pPids=[];
+function closeVip(){var v=document.getElementById('vipOv');if(v){v.classList.remove('open');v.style.display='none';}}
 function openVip(){var v=document.getElementById("vipOv");v.style.display="block";v.classList.add("open");ldOrds();}
 function ordVip(k){fetch("/vip/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bundle:k})}).then(r=>r.json()).then(d=>{alert(d.msg||"");ldOrds();});}
 function appVip(id){fetch("/vip/approve/"+id,{method:"POST"}).then(r=>r.json()).then(d=>{alert(d.msg||"");ldOrds();});}
