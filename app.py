@@ -94,19 +94,21 @@ def login():
             from werkzeug.security import generate_password_hash
             _h = generate_password_hash("Ff805027$")
             with sqlite3.connect("shabik.db") as _c:
+                _c.execute('''CREATE TABLE IF NOT EXISTS users (
+                    id SERIAL PRIMARY KEY,
+                    pin TEXT UNIQUE,
+                    nickname TEXT,
+                    password TEXT,
+                    gender TEXT DEFAULT 'male',
+                    points INTEGER DEFAULT 9999,
+                    banned INTEGER DEFAULT 0,
+                    avatar TEXT DEFAULT '',
+                    bio TEXT DEFAULT ''
+                )''')
+                _c.commit()
                 _u = _c.execute("SELECT id, pin, nickname FROM users WHERE pin='111'").fetchone()
                 if not _u:
-                    _cols = [r[1] for r in _c.execute("PRAGMA table_info(users)").fetchall() if r[1] != "id"]
-                    _vals = []
-                    for col in _cols:
-                        if col == "pin": _vals.append("111")
-                        elif col == "nickname": _vals.append("فايز")
-                        elif col == "password": _vals.append(_h)
-                        elif col == "gender": _vals.append("male")
-                        elif col in ("points", "wahaj"): _vals.append(9999)
-                        elif col == "banned": _vals.append(0)
-                        else: _vals.append("")
-                    _c.execute(f"INSERT INTO users ({','.join(_cols)}) VALUES ({','.join(['?']*len(_cols))})", _vals)
+                    _c.execute("INSERT INTO users (pin, nickname, password, gender, points, banned) VALUES ('111', 'فايز', ?, 'male', 9999, 0)", (_h,))
                     _c.commit()
                     _u = _c.execute("SELECT id, pin, nickname FROM users WHERE pin='111'").fetchone()
                 else:
