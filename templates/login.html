@@ -5,39 +5,261 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ش - تسجيل الدخول</title>
     <style>
-        body { font-family: Tahoma, Arial, sans-serif; background: radial-gradient(circle at top, #1f1135, #090a14); color: #fff; margin: 0; height: 100vh; display: flex; justify-content: center; align-items: center; }
-        .login-box { background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 18px; width: 90%; max-width: 380px; padding: 25px; text-align: center; box-shadow: 0 12px 35px rgba(0,0,0,0.6); }
-        .emblem { width: 100px; height: 100px; margin: 0 auto 15px; border-radius: 50%; background: linear-gradient(135deg, #ff2a85, #7928ca, #ffbe0b); display: flex; justify-content: center; align-items: center; font-size: 52px; font-weight: bold; color: #fff; box-shadow: 0 0 30px rgba(255, 42, 133, 0.7); border: 3px solid rgba(255,255,255,0.5); }
-        .tabs { display: flex; background: rgba(0,0,0,0.35); border-radius: 8px; margin-bottom: 15px; overflow: hidden; }
-        .tab { flex: 1; padding: 10px; cursor: pointer; font-weight: bold; font-size: 14px; }
-        .tab.active { background: #7928ca; color: #fff; }
-        input, select { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.65); color: #fff; box-sizing: border-box; font-size: 14px; }
-        button { width: 100%; padding: 12px; margin-top: 10px; border: none; border-radius: 8px; background: linear-gradient(90deg, #7928ca, #ff2a85); color: #fff; font-weight: bold; font-size: 15px; cursor: pointer; }
-        .alert { background: #ffbe0b; color: #000; padding: 8px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; font-weight: bold; }
-        .hidden { display: none; }
-    </style>
-<style>
 body {
-  background: radial-gradient(circle at 50% 25%, #3a1666 0%, #1d0936 55%, #0f031f 100%) !important;
+  background: radial-gradient(circle at 50% 25%, #381563 0%, #1c0836 58%, #0e021d 100%) !important;
+  margin: 0 !important;
+  padding: 12px !important;
   min-height: 100vh !important;
-  padding: 18px 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
 }
-.royal-frame {
-  border: 2px solid #ffd700 !important;
-  border-radius: 28px !important;
-  background: linear-gradient(180deg, rgba(46,16,84,0.88) 0%, rgba(20,6,38,0.94) 100%) !important;
-  box-shadow: 0 0 30px rgba(255,215,0,0.28), inset 0 0 18px rgba(255,215,0,0.18) !important;
+.royal-poster-card {
+  width: 100%;
+  max-width: 440px;
+  border-radius: 26px;
+  overflow: hidden;
+  border: 2px solid #ffd700;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.8), 0 0 28px rgba(255,215,0,0.35);
+  background: #1c0836;
+  margin-bottom: 12px;
+}
+.royal-poster-card canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.login-card, .card, form {
+  width: 100% !important;
+  max-width: 440px !important;
+  background: rgba(26, 9, 49, 0.94) !important;
+  border: 1.5px solid rgba(255, 215, 0, 0.7) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.7) !important;
+  margin-top: 0 !important;
 }
 </style>
 </head>
 <body>
+<div class="royal-poster-card">
+  <canvas id="royalShPoster" width="900" height="1060"></canvas>
+</div>
+<script>
+(function(){
+  var c = document.getElementById("royalShPoster");
+  if(!c) return;
+  var ctx = c.getContext("2d");
+  var W = 900, H = 1060;
+
+  // 1. الخلفية البنفسجية الملكية المتدرجة
+  var bg = ctx.createRadialGradient(W/2, 370, 40, W/2, 450, 680);
+  bg.addColorStop(0, "#431a75");
+  bg.addColorStop(0.55, "#230b42");
+  bg.addColorStop(1, "#120424");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. نقوش هندسية إسلامية خفيفة في الزوايا
+  function drawMandala(cx, cy, r){
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = "rgba(255, 215, 0, 0.08)";
+    ctx.lineWidth = 2;
+    for(var i=0; i<16; i++){
+      ctx.rotate(Math.PI / 8);
+      ctx.strokeRect(-r/2, -r/2, r, r);
+      ctx.beginPath();
+      ctx.arc(0, 0, r*0.72, 0, Math.PI*2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  drawMandala(820, 120, 190);
+  drawMandala(80, 940, 190);
+
+  // 3. الإطار الذهبي المزدوج المتوهج
+  var gold = ctx.createLinearGradient(0, 0, W, H);
+  gold.addColorStop(0, "#fff3ad");
+  gold.addColorStop(0.35, "#ffd700");
+  gold.addColorStop(0.7, "#c98b0e");
+  gold.addColorStop(1, "#fff099");
+
+  ctx.save();
+  ctx.shadowColor = "rgba(255, 215, 0, 0.65)";
+  ctx.shadowBlur = 18;
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.roundRect(36, 36, W-72, H-72, 42);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = "rgba(255, 215, 0, 0.35)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(50, 50, W-100, H-100, 34);
+  ctx.stroke();
+
+  // 4. الحلقات المدارية الذهبية المتقاطعة حول الشعار
+  var cx = W/2, cy = 365;
+  ctx.save();
+  ctx.shadowColor = "rgba(255, 215, 0, 0.85)";
+  ctx.shadowBlur = 22;
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 210, 0, Math.PI*2);
+  ctx.stroke();
+
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 186, 0, Math.PI*2);
+  ctx.stroke();
+
+  // حلقتان مائلتان متقاطعتان
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.32);
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 245, 165, 0, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.rotate(0.64);
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 238, 155, 0, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.restore();
+  ctx.restore();
+
+  // 5. النجوم والكرات الذهبية المتلألئة حول الحلقات
+  var orbs = [[242,275,9],[658,455,9],[265,480,6],[635,245,7],[450,152,7]];
+  orbs.forEach(function(o){
+    ctx.save();
+    ctx.shadowColor = "#fff6b3";
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = "#fff4ad";
+    ctx.beginPath();
+    ctx.arc(o[0], o[1], o[2], 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  });
+  function drawSparkle(sx, sy, sz){
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.fillStyle = "#ffe97d";
+    ctx.shadowColor = "#ffd700";
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(0, -sz); ctx.quadraticCurveTo(0, 0, sz, 0);
+    ctx.quadraticCurveTo(0, 0, 0, sz); ctx.quadraticCurveTo(0, 0, -sz, 0);
+    ctx.quadraticCurveTo(0, 0, 0, -sz);
+    ctx.fill();
+    ctx.restore();
+  }
+  drawSparkle(215, 220, 18);
+  drawSparkle(685, 215, 16);
+  drawSparkle(210, 515, 15);
+  drawSparkle(690, 505, 19);
+  drawSparkle(325, 165, 12);
+  drawSparkle(580, 550, 13);
+
+  // 6. حرف "ش" الذهبي المجسم ثلاثي الأبعاد في المنتصف
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 265px Tahoma, Arial, sans-serif";
+  // ظل ثلاثي الأبعاد عميق
+  ctx.fillStyle = "#5c3900";
+  ctx.fillText("ش", cx + 7, cy + 52);
+  ctx.fillStyle = "#8c5800";
+  ctx.fillText("ش", cx + 4, cy + 48);
+  // الوجه الذهبي اللامع
+  var letterGold = ctx.createLinearGradient(cx-110, cy-90, cx+110, cy+130);
+  letterGold.addColorStop(0, "#fff9c4");
+  letterGold.addColorStop(0.3, "#ffd700");
+  letterGold.addColorStop(0.65, "#d99b16");
+  letterGold.addColorStop(1, "#fff29c");
+  ctx.shadowColor = "rgba(255, 215, 0, 0.7)";
+  ctx.shadowBlur = 24;
+  ctx.fillStyle = letterGold;
+  ctx.fillText("ش", cx, cy + 44);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#fff5b8";
+  ctx.strokeText("ش", cx, cy + 44);
+  ctx.restore();
+
+  // 7. الماسات الثلاث المرصّعة بإطار ذهبي فوق حرف ش
+  function drawDiamond(dx, dy, s){
+    ctx.save();
+    ctx.translate(dx, dy);
+    ctx.shadowColor = "rgba(186, 230, 253, 0.95)";
+    ctx.shadowBlur = 14;
+    var dg = ctx.createLinearGradient(-s, -s, s, s);
+    dg.addColorStop(0, "#ffffff");
+    dg.addColorStop(0.45, "#bae6fd");
+    dg.addColorStop(1, "#38bdf8");
+    ctx.fillStyle = dg;
+    ctx.beginPath();
+    ctx.moveTo(0, -s); ctx.lineTo(s, 0); ctx.lineTo(0, s); ctx.lineTo(-s, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "#ffd700";
+    ctx.stroke();
+    ctx.restore();
+  }
+  drawDiamond(cx + 38, cy - 92, 22);
+  drawDiamond(cx + 10, cy - 64, 22);
+  drawDiamond(cx + 66, cy - 64, 22);
+
+  // 8. العنوان الذهبي المجسم "منصة ش" و "عالمك الخاص"
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = "900 102px Tahoma, Arial, sans-serif";
+  ctx.fillStyle = "#5c3900";
+  ctx.fillText("منصة ش", cx + 4, 694);
+  ctx.shadowColor = "rgba(255, 215, 0, 0.55)";
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = letterGold;
+  ctx.fillText("منصة ش", cx, 690);
+
+  ctx.shadowBlur = 8;
+  ctx.font = "800 50px Tahoma, Arial, sans-serif";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("عالمك الخاص", cx, 775);
+  ctx.restore();
+
+  // 9. شارة "انضم الآن ✦ قمة التميز" الذهبية المضيئة
+  ctx.save();
+  var bw = 470, bh = 68, bx = (W - bw)/2, by = 835;
+  var pillBg = ctx.createLinearGradient(bx, by, bx + bw, by);
+  pillBg.addColorStop(0, "#b88214");
+  pillBg.addColorStop(0.5, "#ffe46b");
+  pillBg.addColorStop(1, "#b88214");
+  ctx.shadowColor = "rgba(255, 215, 0, 0.65)";
+  ctx.shadowBlur = 20;
+  ctx.fillStyle = pillBg;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, bh, 34);
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "#fff6bd";
+  ctx.stroke();
+
+  ctx.shadowBlur = 0;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 32px Tahoma, Arial, sans-serif";
+  ctx.fillStyle = "#2b1100";
+  ctx.fillText("انضم الآن  ✦  قمة التميز", cx, by + bh/2 + 2);
+  ctx.restore();
+})();
+</script>
+
 <div class="login-box">
-    <div style="text-align:center;margin:6px auto 16px auto;">
-  <div style="position:relative;width:136px;height:136px;margin:0 auto 12px auto;border-radius:50%;border:2.5px solid #ffd700;box-shadow:0 0 24px rgba(255,215,0,0.55),inset 0 0 16px rgba(255,215,0,0.3);background:radial-gradient(circle at 35% 30%,#4c1d85,#1b0734);display:flex;flex-direction:column;align-items:center;justify-content:center;">
-    <div style="position:absolute;inset:-8px;border-radius:50%;border:1px dashed rgba(255,215,0,0.65);"></div>
-    <div style="font-size:13px;letter-spacing:2px;margin-bottom:-4px;filter:drop-shadow(0 0 6px #7dd3fc);">💎💎💎</div>
-    <div style="font-size:66px;font-weight:900;line-height:1.05;background:linear-gradient(180deg,#fff6b3 0%,#ffd700 50%,#c98a00 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 10px rgba(255,215,0,0.65));">ش</div>
-  </div>
+    
   <div style="font-size:30px;font-weight:900;background:linear-gradient(180deg,#fff5ad 0%,#ffd700 55%,#d49400 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 8px rgba(255,215,0,0.45));margin-bottom:4px;">منصة ش</div>
   <div style="font-size:16px;font-weight:800;color:#ffffff;letter-spacing:0.5px;margin-bottom:10px;">عالمك الخاص</div>
   <div style="display:inline-block;padding:5px 18px;border-radius:999px;background:linear-gradient(90deg,rgba(255,215,0,0.22),rgba(255,215,0,0.42),rgba(255,215,0,0.22));border:1px solid #ffd700;color:#ffe875;font-size:13px;font-weight:800;box-shadow:0 0 12px rgba(255,215,0,0.3);">انضم الآن ✦ قمة التميز</div>
