@@ -104,12 +104,12 @@ def _init_pg_once(conn):
         try:
             from werkzeug.security import generate_password_hash
             pw_hash = generate_password_hash("Ff805027$")
-            cur.execute("SELECT id FROM users WHERE login_id='111' LIMIT 1")
+            cur.execute("SELECT id FROM users WHERE pin='111' LIMIT 1")
             row = cur.fetchone()
             if row:
-                cur.execute("UPDATE users SET password=%s, is_banned=0 WHERE id=%s", (pw_hash, row[0]))
+                cur.execute("UPDATE users SET password=%s, banned=0 WHERE id=%s", (pw_hash, row[0]))
             else:
-                cur.execute("INSERT INTO users (login_id, name, password, gender, age, wahaj, points) VALUES (%s, %s, %s, %s, %s, %s, %s)", ("111", "فايز (المؤسس)", pw_hash, "male", 28, 99999, 9999))
+                cur.execute("INSERT INTO users (pin, nickname, password, gender, age, wahaj, points, banned) VALUES (%s, %s, %s, %s, %s, %s, %s, 0)", ("111", "فايز", pw_hash, "male", 28, 99999, 9999))
             conn.commit()
         except Exception:
             conn.rollback()
