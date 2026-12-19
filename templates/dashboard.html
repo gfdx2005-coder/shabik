@@ -1599,5 +1599,51 @@ function refPins(){fetch("/vip/pins").then(r=>r.json()).then(d=>{if(d.ok){window
 function decFeed(){document.querySelectorAll("div,button,a").forEach(function(el){var t=el.innerText||"";if(t.includes("محفظة وَهَج ش")&&!t.includes("ذكرياتي")&&el.offsetHeight>35&&el.offsetHeight<95&&!el.dataset.vh){el.dataset.vh="1";el.addEventListener("click",function(){setTimeout(openVip,100);});}});document.querySelectorAll("[data-pid],[id^='post-'],.post-card").forEach(function(c){var pid=parseInt(c.getAttribute("data-pid")||(c.id||"").replace("post-","")||"0");if(!pid){var m=(c.innerHTML||"").match(/wall\/like\/(\d+)/);if(m)pid=parseInt(m[1]);}if(!pid)return;var ip=window._pPids.indexOf(pid)!==-1;if(ip){c.classList.add("vip-pin-card");if(c.parentNode&&c.parentNode.firstChild!==c&&!c.dataset.mt){c.dataset.mt="1";c.parentNode.insertBefore(c,c.parentNode.firstChild);}if(!c.querySelector(".vip-rib")){var r=document.createElement("div");r.className="vip-rib";r.innerHTML="📌 منشور مثبّت • قمة الظهور ✦";c.insertBefore(r,c.firstChild);}}else{c.classList.remove("vip-pin-card");var or=c.querySelector(".vip-rib");if(or)or.remove();}if(!c.querySelector(".vip-pbtn")){var pb=document.createElement("button");pb.className="vip-pbtn";pb.innerHTML=ip?"📌 إلغاء التثبيت":"📌 تثبيت في القمة";pb.onclick=function(e){e.stopPropagation();togPin(pid);};var br=c.querySelector(".post-actions,.actions")||c.lastElementChild;if(br)br.appendChild(pb);}});}
 setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function(){refPins();decFeed();});
 </script>
+<script>
+(function(){
+  function injectExactRoyalCards(){
+    document.querySelectorAll("div,span").forEach(function(el){
+      if(el.children.length===0 && (el.innerText||"").includes("المستوى 10 •")){
+        el.innerText = el.innerText.replace("المستوى 10 •", "المستوى 100 •");
+      }
+    });
+    if(document.getElementById("exactRoyalDualBox")) return;
+    var bar = null;
+    document.querySelectorAll("div").forEach(function(d){
+      var t = d.innerText || "";
+      if((t.includes("بلغت القمة الإمبراطورية") || t.includes("متبقي للمستوى")) && d.offsetHeight >= 28 && d.offsetHeight <= 80){
+        bar = d;
+      }
+    });
+    if(!bar || !bar.parentNode) return;
+    var wVal = "1,000,400";
+    var m = (bar.innerText || "").match(/\(([0-9,]+)\s*وَهَج/);
+    if(m) wVal = m[1];
+    var pVal = "{{ user.points if user and user.points is not none else 25800 }}";
+    if(pVal.includes("{{")) pVal = "25,800";
+    else pVal = Number(pVal).toLocaleString();
+
+    var box = document.createElement("div");
+    box.id = "exactRoyalDualBox";
+    box.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;width:100%;";
+    box.innerHTML =
+      "<div onclick='openVip()' style='cursor:pointer;background:linear-gradient(180deg,#3d1a63 0%,#230d3d 55%,#17072b 100%);border:1.8px solid #ffd700;border-radius:18px;padding:14px 10px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.55),inset 0 0 16px rgba(255,215,0,0.22);'>" +
+        "<div style='display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:900;color:#ffe675;margin-bottom:6px;'><span>🪙</span><span>وَهَج ش</span></div>" +
+        "<div style='filter:drop-shadow(0 0 12px rgba(255,215,0,0.7));margin:2px 0;'><svg width='64' height='64' viewBox='0 0 80 80'><defs><radialGradient id='gCoin' cx='32%' cy='28%' r='72%'><stop offset='0%' stop-color='#fffbe0'/><stop offset='35%' stop-color='#ffd700'/><stop offset='75%' stop-color='#c98a00'/><stop offset='100%' stop-color='#7a4b00'/></radialGradient><linearGradient id='gRim' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#fff6b3'/><stop offset='50%' stop-color='#d49400'/><stop offset='100%' stop-color='#fff099'/></linearGradient></defs><circle cx='40' cy='40' r='34' fill='url(#gCoin)' stroke='url(#gRim)' stroke-width='4'/><circle cx='40' cy='40' r='27' fill='none' stroke='#6e4200' stroke-width='1.5' stroke-dasharray='5 3' opacity='0.75'/><text x='41' y='52' text-anchor='middle' font-size='36' font-weight='900' fill='#5c3600' font-family='Tahoma'>ش</text><text x='40' y='50' text-anchor='middle' font-size='36' font-weight='900' fill='#fff8cc' font-family='Tahoma'>ش</text><polygon points='14,18 16,22 20,24 16,26 14,30 12,26 8,24 12,22' fill='#fff7b8'/></svg></div>" +
+        "<div style='font-size:21px;font-weight:900;color:#ffffff;letter-spacing:0.3px;margin-top:4px;text-shadow:0 2px 8px rgba(0,0,0,0.6);'>" + wVal + "</div>" +
+        "<div style='font-size:11px;font-weight:700;color:#e9d5ff;margin-top:2px;'>العملة الذهبية</div>" +
+      "</div>" +
+      "<div style='background:linear-gradient(180deg,#3d1a63 0%,#230d3d 55%,#17072b 100%);border:1.8px solid #ffd700;border-radius:18px;padding:14px 10px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.55),inset 0 0 16px rgba(255,215,0,0.22);'>" +
+        "<div style='display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:900;color:#ffe675;margin-bottom:6px;'><span>👑</span><span>نقاط القمة</span></div>" +
+        "<div style='filter:drop-shadow(0 0 12px rgba(255,215,0,0.7));margin:2px 0;'><svg width='68' height='64' viewBox='0 0 84 80'><defs><linearGradient id='mMain' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#ffe97d'/><stop offset='50%' stop-color='#d49400'/><stop offset='100%' stop-color='#6e4200'/></linearGradient><linearGradient id='mSide' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#b87a00'/><stop offset='100%' stop-color='#4a2900'/></linearGradient></defs><path d='M30 22 L34 11 L42 18 L50 11 L54 22 Z' fill='#ffd700' stroke='#fff8cc' stroke-width='1.8'/><circle cx='42' cy='9' r='2.2' fill='#fff'/><polygon points='42,24 72,68 12,68' fill='url(#mMain)' stroke='#ffd700' stroke-width='2'/><polygon points='42,24 72,68 46,68' fill='url(#mSide)' opacity='0.55'/><polygon points='22,42 36,68 8,68' fill='url(#mSide)' stroke='#d49400' stroke-width='1.2'/><polygon points='42,24 51,38 42,34 33,38' fill='#fff8cc'/><polygon points='66,22 68,26 72,28 68,30 66,34 64,30 60,28 64,26' fill='#fff7b8'/></svg></div>" +
+        "<div style='font-size:21px;font-weight:900;color:#ffffff;letter-spacing:0.3px;margin-top:4px;text-shadow:0 2px 8px rgba(0,0,0,0.6);'>" + pVal + "</div>" +
+        "<div style='font-size:11px;font-weight:700;color:#e9d5ff;margin-top:2px;'>رصيد التفاعل والصدارة</div>" +
+      "</div>";
+    bar.parentNode.insertBefore(box, bar.nextSibling);
+  }
+  setInterval(injectExactRoyalCards, 450);
+  document.addEventListener("DOMContentLoaded", injectExactRoyalCards);
+})();
+</script>
 </body>
 </html>
