@@ -1,12 +1,23 @@
 import os, sqlite3, re
 
+class _DualRow(dict):
+    def __init__(self, cols, vals):
+        super().__init__(zip(cols, vals))
+        self._vals = tuple(vals)
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return self._vals[key]
+        return super().__getitem__(key)
+
 class _PgCursorWrap:
     def __init__(self, cur):
         self._cur = cur
         self.lastrowid = None
+        self._rows = []
     def execute(self, sql, params=()):
         s = sql.strip()
         up = s.upper()
+        is_insert = up.startswith("INSERT")
         if "SQLITE_MASTER" in up:
             s = "SELECT table_name AS name FROM information_schema.tables WHERE table_schema='public'"
             params = ()
@@ -16,26 +27,62 @@ class _PgCursorWrap:
             s = "SELECT ordinal_position-1 AS cid, column_name AS name, data_type AS type, 0 AS notnull, column_default AS dflt_value, 0 AS pk FROM information_schema.columns WHERE table_name=%s"
             params = (tname,)
         else:
-            s = re.sub(r"INTEGER\s+PRIMARY\s+KEY\s+AUTOINCREMENT", "SERIAL PRIMARY KEY", s, flags=re.I)
+            if "CREATE TABLE" in up:
+                s = re.sub(r"\bid\s+INTEGER\s+PRIMARY\s+KEY(\s+AUTOINCREMENT)?", "id SERIAL PRIMARY KEY", s, flags=re.I)
+                s = re.sub(r"\bAUTOINCREMENT\b", "", s, flags=re.I)
+                s = re.sub(r"\bDATETIME\b", "TIMESTAMP", s, flags=re.I)
             s = re.sub(r"INSERT\s+OR\s+IGNORE\s+INTO", "INSERT INTO", s, flags=re.I)
             s = re.sub(r"INSERT\s+OR\s+REPLACE\s+INTO", "INSERT INTO", s, flags=re.I)
             s = s.replace("?", "%s")
-            if "INSERT OR IGNORE" in sql.upper() and "ON CONFLICT" not in up:
+            if "INSERT OR IGNORE" in up and "ON CONFLICT" not in up:
                 s += " ON CONFLICT DO NOTHING"
-        self._cur.execute(s, params or ())
+            if is_insert and "RETURNING" not in up and "ON CONFLICT" not in up:
+                s += " RETURNING id"
+        try:
+            self._cur.execute(s, params or ())
+        except Exception as e:
+            if is_insert and "RETURNING id" in s:
+                self._cur.connection.rollback()
+                s2 = s.replace(" RETURNING id", "")
+                self._cur.execute(s2, params or ())
+            else:
+                raise e
+        if self._cur.description:
+            cols = [d[0] for d in self._cur.description]
+            raw = self._cur.fetchall()
+            self._rows = [_DualRow(cols, r) for r in raw]
+            if is_insert and self._rows:
+                try:
+                    self.lastrowid = self._rows[0][0]
+                except Exception:
+                    pass
+        else:
+            self._rows = []
         return self
     def fetchone(self):
-        return self._cur.fetchone()
+        return self._rows[0] if self._rows else None
     def fetchall(self):
-        return self._cur.fetchall()
+        return self._rows
 
 class _PgConnWrap:
     def __init__(self, conn):
         self._conn = conn
         self.row_factory = None
+    def __enter__(self):
+        return self
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if exc_type:
+            self._conn.rollback()
+        else:
+            self._conn.commit()
+        self._conn.close()
     def cursor(self):
-        import psycopg2.extras
-        return _PgCursorWrap(self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor))
+        return _PgCursorWrap(self._conn.cursor())
+    def executescript(self, script):
+        for stmt in script.split(";"):
+            if stmt.strip():
+                self.execute(stmt.strip())
+        return self
     def execute(self, sql, params=()):
         cur = self.cursor()
         cur.execute(sql, params)
