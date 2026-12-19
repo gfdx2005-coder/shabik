@@ -36,6 +36,7 @@ class _PgCursorWrap:
             s = re.sub(r"INSERT\s+OR\s+REPLACE\s+INTO", "INSERT INTO", s, flags=re.I)
             s = re.sub(r"\bIFNULL\s*\(", "COALESCE(", s, flags=re.I)
             s = re.sub(r"datetime\s*\(\s*'now'\s*\)", "CURRENT_TIMESTAMP", s, flags=re.I)
+            s = re.sub(r"last_insert_rowid\s*\(\s*\)", "LASTVAL()", s, flags=re.I)
             s = s.replace("?", "%s")
             if is_ignore and "ON CONFLICT" not in s.upper():
                 s += " ON CONFLICT DO NOTHING"
