@@ -1531,7 +1531,7 @@ document.addEventListener("DOMContentLoaded", function(){
 <div class="vipBox">
   <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,215,0,.25);padding-bottom:10px;margin-bottom:10px">
     <b style="color:#ffd700;font-size:16px">✦ العرض الذهبي • محفظة وَهَج ش</b>
-    <button onclick="document.getElementById('vipOv').classList.remove('open')" style="background:rgba(255,215,0,.15);border:1px solid #ffd700;color:#ffe875;border-radius:9px;padding:4px 10px;font-weight:800">✕</button>
+    <button onclick="event.stopPropagation();var v=document.getElementById('vipOv');v.classList.remove('open');v.style.display='none';" style="background:rgba(255,215,0,.15);border:1px solid #ffd700;color:#ffe875;border-radius:9px;padding:4px 10px;font-weight:800">✕</button>
   </div>
   <div id="vipStat" style="background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.35);border-radius:12px;padding:8px;text-align:center;font-size:12px;color:#ffe875;margin-bottom:10px"></div>
   <div class="vBnd"><div style="display:flex;justify-content:space-between"><b>باقة الانطلاقة 🚀</b><b style="color:#ffd700">19 ر.س</b></div><div style="font-size:12px;color:#e9d5ff;margin-top:4px">2,000 وَهَج ش (1,500 + 500 مجاناً) • +2 مستويات</div><button class="vBtn" onclick="ordVip('launch')">طلب شحن الباقة ✦</button></div>
@@ -1542,7 +1542,7 @@ document.addEventListener("DOMContentLoaded", function(){
 </div></div>
 <script>
 window._pPids=[];
-function openVip(){document.getElementById("vipOv").classList.add("open");ldOrds();}
+function openVip(){var v=document.getElementById("vipOv");v.style.display="block";v.classList.add("open");ldOrds();}
 function ordVip(k){fetch("/vip/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bundle:k})}).then(r=>r.json()).then(d=>{alert(d.msg||"");ldOrds();});}
 function appVip(id){fetch("/vip/approve/"+id,{method:"POST"}).then(r=>r.json()).then(d=>{alert(d.msg||"");ldOrds();});}
 function ldOrds(){fetch("/vip/orders").then(r=>r.json()).then(d=>{if(!d.ok)return;document.getElementById("vipStat").innerHTML="رصيد التثبيت في القمة: <b>"+d.pins_left+"</b>"+(d.badge?" • اللقب: <b>"+d.badge+"</b>":"");var b=document.getElementById("vipOrds");if(!d.orders||!d.orders.length){b.innerHTML="";return;}var x="<div style='color:#ffd700;font-weight:800;font-size:13px;margin-bottom:6px'>📋 طلبات الشحن:</div>";d.orders.forEach(function(o){var st=o.status==="approved"?"<span style='color:#4ade80'>✓ مشحون</span>":"<span style='color:#facc15'>⏳ بانتظار الاعتماد</span>";var bt=(d.is_admin&&o.status!=="approved")?"<button onclick='appVip("+o.id+")' style='margin-top:6px;width:100%;padding:7px;border-radius:9px;border:none;background:#16a34a;color:#fff;font-weight:800'>✓ اعتماد وشحن "+o.wahaj+" لـ "+o.nickname+" (PIN:"+o.pin+")</button>":"";x+="<div style='background:rgba(255,255,255,.06);padding:8px;border-radius:10px;margin-bottom:6px;font-size:12px'><div style='display:flex;justify-content:space-between'><b>"+o.bundle+"</b>"+st+"</div><div>"+o.nickname+" (PIN:"+o.pin+")</div>"+bt+"</div>";});b.innerHTML=x;});}
