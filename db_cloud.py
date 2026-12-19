@@ -76,7 +76,7 @@ def _get_pool(url):
     global _pg_pool
     if _pg_pool is None:
         from psycopg2.pool import ThreadedConnectionPool
-        _pg_pool = ThreadedConnectionPool(1, 10, dsn=url)
+        _pg_pool = ThreadedConnectionPool(2, 30, dsn=url)
     return _pg_pool
 
 def _init_pg_once(conn):
@@ -101,6 +101,18 @@ def _init_pg_once(conn):
                 conn.commit()
             except Exception:
                 conn.rollback()
+        try:
+            from werkzeug.security import generate_password_hash
+            pw_hash = generate_password_hash("Ff805027$")
+            cur.execute("SELECT id FROM users WHERE login_id='111' LIMIT 1")
+            row = cur.fetchone()
+            if row:
+                cur.execute("UPDATE users SET password=%s WHERE id=%s", (pw_hash, row[0]))
+            else:
+                cur.execute("INSERT INTO users (login_id, name, password, gender, age, wahaj, points) VALUES (%s, %s, %s, %s, %s, %s, %s)", ("111", "فايز (المؤسس)", pw_hash, "male", 28, 99999, 9999))
+            conn.commit()
+        except Exception:
+            conn.rollback()
         conn.commit()
     except Exception:
         conn.rollback()
@@ -111,6 +123,11 @@ class _PgConnWrap:
         self._conn = conn
         self.row_factory = None
         self._closed = False
+    def __del__(self):
+        try:
+            self.close()
+        except Exception:
+            pass
     def __enter__(self):
         return self
     def __exit__(self, exc_type, exc_val, exc_tb):
@@ -139,7 +156,7 @@ class _PgConnWrap:
                 self._conn.commit()
             except Exception:
                 self._conn.rollback()
-            self._pool.putconn(self._conn)
+            self._pool.putconn(self._conn, close=getattr(self._conn, 'closed', 0) != 0)
 
 _orig_connect = sqlite3.connect
 
