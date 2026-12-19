@@ -69,10 +69,48 @@ class _PgCursorWrap:
     def fetchall(self):
         return self._rows
 
+_pg_pool = None
+_init_done = False
+
+def _get_pool(url):
+    global _pg_pool
+    if _pg_pool is None:
+        from psycopg2.pool import ThreadedConnectionPool
+        _pg_pool = ThreadedConnectionPool(1, 10, dsn=url)
+    return _pg_pool
+
+def _init_pg_once(conn):
+    global _init_done
+    if _init_done: return
+    _init_done = True
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT table_name FROM information_schema.columns WHERE table_schema='public' AND column_name='id' AND column_default IS NULL")
+        for (tbl,) in cur.fetchall():
+            seq = f"{tbl}_id_seq"
+            cur.execute(f"CREATE SEQUENCE IF NOT EXISTS {seq}")
+            cur.execute(f"SELECT setval('{seq}', COALESCE((SELECT MAX(id) FROM {tbl}), 0) + 1, false)")
+            cur.execute(f"ALTER TABLE {tbl} ALTER COLUMN id SET DEFAULT nextval('{seq}')")
+        for idx_sql in [
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_wl_uq ON wall_likes(post_id, user_id)",
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_wcl_uq ON wall_comment_likes(comment_id, user_id)",
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_uq ON wall_saves(post_id, user_id)"
+        ]:
+            try:
+                cur.execute(idx_sql)
+                conn.commit()
+            except Exception:
+                conn.rollback()
+        conn.commit()
+    except Exception:
+        conn.rollback()
+
 class _PgConnWrap:
-    def __init__(self, conn):
+    def __init__(self, pool, conn):
+        self._pool = pool
         self._conn = conn
         self.row_factory = None
+        self._closed = False
     def __enter__(self):
         return self
     def __exit__(self, exc_type, exc_val, exc_tb):
@@ -80,7 +118,7 @@ class _PgConnWrap:
             self._conn.rollback()
         else:
             self._conn.commit()
-        self._conn.close()
+        self.close()
     def cursor(self):
         return _PgCursorWrap(self._conn.cursor())
     def executescript(self, script):
@@ -95,34 +133,25 @@ class _PgConnWrap:
     def commit(self):
         self._conn.commit()
     def close(self):
-        self._conn.close()
-
-_seq_done = False
-def _ensure_pg_sequences(conn):
-    global _seq_done
-    if _seq_done: return
-    _seq_done = True
-    try:
-        cur = conn.cursor()
-        cur.execute("SELECT table_name FROM information_schema.columns WHERE table_schema='public' AND column_name='id' AND column_default IS NULL")
-        for (tbl,) in cur.fetchall():
-            seq = f"{tbl}_id_seq"
-            cur.execute(f"CREATE SEQUENCE IF NOT EXISTS {seq}")
-            cur.execute(f"SELECT setval('{seq}', COALESCE((SELECT MAX(id) FROM {tbl}), 0) + 1, false)")
-            cur.execute(f"ALTER TABLE {tbl} ALTER COLUMN id SET DEFAULT nextval('{seq}')")
-        conn.commit()
-    except Exception:
-        conn.rollback()
+        if not self._closed:
+            self._closed = True
+            try:
+                self._conn.commit()
+            except Exception:
+                self._conn.rollback()
+            self._pool.putconn(self._conn)
 
 _orig_connect = sqlite3.connect
 
 def smart_connect(db_path, *args, **kwargs):
     url = os.environ.get("DATABASE_URL", "").strip()
     if url.startswith("postgres"):
-        import psycopg2
         if url.startswith("postgres://"):
             url = "postgresql://" + url[len("postgres://"):]
-        c = psycopg2.connect(url); _ensure_pg_sequences(c); return _PgConnWrap(c)
+        pool = _get_pool(url)
+        conn = pool.getconn()
+        _init_pg_once(conn)
+        return _PgConnWrap(pool, conn)
     return _orig_connect(db_path, *args, **kwargs)
 
 sqlite3.connect = smart_connect
