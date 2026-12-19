@@ -1619,9 +1619,7 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
     var wVal = "1,000,400";
     var m = (bar.innerText || "").match(/\(([0-9,]+)\s*وَهَج/);
     if(m) wVal = m[1];
-    var pVal = "{{ user.points if user and user.points is not none else 25800 }}";
-    if(pVal.includes("{{")) pVal = "25,800";
-    else pVal = Number(pVal).toLocaleString();
+    var pVal = Number({{ user.points if user and user.points is not none else 25800 }}).toLocaleString();
 
     var box = document.createElement("div");
     box.id = "exactRoyalDualBox";
