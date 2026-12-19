@@ -1,0 +1,38 @@
+<svg xmlns="http://w3.org" viewBox="0 0 900 1600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="32%" r="75%">
+      <stop offset="0%" stop-color="#3a1666"/>
+      <stop offset="55%" stop-color="#210b3d"/>
+      <stop offset="100%" stop-color="#110421"/>
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff2a8"/>
+      <stop offset="35%" stop-color="#ffd700"/>
+      <stop offset="70%" stop-color="#d49b1a"/>
+      <stop offset="100%" stop-color="#fff099"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="900" height="1600" fill="url(#bgGrad)"/>
+  <!-- إطار ذهبي ملكي -->
+  <rect x="44" y="44" width="812" height="1512" rx="48" fill="none" stroke="url(#goldGrad)" stroke-width="4" opacity="0.85"/>
+  <rect x="58" y="58" width="784" height="1484" rx="40" fill="none" stroke="#ffd700" stroke-width="1" opacity="0.35"/>
+  <!-- حلقات مدارية ذهبية حول الشعار -->
+  <circle cx="450" cy="340" r="195" fill="none" stroke="url(#goldGrad)" stroke-width="4.5" filter="url(#glow)"/>
+  <circle cx="450" cy="340" r="172" fill="none" stroke="#ffd700" stroke-width="1.5" stroke-dasharray="14 10" opacity="0.7"/>
+  <ellipse cx="450" cy="340" rx="225" ry="155" transform="rotate(-18 450 340)" fill="none" stroke="url(#goldGrad)" stroke-width="2.5" opacity="0.75"/>
+  <circle cx="268" cy="272" r="8" fill="#fff2a8" filter="url(#glow)"/>
+  <circle cx="632" cy="408" r="8" fill="#fff2a8" filter="url(#glow)"/>
+  <!-- ثلاث ماسات ملكية فوق حرف ش -->
+  <polygon points="450,205 466,221 450,237 434,221" fill="#e0f7ff" stroke="#ffd700" stroke-width="2.5" filter="url(#glow)"/>
+  <polygon points="424,233 440,249 424,265 408,249" fill="#e0f7ff" stroke="#ffd700" stroke-width="2.5" filter="url(#glow)"/>
+  <polygon points="476,233 492,249 476,265 460,249" fill="#e0f7ff" stroke="#ffd700" stroke-width="2.5" filter="url(#glow)"/>
+  <!-- حرف ش الذهبي المركزي -->
+  <text x="450" y="410" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="185" font-weight="900" fill="url(#goldGrad)" filter="url(#glow)">ش</text>
+  <!-- العنوان الملكي -->
+  <text x="450" y="615" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="76" font-weight="900" fill="url(#goldGrad)" filter="url(#glow)">منصة ش</text>
+  <text x="450" y="675" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="38" font-weight="800" fill="#ffffff" opacity="0.95">عالمك الخاص</text>
+</svg>
