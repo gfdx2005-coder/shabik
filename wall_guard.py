@@ -162,25 +162,22 @@ def sh_cmt(pid):
     return jsonify({"ok": True, "count": len(rows), "comments": [{"id": r[0], "n": r[1], "b": r[2], "img": r[3], "lk": r[4], "av": r[5] or ""} for r in rows]})
 
 @wall_bp.route("/wall/cmt_like/<int:cid>", methods=["POST"])
-def sh_cmt_lk(cid):
+def sh_cmt_like(cid):
+    u = session.get("user_id")
+    if not u: return jsonify({"ok": False}), 401
     c = sqlite3.connect(DB)
-    try:
-        c.execute("ALTER TABLE sh_cmts2 ADD COLUMN likes INTEGER DEFAULT 0")
-    except Exception:
-        pass
-    c.execute("CREATE TABLE IF NOT EXISTS sh_cmt_likes(uid INTEGER,cid INTEGER,PRIMARY KEY(uid,cid))")
-    u = session.get("user_id") or 0
-    if u:
-        ex = c.execute("SELECT 1 FROM sh_cmt_likes WHERE uid=? AND cid=?", (u, cid)).fetchone()
-        if ex:
-            c.execute("DELETE FROM sh_cmt_likes WHERE uid=? AND cid=?", (u, cid))
-        else:
-            c.execute("INSERT INTO sh_cmt_likes(uid,cid) VALUES(?,?)", (u, cid))
-        cnt = c.execute("SELECT COUNT(*) FROM sh_cmt_likes WHERE cid=?", (cid,)).fetchone()[0]
-        c.execute("UPDATE sh_cmts2 SET likes=? WHERE id=?", (cnt, cid))
-        c.commit()
+    ex = c.execute("SELECT 1 FROM sh_cmt_likes WHERE cid=? AND uid=?", (cid, u)).fetchone()
+    if ex:
+        c.execute("DELETE FROM sh_cmt_likes WHERE cid=? AND uid=?", (cid, u))
+        liked = False
+    else:
+        c.execute("INSERT INTO sh_cmt_likes (cid, uid) VALUES (?, ?)", (cid, u))
+        liked = True
+    cnt = c.execute("SELECT COUNT(*) FROM sh_cmt_likes WHERE cid=?", (cid,)).fetchone()[0]
+    c.execute("UPDATE sh_cmts2 SET likes=? WHERE id=?", (cnt, cid))
+    c.commit()
     c.close()
-    return jsonify({"ok": True, "likes": cnt})
+    return jsonify({"ok": True, "likes": cnt, "liked": liked})
 
 @wall_bp.route("/wall/user/<nick>")
 def wall_uinfo(nick):
@@ -288,14 +285,16 @@ def wall_repost(pid):
 @wall_bp.route("/wall/save/<int:pid>", methods=["POST"])
 def wall_save(pid):
     u = session.get("user_id")
+    if not u: return jsonify({"ok": False}), 401
     c = sqlite3.connect(DB)
-    c.execute("CREATE TABLE IF NOT EXISTS sh_saved_posts(uid INTEGER, pid INTEGER, PRIMARY KEY(uid, pid))")
-    sv = False
-    if u:
-        ex = c.execute("SELECT 1 FROM sh_saved_posts WHERE uid=? AND pid=?", (u, pid)).fetchone()
-        if ex: c.execute("DELETE FROM sh_saved_posts WHERE uid=? AND pid=?", (u, pid))
-        else: c.execute("INSERT INTO sh_saved_posts VALUES(?,?)", (u, pid)); sv = True
-        c.commit()
+    ex = c.execute("SELECT 1 FROM sh_saved_posts WHERE uid=? AND pid=?", (u, pid)).fetchone()
+    if ex:
+        c.execute("DELETE FROM sh_saved_posts WHERE uid=? AND pid=?", (u, pid))
+        sv = False
+    else:
+        c.execute("INSERT INTO sh_saved_posts (uid, pid) VALUES (?, ?)", (u, pid))
+        sv = True
+    c.commit()
     c.close()
     return jsonify({"ok": True, "saved": sv})
 

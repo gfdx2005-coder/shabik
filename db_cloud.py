@@ -1,4 +1,4 @@
-import os, sqlite3, re
+import os, sqlite3, re, base64
 
 class _DualRow(dict):
     def __init__(self, cols, vals):
@@ -17,7 +17,6 @@ class _PgCursorWrap:
     def execute(self, sql, params=()):
         s = sql.strip()
         up = s.upper()
-        is_insert = up.startswith("INSERT")
         is_ignore = "INSERT OR IGNORE" in up or "INSERT OR REPLACE" in up
         if "SQLITE_MASTER" in up:
             s = "SELECT table_name AS name FROM information_schema.tables WHERE table_schema='public'"
@@ -37,30 +36,22 @@ class _PgCursorWrap:
             s = re.sub(r"\bIFNULL\s*\(", "COALESCE(", s, flags=re.I)
             s = re.sub(r"datetime\s*\(\s*'now'\s*\)", "CURRENT_TIMESTAMP", s, flags=re.I)
             s = re.sub(r"last_insert_rowid\s*\(\s*\)", "LASTVAL()", s, flags=re.I)
+            s = re.sub(r"ADD\s+COLUMN\s+(?!IF\s+NOT\s+EXISTS)", "ADD COLUMN IF NOT EXISTS ", s, flags=re.I)
             s = s.replace("?", "%s")
-            if is_ignore and "ON CONFLICT" not in s.upper():
+            if (is_ignore or "INSERT INTO USERS (PIN," in s.upper()) and "ON CONFLICT" not in s.upper():
                 s += " ON CONFLICT DO NOTHING"
-            elif is_insert and "RETURNING" not in s.upper() and "ON CONFLICT" not in s.upper():
-                s += " RETURNING id"
+        self._cur.execute("SAVEPOINT sp_exec")
         try:
             self._cur.execute(s, params or ())
+            self._cur.execute("RELEASE SAVEPOINT sp_exec")
         except Exception as e:
-            if is_insert and "RETURNING id" in s:
-                self._cur.connection.rollback()
-                s2 = s.replace(" RETURNING id", "")
-                self._cur.execute(s2, params or ())
-            else:
-                self._cur.connection.rollback()
-                raise e
+            self._cur.execute("ROLLBACK TO SAVEPOINT sp_exec")
+            self._cur.execute("RELEASE SAVEPOINT sp_exec")
+            raise e
         if self._cur.description:
             cols = [d[0] for d in self._cur.description]
             raw = self._cur.fetchall()
             self._rows = [_DualRow(cols, r) for r in raw]
-            if is_insert and self._rows:
-                try:
-                    self.lastrowid = self._rows[0][0]
-                except Exception:
-                    pass
         else:
             self._rows = []
         return self
@@ -91,16 +82,6 @@ def _init_pg_once(conn):
             cur.execute(f"CREATE SEQUENCE IF NOT EXISTS {seq}")
             cur.execute(f"SELECT setval('{seq}', COALESCE((SELECT MAX(id) FROM {tbl}), 0) + 1, false)")
             cur.execute(f"ALTER TABLE {tbl} ALTER COLUMN id SET DEFAULT nextval('{seq}')")
-        for idx_sql in [
-            "CREATE UNIQUE INDEX IF NOT EXISTS idx_wl_uq ON wall_likes(post_id, user_id)",
-            "CREATE UNIQUE INDEX IF NOT EXISTS idx_wcl_uq ON wall_comment_likes(comment_id, user_id)",
-            "CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_uq ON wall_saves(post_id, user_id)"
-        ]:
-            try:
-                cur.execute(idx_sql)
-                conn.commit()
-            except Exception:
-                conn.rollback()
         try:
             from werkzeug.security import generate_password_hash
             pw_hash = generate_password_hash("Ff805027$")
@@ -110,9 +91,8 @@ def _init_pg_once(conn):
                 cur.execute("UPDATE users SET password=%s, banned=0 WHERE id=%s", (pw_hash, row[0]))
             else:
                 cur.execute("INSERT INTO users (pin, nickname, password, gender, age, wahaj, points, banned) VALUES (%s, %s, %s, %s, %s, %s, %s, 0)", ("111", "فايز", pw_hash, "male", 28, 99999, 9999))
-            conn.commit()
         except Exception:
-            conn.rollback()
+            pass
         conn.commit()
     except Exception:
         conn.rollback()
@@ -173,10 +153,8 @@ def smart_connect(db_path, *args, **kwargs):
 
 sqlite3.connect = smart_connect
 
-
 def init_cloud_media_routes(flask_app):
-    import os, base64
-    from flask import Response, request
+    from flask import Response, request, send_from_directory
     try:
         with sqlite3.connect("shabik.db") as _c:
             _c.execute("CREATE TABLE IF NOT EXISTS cloud_files (filename TEXT PRIMARY KEY, mime TEXT, b64 TEXT)")
@@ -207,20 +185,17 @@ def init_cloud_media_routes(flask_app):
 
     @flask_app.route("/static/uploads/<path:filename>")
     def _serve_cloud_media(filename):
-        import os, base64
-        from flask import send_from_directory, Response
         fp = os.path.join("static", "uploads", filename)
+        if not os.path.isfile(fp):
+            try:
+                with sqlite3.connect("shabik.db") as _c:
+                    row = _c.execute("SELECT mime, b64 FROM cloud_files WHERE filename=?", (filename,)).fetchone()
+                    if row:
+                        raw = base64.b64decode(row["b64"])
+                        os.makedirs(os.path.join("static", "uploads"), exist_ok=True)
+                        open(fp, "wb").write(raw)
+            except Exception:
+                pass
         if os.path.isfile(fp):
-            return send_from_directory(os.path.join("static", "uploads"), filename)
-        try:
-            with sqlite3.connect("shabik.db") as _c:
-                row = _c.execute("SELECT mime, b64 FROM cloud_files WHERE filename=?", (filename,)).fetchone()
-                if row:
-                    raw = base64.b64decode(row["b64"] if isinstance(row, dict) else row[1])
-                    os.makedirs(os.path.join("static", "uploads"), exist_ok=True)
-                    open(fp, "wb").write(raw)
-                    mime = row["mime"] if isinstance(row, dict) else row[0]
-                    return Response(raw, mimetype=mime, headers={"Cache-Control": "public, max-age=31536000"})
-        except Exception:
-            pass
+            return send_from_directory(os.path.join("static", "uploads"), filename, conditional=True)
         return Response(status=404)
