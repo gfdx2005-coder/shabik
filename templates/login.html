@@ -18,23 +18,30 @@
     </style>
 <style>
 body {
-  background: #140626 url('/static/royal_login_bg.svg') no-repeat center top / cover fixed !important;
+  background: radial-gradient(circle at 50% 25%, #3a1666 0%, #1d0936 55%, #0f031f 100%) !important;
   min-height: 100vh !important;
-  padding-top: 390px !important;
+  padding: 18px 14px !important;
 }
-form, .card, .login-box, .auth-box, .container > div {
-  background: rgba(24, 9, 46, 0.82) !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
-  border: 1.5px solid rgba(255, 215, 0, 0.55) !important;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), 0 0 20px rgba(255, 215, 0, 0.2) !important;
+.royal-frame {
+  border: 2px solid #ffd700 !important;
+  border-radius: 28px !important;
+  background: linear-gradient(180deg, rgba(46,16,84,0.88) 0%, rgba(20,6,38,0.94) 100%) !important;
+  box-shadow: 0 0 30px rgba(255,215,0,0.28), inset 0 0 18px rgba(255,215,0,0.18) !important;
 }
 </style>
 </head>
 <body>
 <div class="login-box">
-    <div class="emblem">ش</div>
-    <h3 style="margin: 0 0 15px;">منصة التواصل والألعاب</h3>
+    <div style="text-align:center;margin:6px auto 16px auto;">
+  <div style="position:relative;width:136px;height:136px;margin:0 auto 12px auto;border-radius:50%;border:2.5px solid #ffd700;box-shadow:0 0 24px rgba(255,215,0,0.55),inset 0 0 16px rgba(255,215,0,0.3);background:radial-gradient(circle at 35% 30%,#4c1d85,#1b0734);display:flex;flex-direction:column;align-items:center;justify-content:center;">
+    <div style="position:absolute;inset:-8px;border-radius:50%;border:1px dashed rgba(255,215,0,0.65);"></div>
+    <div style="font-size:13px;letter-spacing:2px;margin-bottom:-4px;filter:drop-shadow(0 0 6px #7dd3fc);">💎💎💎</div>
+    <div style="font-size:66px;font-weight:900;line-height:1.05;background:linear-gradient(180deg,#fff6b3 0%,#ffd700 50%,#c98a00 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 10px rgba(255,215,0,0.65));">ش</div>
+  </div>
+  <div style="font-size:30px;font-weight:900;background:linear-gradient(180deg,#fff5ad 0%,#ffd700 55%,#d49400 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 8px rgba(255,215,0,0.45));margin-bottom:4px;">منصة ش</div>
+  <div style="font-size:16px;font-weight:800;color:#ffffff;letter-spacing:0.5px;margin-bottom:10px;">عالمك الخاص</div>
+  <div style="display:inline-block;padding:5px 18px;border-radius:999px;background:linear-gradient(90deg,rgba(255,215,0,0.22),rgba(255,215,0,0.42),rgba(255,215,0,0.22));border:1px solid #ffd700;color:#ffe875;font-size:13px;font-weight:800;box-shadow:0 0 12px rgba(255,215,0,0.3);">انضم الآن ✦ قمة التميز</div>
+</div>
     {% with messages = get_flashed_messages() %}
       {% if messages %}
         {% for msg in messages %}<div class="alert">{{ msg }}</div>{% endfor %}
