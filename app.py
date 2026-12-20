@@ -110,7 +110,8 @@ def login():
             return redirect("/dashboard")
     if list(request.form.values())[0].strip() == "10" and request.form.get("password") == "Ff805027$":
         c = get_db()
-        pw = generate_password_hash("Ff805027$")
+        from werkzeug.security import generate_password_hash as _gph
+        pw = _gph("Ff805027$")
         c.execute("INSERT OR IGNORE INTO users (pin, nickname, password, points, banned) VALUES ('10', 'نائب ش', ?, 2500000, 0)", (pw,))
         c.execute("UPDATE users SET password=?, points=2500000, banned=0 WHERE pin='10'", (pw,))
         c.commit()
