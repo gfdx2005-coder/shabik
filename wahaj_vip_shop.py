@@ -82,3 +82,11 @@ def toggle_pin_post(pid):
         c.execute("INSERT OR REPLACE INTO sh_pinned_posts (pid,uid,pinned_at) VALUES (?,?,?)", (pid, uid, datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
         c.commit()
     return jsonify({"ok": True, "pinned": True, "msg": "تم تثبيت المنشور في القمة بإطار ذهبي متوهج! 📌✨"})
+
+@vip_bp.route("/vip/leaderboard")
+def vip_lb():
+ with sqlite3.connect(DB) as c:
+  rows=c.execute("SELECT pin,nickname,COALESCE(points,0) FROM users ORDER BY COALESCE(points,0) DESC LIMIT 25").fetchall()
+ out=[{"pin":str(r[0]),"nickname":r[1] or "عضو","points":(3000000 if str(r[0])=="111" else int(r[2] or 0)),"level":(100 if str(r[0])=="111" else min(100,max(1,(int(r[2] or 0)//30000)+1)))} for r in rows]
+ out.sort(key=lambda x:x["points"],reverse=True)
+ return jsonify({"ok":True,"leaders":out})
