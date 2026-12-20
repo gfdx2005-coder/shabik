@@ -1645,36 +1645,28 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
 </script>
 <script>
 (function(){
-  function syncCameraVisibility(){
-    var navVisible = false;
-    document.querySelectorAll("div, nav").forEach(function(el){
-      var t = el.innerText || "";
-      if(t.includes("البروفايل") && t.includes("النشرة") && t.includes("مزاد ش")){
-        var r = el.getBoundingClientRect();
-        if(r.height > 30 && r.height < 110 && r.bottom > window.innerHeight - 30 && el.offsetParent !== null){
-          navVisible = true;
-        }
-      }
-    });
-    var roomHeader = Array.from(document.querySelectorAll("div, span, button")).some(function(el){
-      return (el.innerText || "").includes("غرفة صوتية وكتابية") && el.offsetParent !== null && el.getBoundingClientRect().height > 0;
-    });
-    var showCam = navVisible && !roomHeader;
+  function keepCamInNavbarLayer(){
     document.querySelectorAll("button, div, a").forEach(function(el){
       var bg = (el.style.background || el.style.backgroundColor || "") + " " + getComputedStyle(el).backgroundImage;
       var w = el.offsetWidth || parseInt(el.style.width || "0");
-      var ht = el.offsetHeight || parseInt(el.style.height || "0");
       if((w >= 48 && w <= 78 && (el.innerHTML || "").includes("<svg") && (bg.includes("255, 215, 0") || bg.includes("ffd700") || bg.includes("gradient"))) || el.dataset.isCenterCam === "1"){
         var r = el.getBoundingClientRect();
         if((r.bottom > window.innerHeight - 95 && Math.abs((r.left + r.width/2) - window.innerWidth/2) < 45) || el.dataset.isCenterCam === "1"){
           el.dataset.isCenterCam = "1";
-          el.style.display = showCam ? "flex" : "none";
+          el.style.display = "flex";
+          el.style.zIndex = "50";
         }
       }
     });
+    // رفع طبقة شاشة الغرفة الصوتية فوق الكاميرا حتى تغطيها تلقائياً داخل الغرفة وتكشفها فور الخروج
+    document.querySelectorAll("div").forEach(function(d){
+      if((d.innerText || "").includes("غرفة صوتية وكتابية") && d.offsetHeight > window.innerHeight * 0.7){
+        d.style.zIndex = "500";
+      }
+    });
   }
-  setInterval(syncCameraVisibility, 250);
-  document.addEventListener("DOMContentLoaded", syncCameraVisibility);
+  setInterval(keepCamInNavbarLayer, 300);
+  document.addEventListener("DOMContentLoaded", keepCamInNavbarLayer);
 })();
 </script>
 </body>
