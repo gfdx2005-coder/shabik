@@ -152,3 +152,34 @@ def vip_us():
     with sqlite3.connect(DB) as c:
         rows = c.execute("SELECT pin,nickname FROM users WHERE pin LIKE ? OR nickname LIKE ? LIMIT 25", (f"%{q}%", f"%{q}%")).fetchall() if q else c.execute("SELECT pin,nickname FROM users ORDER BY id DESC LIMIT 25").fetchall()
     return jsonify({"ok": True, "users": [{"pin":str(r[0]),"nickname":r[1] or "عضو"} for r in rows]})
+
+@vip_bp.route("/vip/pm/threads")
+def pm_threads():
+    uid = session.get("user_id")
+    if not uid: return jsonify({"ok": False, "threads": [], "unread": 0})
+    with sqlite3.connect(DB) as c:
+        u = c.execute("SELECT pin FROM users WHERE id=?", (uid,)).fetchone()
+        mp = str(u[0]) if u else ""
+        rows = c.execute("SELECT id,from_pin,from_nick,to_pin,to_nick,body,is_read,created_at FROM sh_private_msgs WHERE to_pin=? OR from_pin=? ORDER BY id DESC LIMIT 100", (mp, mp)).fetchall()
+    seen, threads, unread = {}, [], 0
+    for r in rows:
+        inc = (str(r[3]) == mp)
+        if inc and r[6] == 0: unread += 1
+        opin = str(r[1]) if inc else str(r[3])
+        onick = r[2] if inc else r[4]
+        if opin not in seen:
+            seen[opin] = True
+            threads.append({"pin": opin, "nickname": onick, "last": r[5], "time": r[7], "unread": (inc and r[6] == 0)})
+    return jsonify({"ok": True, "threads": threads, "unread": unread})
+
+@vip_bp.route("/vip/pm/thread/<opin>")
+def pm_thread(opin):
+    uid = session.get("user_id")
+    if not uid: return jsonify({"ok": False, "msgs": []})
+    with sqlite3.connect(DB) as c:
+        u = c.execute("SELECT pin FROM users WHERE id=?", (uid,)).fetchone()
+        mp = str(u[0]) if u else ""
+        c.execute("UPDATE sh_private_msgs SET is_read=1 WHERE to_pin=? AND from_pin=?", (mp, str(opin)))
+        c.commit()
+        rows = c.execute("SELECT id,from_pin,from_nick,body,created_at FROM sh_private_msgs WHERE (from_pin=? AND to_pin=?) OR (from_pin=? AND to_pin=?) ORDER BY id ASC LIMIT 60", (mp, str(opin), str(opin), mp)).fetchall()
+    return jsonify({"ok": True, "msgs": [{"id":r[0],"mine":(str(r[1])==mp),"nick":r[2],"body":r[3],"time":r[4]} for r in rows]})
