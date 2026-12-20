@@ -1673,5 +1673,46 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
   document.addEventListener("DOMContentLoaded", toggleCamByActiveRoom);
 })();
 </script>
+<script>
+function openLeaderboardFromPeak(){
+  var opened = false;
+  document.querySelectorAll("div, button, a, li").forEach(function(el){
+    if(!opened && (el.innerText || "").includes("قائمة الصدارة") && el.offsetHeight > 25 && el.offsetHeight < 95){
+      opened = true;
+      el.click();
+    }
+  });
+  if(!opened){
+    window.scrollTo({top: document.body.scrollHeight, behavior: "smooth"});
+  }
+}
+
+(function(){
+  function applyLevel100Scale(){
+    var pts = Number({{ user.points if user and user.points is not none else 1000000 }});
+    var isFounder = "{{ user.pin if user else '' }}" === "111";
+    var lvl = isFounder ? 100 : Math.min(100, Math.max(1, Math.floor(pts / 30000) + 1));
+    var title = "🌱 بداية ش";
+    if(lvl >= 100) title = "قمة ش";
+    else if(lvl >= 80) title = "💎 نخبة القمة";
+    else if(lvl >= 50) title = "🔥 أسطورة ش";
+    else if(lvl >= 20) title = "⭐ نجم ش";
+
+    document.querySelectorAll("div, span").forEach(function(el){
+      if(el.children.length === 0){
+        var txt = (el.innerText || "").trim();
+        if(txt.startsWith("المستوى ") && txt.includes("•")){
+          el.innerText = "المستوى " + lvl + " • " + title;
+        }
+        if(txt.includes("بلغت القمة الإمبراطورية لـ ش")){
+          el.innerText = "✦ بلغت القمة الإمبراطورية لـ ش (المستوى 100 • 3,000,000) ✦";
+        }
+      }
+    });
+  }
+  setInterval(applyLevel100Scale, 450);
+  document.addEventListener("DOMContentLoaded", applyLevel100Scale);
+})();
+</script>
 </body>
 </html>
