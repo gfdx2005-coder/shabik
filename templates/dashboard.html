@@ -1643,5 +1643,28 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
   document.addEventListener("DOMContentLoaded", injectExactRoyalCards);
 })();
 </script>
+<script>
+(function(){
+  function syncCameraVisibility(){
+    var inRoom = false;
+    var roomInput = document.querySelector("input[placeholder*='رسالتك'], textarea[placeholder*='رسالتك']");
+    if(roomInput && roomInput.offsetParent !== null && roomInput.offsetHeight > 0){
+      inRoom = true;
+    }
+    document.querySelectorAll("button, div, a").forEach(function(el){
+      var bg = (el.style.background || el.style.backgroundColor || "") + " " + getComputedStyle(el).backgroundImage;
+      var w = el.offsetWidth, ht = el.offsetHeight;
+      if(w >= 48 && w <= 78 && Math.abs(w - ht) <= 6 && (el.innerHTML || "").includes("<svg") && (bg.includes("255, 215, 0") || bg.includes("ffd700") || bg.includes("gradient"))){
+        var r = el.getBoundingClientRect();
+        if(r.bottom > window.innerHeight - 95 && Math.abs((r.left + r.width/2) - window.innerWidth/2) < 45){
+          el.style.display = inRoom ? "none" : "flex";
+        }
+      }
+    });
+  }
+  setInterval(syncCameraVisibility, 250);
+  document.addEventListener("DOMContentLoaded", syncCameraVisibility);
+})();
+</script>
 </body>
 </html>
