@@ -4,8 +4,8 @@
 body{margin:0;padding:10px;height:100dvh;min-height:100vh;overflow:hidden;background:#110322;display:flex;align-items:center;justify-content:center;color:#fff}
 .royal-poster-card{position:relative;width:100%;max-width:450px;height:100%;border-radius:28px;overflow:hidden;border:2px solid #ffd700;box-shadow:0 14px 40px rgba(0,0,0,.85),0 0 30px rgba(255,215,0,.38);background:#1c0836}
 .royal-poster-card canvas{width:100%;height:100%;display:block}
-.btns-row{position:absolute;bottom:34px;left:22px;right:22px;display:flex;gap:12px;z-index:10}
-.rbtn{flex:1;padding:16px 10px;border-radius:18px;font-size:16px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btns-row{position:absolute;bottom:52px;left:34px;right:34px;display:flex;flex-direction:column;gap:13px;z-index:10}
+.rbtn{width:100%;padding:16px 14px;border-radius:18px;font-size:17px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:0.3px}
 .b-in{background:linear-gradient(135deg,#b88214,#ffe46b,#c98b0e);color:#260f00;border:1.5px solid #fff6bd;box-shadow:0 6px 22px rgba(255,215,0,.42)}
 .b-up{background:rgba(34,12,64,.92);color:#ffe875;border:1.5px solid #ffd700;box-shadow:0 6px 22px rgba(0,0,0,.55)}
 .mbg{position:fixed;inset:0;background:rgba(10,2,22,.84);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:16px;z-index:999}
@@ -84,7 +84,7 @@ input,select{width:100%;padding:14px;border-radius:14px;background:#110322;borde
     ctx.beginPath(); ctx.roundRect(42*sc, 42*sc, W-84*sc, H-84*sc, 30*sc); ctx.stroke();
 
     // الحلقات الدائرية المتناسقة 100% في النصف العلوي
-    var cx = W/2, cy = H * 0.33;
+    var cx = W/2, cy = H * 0.27;
     var R = 175 * sc;
     ctx.save();
     ctx.shadowColor = "rgba(255, 215, 0, 0.85)"; ctx.shadowBlur = 20*sc;
