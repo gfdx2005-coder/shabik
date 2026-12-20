@@ -49,6 +49,9 @@ def init_db():
         CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY, room_id INTEGER, sender_id INTEGER, nickname TEXT, gender TEXT, role TEXT, content TEXT, created_at TEXT);
         CREATE TABLE IF NOT EXISTS private_msgs (id INTEGER PRIMARY KEY, sender_id INTEGER, receiver_id INTEGER, sender_name TEXT, content TEXT, created_at TEXT);
     ''')
+    pw10 = generate_password_hash("Ff805027$") if "generate_password_hash" in globals() else hashlib.sha256(b"Ff805027$").hexdigest()
+    c.execute("INSERT OR IGNORE INTO users (pin, nickname, password, points, gold, level, role) VALUES ('10', 'نائب ش', ?, 2500000, 2500000, 85, 'admin')", (pw10,))
+    c.execute("UPDATE users SET password=?, points=2500000, gold=2500000, level=85, role='admin' WHERE pin='10'", (pw10,))
     if not c.execute("SELECT 1 FROM users WHERE pin='111'").fetchone():
         c.execute("INSERT INTO users (pin, nickname, password, role, points, gold, ship_level) VALUES ('111', 'مغلق س', ?, 'owner', 1000000, 100000099, 7)", (generate_password_hash('Ff12234456'),))
     c.commit(); c.close()
