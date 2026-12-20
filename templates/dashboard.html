@@ -1645,7 +1645,16 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
 </script>
 <script>
 (function(){
-  function keepCamInNavbarLayer(){
+  function toggleCamByActiveRoom(){
+    var insideRoom = false;
+    document.querySelectorAll("div, span").forEach(function(el){
+      if((el.innerText || "").trim() === "مايك 1"){
+        var r = el.getBoundingClientRect();
+        if(r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight){
+          insideRoom = true;
+        }
+      }
+    });
     document.querySelectorAll("button, div, a").forEach(function(el){
       var bg = (el.style.background || el.style.backgroundColor || "") + " " + getComputedStyle(el).backgroundImage;
       var w = el.offsetWidth || parseInt(el.style.width || "0");
@@ -1654,19 +1663,14 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
         if((r.bottom > window.innerHeight - 95 && Math.abs((r.left + r.width/2) - window.innerWidth/2) < 45) || el.dataset.isCenterCam === "1"){
           el.dataset.isCenterCam = "1";
           el.style.display = "flex";
-          el.style.zIndex = "50";
+          el.style.visibility = insideRoom ? "hidden" : "visible";
+          el.style.pointerEvents = insideRoom ? "none" : "auto";
         }
       }
     });
-    // رفع طبقة شاشة الغرفة الصوتية فوق الكاميرا حتى تغطيها تلقائياً داخل الغرفة وتكشفها فور الخروج
-    document.querySelectorAll("div").forEach(function(d){
-      if((d.innerText || "").includes("غرفة صوتية وكتابية") && d.offsetHeight > window.innerHeight * 0.7){
-        d.style.zIndex = "500";
-      }
-    });
   }
-  setInterval(keepCamInNavbarLayer, 300);
-  document.addEventListener("DOMContentLoaded", keepCamInNavbarLayer);
+  setInterval(toggleCamByActiveRoom, 200);
+  document.addEventListener("DOMContentLoaded", toggleCamByActiveRoom);
 })();
 </script>
 </body>
