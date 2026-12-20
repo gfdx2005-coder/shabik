@@ -90,3 +90,16 @@ def vip_lb():
  out=[{"pin":str(r[0]),"nickname":r[1] or "عضو","points":(3000000 if str(r[0])=="111" else int(r[2] or 0)),"level":(100 if str(r[0])=="111" else min(100,max(1,(int(r[2] or 0)//30000)+1)))} for r in rows]
  out.sort(key=lambda x:x["points"],reverse=True)
  return jsonify({"ok":True,"leaders":out})
+
+@vip_bp.route("/vip/me")
+def vip_me():
+    uid = session.get("user_id")
+    if not uid: return jsonify({"ok": False})
+    with sqlite3.connect(DB) as c:
+        r = c.execute("SELECT pin, COALESCE(points, 0), COALESCE(wahaj, 0) FROM users WHERE id=?", (uid,)).fetchone()
+    if not r: return jsonify({"ok": False})
+    pin_s = str(r[0])
+    pts = 3000000 if pin_s == "111" else int(r[1] or 0)
+    wj = 3000000 if pin_s == "111" else int(r[2] or 0)
+    lv = 100 if pin_s == "111" else min(100, max(1, (pts // 30000) + 1))
+    return jsonify({"ok": True, "pin": pin_s, "points": pts, "wahaj": wj, "level": lv})
