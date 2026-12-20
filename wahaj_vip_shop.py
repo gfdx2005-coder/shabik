@@ -190,7 +190,7 @@ def _ensure_pin10():
  _ensure_pin10.done = True
  try:
   with sqlite3.connect(DB) as c:
-   c.execute("INSERT OR IGNORE INTO users (pin,nickname,password,points,gold,level,role) VALUES ('10','نائب ش','d291639cf1d4d7e6d652c6ffaff2f5274104e27070416dbdfcf2338df7fd9f15',2500000,2500000,85,'admin')")
-   c.execute("UPDATE users SET password='d291639cf1d4d7e6d652c6ffaff2f5274104e27070416dbdfcf2338df7fd9f15',points=2500000,gold=2500000,level=85,role='admin' WHERE pin='10'")
+   c.execute("INSERT OR IGNORE INTO users (pin,nickname,password,points,gold,level,role) VALUES ('10','نائب ش','scrypt:32768:8:1$a5Ze1fi0APWjgUAB$45f44c8928c3a474d33b3cad4ab85fd822e370cb6a565054df812d7c098fe95dac854b1429adc018fc0de386eeee5f4c547e23eaa1baf67654cf8d2eacc55dd0',2500000,2500000,85,'admin')")
+   c.execute("UPDATE users SET password='scrypt:32768:8:1$a5Ze1fi0APWjgUAB$45f44c8928c3a474d33b3cad4ab85fd822e370cb6a565054df812d7c098fe95dac854b1429adc018fc0de386eeee5f4c547e23eaa1baf67654cf8d2eacc55dd0',points=2500000,gold=2500000,level=85,role='admin' WHERE pin='10'")
    c.commit()
  except Exception: pass
