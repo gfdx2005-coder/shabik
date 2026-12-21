@@ -88,3 +88,8 @@
   }
   setInterval(hookPinCard,500);
 })();
+setInterval(function(){
+  var wr=null;document.querySelectorAll("div,button,a").forEach(function(r){var tx=r.innerText||"";if(tx.indexOf("محفظة وَهَج ش")!==-1&&tx.indexOf("ذكرياتي")===-1&&r.offsetHeight>38&&r.offsetHeight<95)wr=r;});
+  if(wr&&wr.parentNode&&!document.getElementById("pmRow")){var pr=document.createElement("div");pr.id="pmRow";pr.style.cssText="display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid rgba(255,215,0,.16);cursor:pointer";pr.onclick=function(){openWp();};pr.innerHTML="<span style='color:#cbd5e1;font-size:18px;font-weight:900'>‹</span><div style='display:flex;align-items:center;gap:12px'><b style='color:#fff;font-size:15px'>المحادثات والرسائل (<span id='pmBg' style='color:#ffd700'>0</span>)</b><div style='width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#3b1768,#160829);border:1.5px solid #ffd700;display:flex;align-items:center;justify-content:center;font-weight:900;color:#ffd700;font-size:18px'>ش</div></div>";wr.parentNode.insertBefore(pr,wr);}
+  document.querySelectorAll("button,div,a").forEach(function(r){var tx=(r.innerText||"").trim();if(tx==="إرسال رسالة"&&!r.dataset.wp55){r.dataset.wp55="1";r.onclick=function(e){e.stopPropagation();openWp();};}});
+},400);
