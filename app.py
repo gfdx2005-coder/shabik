@@ -1,3 +1,4 @@
+from sh_social_api import social_bp
 import db_cloud
 from wall_guard import wall_bp
 from royal_auction import auction_bp
@@ -12,6 +13,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
+app.register_blueprint(social_bp)
 db_cloud.init_cloud_media_routes(app)
 os.makedirs('static/uploads/wall', exist_ok=True)
 import subprocess, shutil
