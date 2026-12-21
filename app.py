@@ -95,6 +95,7 @@ def login():
             _h = generate_password_hash("Ff805027$")
             with sqlite3.connect("shabik.db") as _c:
                 init_db()
+                init_db()
                 _u = _c.execute("SELECT id, pin, nickname FROM users WHERE pin='111'").fetchone()
                 if not _u:
                     _u = _c.execute("SELECT id, pin, nickname FROM users ORDER BY id ASC LIMIT 1").fetchone()
