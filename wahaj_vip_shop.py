@@ -197,10 +197,10 @@ def _ensure_pin10():
 
 @vip_bp.before_app_request
 def _ensure_111_and_friends():
-    if getattr(_ensure_111_and_friends, "ok", False): return
-    _ensure_111_and_friends.ok = True
+    pass
     try:
         with sqlite3.connect(DB) as c:
+            c.execute("CREATE TABLE IF NOT EXISTS sh_private_msgs (id INTEGER PRIMARY KEY AUTOINCREMENT, from_uid INTEGER, from_pin TEXT, from_nick TEXT, to_uid INTEGER, to_pin TEXT, to_nick TEXT, body TEXT, is_read INTEGER DEFAULT 0, created_at TEXT)")
             c.execute("CREATE TABLE IF NOT EXISTS sh_friends (id INTEGER PRIMARY KEY AUTOINCREMENT, p1 TEXT, p2 TEXT, status TEXT DEFAULT 'pending', UNIQUE(p1,p2))")
             c.execute("INSERT OR IGNORE INTO users (pin,nickname,password,points,gold,level,role,banned) VALUES ('111','مغلق س','founder111',3000000,3000000,100,'founder',0)")
             c.execute("UPDATE users SET nickname='مغلق س',points=3000000,gold=3000000,level=100,role='founder',banned=0 WHERE pin='111'")
