@@ -162,3 +162,47 @@ function ldShMediaChat(pin){
 }
 window.sndShMsg=function(){var bx=document.getElementById("shCb"),i=document.getElementById("shIn"),v=(i&&i.value||"").trim(),p=bx?bx.dataset.pin:"";if(!v||!p)return;i.value="";fetch("/api/social/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({to:p,body:v})}).then(r=>r.json()).then(d=>{if(!d.ok)alert(d.msg||"");ldShMediaChat(p);});};
 window.sndShMedia=function(inp){var bx=document.getElementById("shCb"),p=bx?bx.dataset.pin:"";if(!inp.files||!inp.files[0]||!p)return;var fd=new FormData();fd.append("to",p);fd.append("file",inp.files[0]);inp.value="";fetch("/api/social/send_media",{method:"POST",body:fd}).then(r=>r.json()).then(d=>{if(!d.ok)alert(d.msg||"");ldShMediaChat(p);});};
+window.openChatRoom=function(pin,nk){
+  var b="<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 4px 10px;border-bottom:1px solid rgba(255,215,0,.22);margin-bottom:8px'>" +
+    "<div style='display:flex;align-items:center;gap:10px'>" +
+      "<button type='button' onclick='openChats()' style='background:none;border:none;color:#ffd700;font-size:22px;font-weight:900;cursor:pointer;padding:2px 6px'>→</button>" +
+      "<div id='shPeerHdr' style='text-align:right'><b style='color:#fff;font-size:15px'>"+nk+"</b><div style='font-size:11px;color:#4ade80'>● متصل الآن</div></div>" +
+    "</div>" +
+    "<button type='button' onclick='visitShProfile(\""+pin+"\")' style='background:none;border:none;color:#ffd700;font-size:21px;font-weight:900;cursor:pointer;padding:2px 8px'>⋮</button></div>" +
+    "<div id='shCb' data-pin='"+pin+"' style='height:calc(100vh - 185px);min-height:380px;overflow-y:auto;padding:8px 6px;display:flex;flex-direction:column;gap:4px;margin-bottom:8px'></div>" +
+    "<div style='display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,215,0,.45);border-radius:999px;padding:5px 8px'>" +
+      "<button type='button' onclick='sndShMsg()' style='width:36px;height:36px;border-radius:50%;border:none;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;font-size:15px;cursor:pointer;flex-shrink:0'>➤</button>" +
+      "<input id='shIn' onkeydown='if(event.key===\"Enter\")sndShMsg()' placeholder='رسالتك...' style='flex:1;background:transparent;border:none;outline:none;color:#fff;text-align:right;font-size:14px;padding:4px 6px'>" +
+      "<input type='file' id='shMediaIn' accept='image/*,video/*' style='display:none' onchange='sndShMedia(this)'>" +
+      "<button type='button' onclick='document.getElementById(\"shMediaIn\").click()' title='إرسال صورة أو فيديو' style='width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,215,0,.5);background:rgba(255,215,0,.14);color:#ffe875;font-size:19px;font-weight:900;cursor:pointer;flex-shrink:0'>+</button>" +
+    "</div>";
+  var m=document.getElementById("shM");if(!m)openChats();document.getElementById("shMB").innerHTML=b;document.getElementById("shM").style.display="block";
+  if(window._shTm)clearInterval(window._shTm);ldShMediaChat(pin);window._shTm=setInterval(function(){ldShMediaChat(pin);},2500);
+};
+window.ldShMediaChat=function(pin){
+  var bx=document.getElementById("shCb");if(!bx)return;
+  fetch("/api/social/chat/"+encodeURIComponent(pin)).then(r=>r.json()).then(d=>{
+    if(!d.ok)return;
+    var p=d.peer||{nickname:"عضو",level:1,avatar:""},me=d.me||{nickname:"أنا",level:1,avatar:""};
+    var hd=document.getElementById("shPeerHdr");
+    if(hd)hd.innerHTML="<b style='color:#fff;font-size:16px'>"+p.nickname+"</b><div style='font-size:11px;color:#cbd5e1'>المستوى "+p.level+" • متصل الآن 🟢</div>";
+    if(!d.msgs||!d.msgs.length){bx.innerHTML="<div style='margin:auto;text-align:center;color:#cbd5e1;font-size:12px'>ابدأ المحادثة الآن ✨</div>";return;}
+    var s="<div style='align-self:center;background:rgba(255,255,255,.1);color:#e2e8f0;font-size:11px;padding:3px 14px;border-radius:999px;margin:6px 0 10px'>اليوم</div>";
+    var prevMine=null;
+    d.msgs.forEach(function(m){
+      var isFirst=(prevMine!==m.mine);prevMine=m.mine;
+      var u=m.mine?me:p,rk=u.level>=100?"👑":(u.level>=80?"💎":"⭐");
+      var av=u.avatar?"<img src='"+u.avatar+"' style='width:38px;height:38px;border-radius:50%;object-fit:cover;border:1.5px solid #ffd700'>":"<div style='width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,#3b1768,#160829);border:1.5px solid #ffd700;display:flex;align-items:center;justify-content:center;font-weight:900;color:#ffd700;font-size:16px'>ش</div>";
+      var mdH=m.media_url?(m.media_type==="video"?"<video src='"+m.media_url+"' controls style='max-width:210px;border-radius:12px;margin-bottom:4px;display:block'></video>":"<img src='"+m.media_url+"' onclick='window.open(this.src)' style='max-width:210px;border-radius:12px;margin-bottom:4px;display:block;cursor:pointer'>"):"";
+      var txH=m.body?"<span style='font-size:14px;line-height:1.45'>"+m.body+"</span>":"";
+      if(m.mine){
+        if(isFirst)s+="<div style='display:flex;align-items:center;gap:8px;align-self:flex-start;margin-top:8px'>"+av+"<b style='color:#fff;font-size:13px'>"+u.nickname+" "+rk+" <span style='color:#ffd700;font-size:11px'>"+u.level+"</span></b></div>";
+        s+="<div style='align-self:flex-start;margin-right:46px;max-width:74%;background:rgba(255,215,0,.16);border:1px solid rgba(255,215,0,.45);color:#fff;border-radius:16px;padding:7px 12px;text-align:right;margin-bottom:2px'>"+mdH+txH+" <span style='font-size:10px;color:#ffe875;margin-right:6px'>"+m.time+"</span></div>";
+      }else{
+        if(isFirst)s+="<div style='display:flex;align-items:center;gap:8px;align-self:flex-end;margin-top:8px'><b style='color:#fff;font-size:13px'><span style='color:#d8b4fe;font-size:11px'>"+u.level+"</span> "+rk+" "+u.nickname+"</b>"+av+"</div>";
+        s+="<div style='align-self:flex-end;margin-left:46px;max-width:74%;background:rgba(88,28,135,.55);border:1px solid rgba(216,180,254,.3);color:#fff;border-radius:16px;padding:7px 12px;text-align:right;margin-bottom:2px'>"+mdH+txH+" <span style='font-size:10px;color:#cbd5e1;margin-right:6px'>"+m.time+"</span></div>";
+      }
+    });
+    bx.innerHTML=s;bx.scrollTop=bx.scrollHeight;
+  });
+};

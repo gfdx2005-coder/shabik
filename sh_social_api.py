@@ -120,7 +120,9 @@ def s_chat(op):
         u2 = c.execute(f"SELECT nickname, COALESCE(level,1), COALESCE({av_c},'') FROM users WHERE pin=?", (str(op),)).fetchone()
         peer = {"pin": str(op), "nickname": u2[0] if u2 else f"PIN {op}", "level": int(u2[1]) if u2 else 1, "avatar": u2[2] if u2 else ""}
         rows = c.execute("SELECT from_pin,body,COALESCE(media_url,''),COALESCE(media_type,''),created_at FROM sh_private_msgs WHERE (from_pin=? AND to_pin=?) OR (from_pin=? AND to_pin=?) ORDER BY id ASC LIMIT 80", (mp, str(op), str(op), mp)).fetchall()
-    return jsonify({"ok": True, "peer": peer, "msgs": [{"mine":(str(r[0])==mp),"body":r[1],"media_url":r[2],"media_type":r[3],"time":r[4]} for r in rows]})
+        u1 = c.execute(f"SELECT nickname, COALESCE(level,1), COALESCE({av_c},'') FROM users WHERE pin=?", (mp,)).fetchone()
+        me_info = {"pin": mp, "nickname": u1[0] if u1 else f"PIN {mp}", "level": int(u1[1]) if u1 else 1, "avatar": u1[2] if u1 else ""}
+    return jsonify({"ok": True, "me": me_info, "peer": peer, "msgs": [{"mine":(str(r[0])==mp),"body":r[1],"media_url":r[2],"media_type":r[3],"time":r[4]} for r in rows]})
 
 @social_bp.route("/api/social/send_media", methods=["POST"])
 def s_send_media():
