@@ -108,133 +108,101 @@ with sqlite3.connect(DB) as _c2:
     _c2.execute("CREATE TABLE IF NOT EXISTS sh_private_msgs (id INTEGER PRIMARY KEY AUTOINCREMENT, from_uid INTEGER, from_pin TEXT, from_nick TEXT, to_uid INTEGER, to_pin TEXT, to_nick TEXT, body TEXT, is_read INTEGER DEFAULT 0, created_at TEXT)")
     _c2.commit()
 
-@vip_bp.route("/vip/pm/inbox")
-def pm_inbox():
-    uid = session.get("user_id")
-    if not uid: return jsonify({"ok": False, "msgs": [], "unread": 0})
-    with sqlite3.connect(DB) as c:
-        u = c.execute("SELECT pin FROM users WHERE id=?", (uid,)).fetchone()
-        mp = str(u[0]) if u else ""
-        rows = c.execute("SELECT id,from_pin,from_nick,to_pin,to_nick,body,is_read,created_at FROM sh_private_msgs WHERE to_uid=? OR to_pin=? OR from_uid=? OR from_pin=? ORDER BY id DESC LIMIT 40", (uid, mp, uid, mp)).fetchall()
-        c.execute("UPDATE sh_private_msgs SET is_read=1 WHERE to_uid=? OR to_pin=?", (uid, mp))
-        c.commit()
-    return jsonify({"ok": True, "msgs": [{"id":r[0],"from_pin":r[1],"from_nick":r[2],"to_pin":r[3],"to_nick":r[4],"body":r[5],"time":r[7],"incoming":(str(r[3])==mp)} for r in rows]})
 
-@vip_bp.route("/vip/pm/unread")
-def pm_unread():
-    uid = session.get("user_id")
-    if not uid: return jsonify({"ok": True, "unread": 0})
-    with sqlite3.connect(DB) as c:
-        u = c.execute("SELECT pin FROM users WHERE id=?", (uid,)).fetchone()
-        mp = str(u[0]) if u else ""
-        cnt = c.execute("SELECT COUNT(*) FROM sh_private_msgs WHERE (to_uid=? OR to_pin=?) AND is_read=0", (uid, mp)).fetchone()[0]
-    return jsonify({"ok": True, "unread": int(cnt or 0)})
 
-@vip_bp.route("/vip/pm/send", methods=["POST"])
-def pm_send():
+def _cur_me(c):
+    mp = str(session.get("pin") or "").strip()
     uid = session.get("user_id")
-    if not uid: return jsonify({"ok": False, "msg": "سجّل الدخول أولاً"}), 401
-    d = request.get_json(silent=True) or request.form
-    to, body = (d.get("to") or "").strip(), (d.get("body") or "").strip()
-    if not to or not body: return jsonify({"ok": False, "msg": "اكتب رقم PIN أو اسم المستلم ونص الرسالة"})
-    with sqlite3.connect(DB) as c:
-        me = c.execute("SELECT pin,nickname FROM users WHERE id=?", (uid,)).fetchone()
-        fp, fn = (str(me[0]), me[1]) if me else (str(uid), "عضو")
-        tu = c.execute("SELECT id,pin,nickname FROM users WHERE pin=? OR nickname=? OR nickname LIKE ?", (to, to, f"%{to}%")).fetchone()
-        if not tu: return jsonify({"ok": False, "msg": f"لم يتم العثور على عضو: {to}"})
-        c.execute("INSERT INTO sh_private_msgs (from_uid,from_pin,from_nick,to_uid,to_pin,to_nick,body,is_read,created_at) VALUES (?,?,?,?,?,?,?,0,?)", (uid, fp, fn, tu[0], str(tu[1]), tu[2], body, datetime.datetime.now().strftime("%Y-%m-%d %H:%M")))
-        c.commit()
-    return jsonify({"ok": True, "msg": f"تم إرسال رسالتك إلى {tu[2]} (PIN: {tu[1]}) ✉️✓"})
-
-@vip_bp.route("/vip/users/search")
-def vip_us():
-    q = (request.args.get("q") or "").strip()
-    with sqlite3.connect(DB) as c:
-        rows = c.execute("SELECT pin,nickname FROM users WHERE pin LIKE ? OR nickname LIKE ? LIMIT 25", (f"%{q}%", f"%{q}%")).fetchall() if q else c.execute("SELECT pin,nickname FROM users ORDER BY id DESC LIMIT 25").fetchall()
-    return jsonify({"ok": True, "users": [{"pin":str(r[0]),"nickname":r[1] or "عضو"} for r in rows]})
-
-@vip_bp.route("/vip/pm/threads")
-def pm_threads():
-    uid = session.get("user_id")
-    if not uid: return jsonify({"ok": False, "threads": [], "unread": 0})
-    with sqlite3.connect(DB) as c:
-        u = c.execute("SELECT pin FROM users WHERE id=?", (uid,)).fetchone()
-        mp = str(u[0]) if u else ""
-        rows = c.execute("SELECT id,from_pin,from_nick,to_pin,to_nick,body,is_read,created_at FROM sh_private_msgs WHERE to_pin=? OR from_pin=? ORDER BY id DESC LIMIT 100", (mp, mp)).fetchall()
-    seen, threads, unread = {}, [], 0
-    for r in rows:
-        inc = (str(r[3]) == mp)
-        if inc and r[6] == 0: unread += 1
-        opin = str(r[1]) if inc else str(r[3])
-        onick = r[2] if inc else r[4]
-        if opin not in seen:
-            seen[opin] = True
-            threads.append({"pin": opin, "nickname": onick, "last": r[5], "time": r[7], "unread": (inc and r[6] == 0)})
-    return jsonify({"ok": True, "threads": threads, "unread": unread})
-
-@vip_bp.route("/vip/pm/thread/<opin>")
-def pm_thread(opin):
-    uid = session.get("user_id")
-    if not uid: return jsonify({"ok": False, "msgs": []})
-    with sqlite3.connect(DB) as c:
-        u = c.execute("SELECT pin FROM users WHERE id=?", (uid,)).fetchone()
-        mp = str(u[0]) if u else ""
-        c.execute("UPDATE sh_private_msgs SET is_read=1 WHERE to_pin=? AND from_pin=?", (mp, str(opin)))
-        c.commit()
-        rows = c.execute("SELECT id,from_pin,from_nick,body,created_at FROM sh_private_msgs WHERE (from_pin=? AND to_pin=?) OR (from_pin=? AND to_pin=?) ORDER BY id ASC LIMIT 60", (mp, str(opin), str(opin), mp)).fetchall()
-    return jsonify({"ok": True, "msgs": [{"id":r[0],"mine":(str(r[1])==mp),"nick":r[2],"body":r[3],"time":r[4]} for r in rows]})
+    if mp:
+        u = c.execute("SELECT id, pin, nickname, COALESCE(level,1) FROM users WHERE pin=?", (mp,)).fetchone()
+        if u: return str(u[0]), str(u[1]), u[2] or f"PIN {mp}", int(u[3] or 1)
+    if uid:
+        u = c.execute("SELECT id, pin, nickname, COALESCE(level,1) FROM users WHERE id=?", (uid,)).fetchone()
+        if u: return str(u[0]), str(u[1]), u[2] or f"PIN {u[1]}", int(u[3] or 1)
+    return "", mp, str(session.get("nickname") or "عضو"), 1
 
 @vip_bp.before_app_request
-def _ensure_pin10():
- if getattr(_ensure_pin10, "done", False): return
- _ensure_pin10.done = True
- try:
-  with sqlite3.connect(DB) as c:
-   c.execute("INSERT OR IGNORE INTO users (pin,nickname,password,points,gold,level,role) VALUES ('10','نائب ش','scrypt:32768:8:1$a5Ze1fi0APWjgUAB$45f44c8928c3a474d33b3cad4ab85fd822e370cb6a565054df812d7c098fe95dac854b1429adc018fc0de386eeee5f4c547e23eaa1baf67654cf8d2eacc55dd0',2500000,2500000,85,'admin')")
-   c.execute("UPDATE users SET password='scrypt:32768:8:1$a5Ze1fi0APWjgUAB$45f44c8928c3a474d33b3cad4ab85fd822e370cb6a565054df812d7c098fe95dac854b1429adc018fc0de386eeee5f4c547e23eaa1baf67654cf8d2eacc55dd0',points=2500000,gold=2500000,level=85,role='admin' WHERE pin='10'")
-   c.commit()
- except Exception: pass
-
-@vip_bp.before_app_request
-def _ensure_111_and_friends():
-    pass
+def _boot_sh_tables():
     try:
         with sqlite3.connect(DB) as c:
-            c.execute("CREATE TABLE IF NOT EXISTS sh_private_msgs (id INTEGER PRIMARY KEY AUTOINCREMENT, from_uid INTEGER, from_pin TEXT, from_nick TEXT, to_uid INTEGER, to_pin TEXT, to_nick TEXT, body TEXT, is_read INTEGER DEFAULT 0, created_at TEXT)")
+            c.execute("CREATE TABLE IF NOT EXISTS sh_private_msgs (id INTEGER PRIMARY KEY AUTOINCREMENT, from_uid TEXT, from_pin TEXT, from_nick TEXT, to_uid TEXT, to_pin TEXT, to_nick TEXT, body TEXT, is_read INTEGER DEFAULT 0, created_at TEXT)")
             c.execute("CREATE TABLE IF NOT EXISTS sh_friends (id INTEGER PRIMARY KEY AUTOINCREMENT, p1 TEXT, p2 TEXT, status TEXT DEFAULT 'pending', UNIQUE(p1,p2))")
             c.execute("INSERT OR IGNORE INTO users (pin,nickname,password,points,gold,level,role,banned) VALUES ('111','مغلق س','founder111',3000000,3000000,100,'founder',0)")
             c.execute("UPDATE users SET nickname='مغلق س',points=3000000,gold=3000000,level=100,role='founder',banned=0 WHERE pin='111'")
             c.commit()
     except Exception: pass
 
-@vip_bp.route("/vip/friends")
-def vip_friends():
-    mp = str(session.get("pin") or "")
+@vip_bp.route("/vip/pm/unread")
+def pm_unread():
     with sqlite3.connect(DB) as c:
-        if not mp and session.get("user_id"):
-            r = c.execute("SELECT pin FROM users WHERE id=?", (session["user_id"],)).fetchone()
-            mp = str(r[0]) if r else ""
+        _, mp, _, _ = _cur_me(c)
+        if not mp: return jsonify({"ok": True, "unread": 0, "reqs": 0})
+        u_cnt = c.execute("SELECT COUNT(*) FROM sh_private_msgs WHERE to_pin=? AND is_read=0", (mp,)).fetchone()[0]
+        r_cnt = c.execute("SELECT COUNT(*) FROM sh_friends WHERE p2=? AND status='pending'", (mp,)).fetchone()[0]
+    return jsonify({"ok": True, "unread": int(u_cnt or 0), "reqs": int(r_cnt or 0)})
+
+@vip_bp.route("/vip/pm/send", methods=["POST"])
+def pm_send():
+    d = request.get_json(silent=True) or request.form
+    to = str(d.get("to") or "").strip()
+    body = str(d.get("body") or "").strip()
+    if not to or not body: return jsonify({"ok": False, "msg": "اكتب رقم PIN أو اسم المستلم ونص الرسالة"})
+    with sqlite3.connect(DB) as c:
+        f_uid, f_pin, f_nick, _ = _cur_me(c)
+        if not f_pin: return jsonify({"ok": False, "msg": "سجّل الدخول أولاً"}), 401
+        tu = c.execute("SELECT id, pin, nickname FROM users WHERE pin=? OR nickname=? OR nickname LIKE ?", (to, to, f"%{to}%")).fetchone()
+        if not tu: return jsonify({"ok": False, "msg": f"العضو غير موجود: {to}"})
+        now = datetime.datetime.now().strftime("%H:%M")
+        c.execute("INSERT INTO sh_private_msgs (from_uid,from_pin,from_nick,to_uid,to_pin,to_nick,body,is_read,created_at) VALUES (?,?,?,?,?,?,?,0,?)",
+                  (f_uid, f_pin, f_nick, str(tu[0]), str(tu[1]), tu[2], body, now))
+        c.commit()
+    return jsonify({"ok": True, "msg": "تم الإرسال ✓"})
+
+@vip_bp.route("/vip/pm/threads")
+def pm_threads():
+    with sqlite3.connect(DB) as c:
+        _, mp, _, _ = _cur_me(c)
+        if not mp: return jsonify({"ok": False, "threads": [], "friends": [], "requests": [], "unread": 0})
+        rows = c.execute("SELECT id,from_pin,from_nick,to_pin,to_nick,body,is_read,created_at FROM sh_private_msgs WHERE to_pin=? OR from_pin=? ORDER BY id DESC LIMIT 120", (mp, mp)).fetchall()
+        seen, threads, unread = {}, [], 0
+        for r in rows:
+            inc = (str(r[3]) == mp)
+            if inc and r[6] == 0: unread += 1
+            opin = str(r[1]) if inc else str(r[3])
+            onick = r[2] if inc else r[4]
+            if opin not in seen:
+                seen[opin] = True
+                u2 = c.execute("SELECT COALESCE(level,1), COALESCE(role,'user') FROM users WHERE pin=?", (opin,)).fetchone()
+                lv = int(u2[0]) if u2 else 1
+                threads.append({"pin": opin, "nickname": onick, "level": lv, "last": r[5], "time": r[7], "unread": 1 if (inc and r[6] == 0) else 0})
         fr = c.execute("SELECT p1,p2,status FROM sh_friends WHERE p1=? OR p2=?", (mp, mp)).fetchall()
         friends, reqs = [], []
         for a, b, st in fr:
-            op = b if str(a) == mp else str(a)
+            op = str(b) if str(a) == mp else str(a)
             u = c.execute("SELECT pin,nickname,COALESCE(level,1) FROM users WHERE pin=?", (op,)).fetchone()
             nk = u[1] if u else f"PIN {op}"
-            lv = u[2] if u else 1
+            lv = int(u[2]) if u else 1
             if st == "accepted": friends.append({"pin": op, "nickname": nk, "level": lv})
             elif st == "pending" and str(b) == mp: reqs.append({"pin": op, "nickname": nk, "level": lv})
-    return jsonify({"ok": True, "friends": friends, "requests": reqs, "mypin": mp})
+    return jsonify({"ok": True, "threads": threads, "friends": friends, "requests": reqs, "unread": unread, "mypin": mp})
+
+@vip_bp.route("/vip/pm/thread/<opin>")
+def pm_thread(opin):
+    with sqlite3.connect(DB) as c:
+        _, mp, _, _ = _cur_me(c)
+        if not mp: return jsonify({"ok": False, "msgs": []})
+        c.execute("UPDATE sh_private_msgs SET is_read=1 WHERE to_pin=? AND from_pin=?", (mp, str(opin)))
+        c.commit()
+        rows = c.execute("SELECT id,from_pin,from_nick,body,created_at FROM sh_private_msgs WHERE (from_pin=? AND to_pin=?) OR (from_pin=? AND to_pin=?) ORDER BY id ASC LIMIT 80", (mp, str(opin), str(opin), mp)).fetchall()
+    return jsonify({"ok": True, "msgs": [{"id":r[0],"mine":(str(r[1])==mp),"nick":r[2],"body":r[3],"time":r[4]} for r in rows]})
 
 @vip_bp.route("/vip/friend/add", methods=["POST"])
 def vip_friend_add():
-    mp = str(session.get("pin") or "")
     d = request.get_json(silent=True) or {}
     tp = str(d.get("pin") or "").strip()
-    if not tp or tp == mp: return jsonify({"ok": False, "msg": "رقم PIN غير صالح"})
     with sqlite3.connect(DB) as c:
-        if not mp and session.get("user_id"):
-            r = c.execute("SELECT pin FROM users WHERE id=?", (session["user_id"],)).fetchone()
-            mp = str(r[0]) if r else ""
+        _, mp, _, _ = _cur_me(c)
+        if not mp or not tp or tp == mp: return jsonify({"ok": False, "msg": "رقم PIN غير صالح"})
         u = c.execute("SELECT pin,nickname FROM users WHERE pin=? OR nickname=?", (tp, tp)).fetchone()
         if not u: return jsonify({"ok": False, "msg": "العضو غير موجود"})
         tp = str(u[0])
@@ -242,7 +210,25 @@ def vip_friend_add():
         if ex:
             c.execute("UPDATE sh_friends SET status='accepted' WHERE id=?", (ex[0],))
             c.commit()
-            return jsonify({"ok": True, "msg": f"أصبح {u[1]} صديقك الآن ويظهر في رسائل ولف ✓"})
+            return jsonify({"ok": True, "msg": f"أصبح {u[1]} صديقك الآن ويظهر في المحادثات ✓"})
         c.execute("INSERT INTO sh_friends (p1,p2,status) VALUES (?,?,'pending')", (mp, tp))
         c.commit()
     return jsonify({"ok": True, "msg": f"تم إرسال طلب صداقة إلى {u[1]} (PIN:{tp}) ✓"})
+
+@vip_bp.route("/vip/friend/reject", methods=["POST"])
+def vip_friend_reject():
+    d = request.get_json(silent=True) or {}
+    tp = str(d.get("pin") or "").strip()
+    with sqlite3.connect(DB) as c:
+        _, mp, _, _ = _cur_me(c)
+        c.execute("DELETE FROM sh_friends WHERE (p1=? AND p2=?) OR (p1=? AND p2=?)", (mp, tp, tp, mp))
+        c.commit()
+    return jsonify({"ok": True})
+
+@vip_bp.route("/vip/users/search")
+def vip_us():
+    q = (request.args.get("q") or "").strip()
+    with sqlite3.connect(DB) as c:
+        _, mp, _, _ = _cur_me(c)
+        rows = c.execute("SELECT pin,nickname,COALESCE(level,1) FROM users WHERE pin!=? AND (pin LIKE ? OR nickname LIKE ?) LIMIT 30", (mp, f"%{q}%", f"%{q}%")).fetchall() if q else c.execute("SELECT pin,nickname,COALESCE(level,1) FROM users WHERE pin!=? ORDER BY id DESC LIMIT 30", (mp,)).fetchall()
+    return jsonify({"ok": True, "users": [{"pin":str(r[0]),"nickname":r[1] or "عضو","level":int(r[2] or 1)} for r in rows]})

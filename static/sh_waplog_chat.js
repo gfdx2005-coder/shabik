@@ -1,0 +1,49 @@
+(function(){
+  var ap="",tm=null,curTab="all";
+  function md(t,b){
+    var m=document.getElementById("shM");
+    if(!m){m=document.createElement("div");m.id="shM";m.onclick=function(e){if(e.target===m){m.style.display="none";if(tm)clearInterval(tm);}};m.style.cssText="display:none;position:fixed;inset:0;background:rgba(10,2,22,.95);backdrop-filter:blur(10px);z-index:99999;overflow-y:auto;padding:10px";m.innerHTML="<div style='max-width:430px;margin:0 auto;background:radial-gradient(circle at 50% 0%,#35125c,#0f031f);border:1.8px solid #ffd700;border-radius:24px;padding:14px 12px;color:#fff'><div id='shMB'></div><button type='button' id='shMCl' style='width:100%;margin-top:12px;padding:10px;border-radius:14px;border:1.5px solid #ffd700;background:rgba(255,215,0,.15);color:#ffe875;font-weight:900;cursor:pointer'>✕ إغلاق</button></div>";document.body.appendChild(m);document.getElementById("shMCl").onclick=function(){m.style.display="none";if(tm)clearInterval(tm);};}
+    if(tm)clearInterval(tm);document.getElementById("shMB").innerHTML=b;m.style.display="block";
+  }
+  window.openWp=function(pin,nk){
+    if(pin){openWpChat(pin,nk||("PIN "+pin));return;}
+    var hdr="<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:12px'>" +
+      "<div style='display:flex;align-items:center;gap:8px'><div style='width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ffd700,#b88214);color:#260f00;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 10px rgba(255,215,0,.5)'>ش</div><b style='font-size:17px;color:#ffd700'>المحادثات</b></div>" +
+      "<div style='display:flex;gap:8px'><button type='button' onclick='openUsrs(\"➕ إضافة صديق\")' style='background:rgba(255,215,0,.15);border:1px solid #ffd700;color:#ffe875;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:15px'>👤+</button><button type='button' onclick='openUsrs(\"🔍 بحث عن عضو\")' style='background:rgba(255,215,0,.15);border:1px solid #ffd700;color:#ffe875;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:14px'>🔍</button></div></div>" +
+      "<div style='display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px'>" +
+        "<button type='button' id='tb_all' onclick='setWpTab(\"all\")' style='padding:7px 2px;border-radius:999px;border:1px solid #ffd700;background:#ffd700;color:#260f00;font-weight:900;font-size:12px;cursor:pointer'>الكل</button>" +
+        "<button type='button' id='tb_ch' onclick='setWpTab(\"ch\")' style='padding:7px 2px;border-radius:999px;border:1px solid rgba(255,215,0,.4);background:rgba(255,255,255,.07);color:#fff;font-weight:800;font-size:12px;cursor:pointer'>القنوات</button>" +
+        "<button type='button' id='tb_pm' onclick='setWpTab(\"pm\")' style='padding:7px 2px;border-radius:999px;border:1px solid rgba(255,215,0,.4);background:rgba(255,255,255,.07);color:#fff;font-weight:800;font-size:12px;cursor:pointer'>الخاص</button>" +
+        "<button type='button' id='tb_rq' onclick='setWpTab(\"rq\")' style='padding:7px 2px;border-radius:999px;border:1px solid rgba(255,215,0,.4);background:rgba(255,255,255,.07);color:#fff;font-weight:800;font-size:12px;cursor:pointer'>الطلبات <span id='rqCnt'></span></button>" +
+      "</div><div id='wpListArea'><div style='text-align:center;color:#d8b4fe;padding:18px'>جاري التحميل...</div></div>";
+    md("",hdr);setWpTab(curTab);
+  };
+  window.setWpTab=function(tb){
+    curTab=tb;["all","ch","pm","rq"].forEach(function(k){var b=document.getElementById("tb_"+k);if(b){b.style.background=(k===tb)?"#ffd700":"rgba(255,255,255,.07)";b.style.color=(k===tb)?"#260f00":"#fff";}});
+    var box=document.getElementById("wpListArea");if(!box)return;
+    if(tb==="ch"){box.innerHTML="<div style='text-align:center;padding:18px'><div style='color:#ffd700;font-weight:900;margin-bottom:8px'>🎙️ قنوات ومجالس ش المباشرة</div><button type='button' onclick='document.getElementById(\"shM\").style.display=\"none\";document.querySelectorAll(\"div,button,span\").forEach(function(e){if((e.innerText||\"\").trim()===\"شات\")e.click();})' style='padding:10px 18px;border-radius:12px;border:none;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;cursor:pointer'>دخول غرف الشات 🎙️</button></div>";return;}
+    fetch("/vip/pm/threads").then(function(r){return r.json();}).then(function(d){
+      if(!d.ok)return;var rqEl=document.getElementById("rqCnt");if(rqEl)rqEl.innerText=(d.requests&&d.requests.length)?"("+d.requests.length+")":"";
+      var bg=document.getElementById("pmBg");if(bg)bg.innerText=(d.unread||0)+(d.requests?d.requests.length:0);
+      var h="";
+      if(tb==="rq"){
+        if(!d.requests||!d.requests.length){box.innerHTML="<div style='text-align:center;color:#cbd5e1;font-size:12px;padding:18px'>لا توجد طلبات صداقة معلقة حالياً</div>";return;}
+        d.requests.forEach(function(u){h+="<div style='display:flex;justify-content:space-between;align-items:center;background:rgba(255,215,0,.12);border:1.5px solid #ffd700;border-radius:14px;padding:10px 12px;margin-bottom:8px'><div style='text-align:right'><b style='color:#fff'>"+u.nickname+" <span style='color:#ffd700;font-size:11px'>(PIN:"+u.pin+")</span></b><div style='font-size:11px;color:#d8b4fe'>طلب صداقة جديد • المستوى "+u.level+"</div></div><div style='display:flex;gap:6px'><button type='button' onclick='accFr(\""+u.pin+"\")' style='background:#22c55e;color:#fff;border:none;border-radius:9px;padding:6px 11px;font-weight:900;cursor:pointer'>✓ قبول</button><button type='button' onclick='rejFr(\""+u.pin+"\")' style='background:rgba(239,68,68,.25);border:1px solid #ef4444;color:#fca5a5;border-radius:9px;padding:6px 9px;cursor:pointer'>✕</button></div></div>";});
+        box.innerHTML=h;return;
+      }
+      var list=d.threads||[];
+      (d.friends||[]).forEach(function(f){if(!list.some(function(x){return x.pin===f.pin;}))list.push({pin:f.pin,nickname:f.nickname,level:f.level,last:"صديق معتمد • اضغط للمراسلة ✉️",time:"متصل 🟢",unread:0});});
+      if(!list.length){box.innerHTML="<div style='text-align:center;color:#cbd5e1;font-size:12px;padding:18px'>لا توجد محادثات بعد — اضغط 👤+ بالأعلى لإضافة صديق ومراسلته!</div>";return;}
+      list.forEach(function(it){
+        var bd=it.unread?"<span style='background:linear-gradient(135deg,#ffd700,#b88214);color:#260f00;font-weight:900;font-size:11px;padding:2px 7px;border-radius:999px'>"+it.unread+"</span>":"";
+        var lvTag=it.level>=100?"قمة ش 👑":(it.level>=80?"نخبة 💎":"المستوى "+it.level);
+        h+="<div onclick='openWpChat(\""+it.pin+"\",\""+it.nickname+"\")' style='cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:10px 8px;border-bottom:1px solid rgba(255,215,0,.15)'>" +
+           "<div style='display:flex;align-items:center;gap:10px;text-align:right'><div style='position:relative;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#3b1768,#160829);border:1.8px solid #ffd700;display:flex;align-items:center;justify-content:center;font-weight:900;color:#ffd700;font-size:18px'>ش<span style='position:absolute;bottom:0;right:0;width:10px;height:10px;border-radius:50%;background:#22c55e;border:1.5px solid #0f031f'></span></div>" +
+           "<div><div style='display:flex;align-items:center;gap:5px'><b style='color:#fff;font-size:14px'>"+it.nickname+"</b><span style='background:rgba(255,215,0,.18);border:1px solid rgba(255,215,0,.5);color:#ffe875;font-size:10px;padding:1px 6px;border-radius:999px'>"+lvTag+"</span></div><div style='font-size:12px;color:#cbd5e1;max-width:195px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px'>"+it.last+"</div></div></div>" +
+           "<div style='text-align:left'><div style='font-size:10px;color:#94a3b8;margin-bottom:4px'>"+it.time+"</div>"+bd+"</div></div>";
+      });box.innerHTML=h;
+    });
+  };
+  window.accFr=function(p){fetch("/vip/friend/add",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin:p})}).then(r=>r.json()).then(d=>{alert(d.msg||"");setWpTab(curTab);});};
+  window.rejFr=function(p){fetch("/vip/friend/reject",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin:p})}).then(()=>setWpTab(curTab));};
+})();
