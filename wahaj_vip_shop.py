@@ -232,3 +232,18 @@ def vip_us():
         _, mp, _, _ = _cur_me(c)
         rows = c.execute("SELECT pin,nickname,COALESCE(level,1) FROM users WHERE pin!=? AND (pin LIKE ? OR nickname LIKE ?) LIMIT 30", (mp, f"%{q}%", f"%{q}%")).fetchall() if q else c.execute("SELECT pin,nickname,COALESCE(level,1) FROM users WHERE pin!=? ORDER BY id DESC LIMIT 30", (mp,)).fetchall()
     return jsonify({"ok": True, "users": [{"pin":str(r[0]),"nickname":r[1] or "عضو","level":int(r[2] or 1)} for r in rows]})
+
+@vip_bp.route("/vip/user/card/<qpin>")
+def vip_user_card(qpin):
+    q = str(qpin or "").strip()
+    if not q: return jsonify({"ok": False})
+    with sqlite3.connect(DB) as c:
+        _, mp, _, _ = _cur_me(c)
+        cols = [r[1] for r in c.execute("PRAGMA table_info(users)").fetchall()]
+        av_col = "avatar" if "avatar" in cols else ("photo" if "photo" in cols else "''")
+        u = c.execute(f"SELECT pin, nickname, COALESCE(level,1), COALESCE(points,0), COALESCE({av_col},'') FROM users WHERE pin=? OR nickname=?", (q, q)).fetchone()
+        if not u: return jsonify({"ok": False})
+        tp = str(u[0])
+        fr = c.execute("SELECT status FROM sh_friends WHERE (p1=? AND p2=?) OR (p1=? AND p2=?)", (mp, tp, tp, mp)).fetchone()
+        st = fr[0] if fr else "none"
+    return jsonify({"ok": True, "pin": tp, "nickname": u[1] or f"PIN {tp}", "level": int(u[2] or 1), "points": int(u[3] or 0), "avatar": u[4] or "", "friend_status": st, "is_me": (tp == mp)})

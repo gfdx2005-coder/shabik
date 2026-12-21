@@ -47,3 +47,44 @@
   window.accFr=function(p){fetch("/vip/friend/add",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin:p})}).then(r=>r.json()).then(d=>{alert(d.msg||"");setWpTab(curTab);});};
   window.rejFr=function(p){fetch("/vip/friend/reject",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin:p})}).then(()=>setWpTab(curTab));};
 })();
+(function(){
+  window.visitShProfile=function(pin){
+    fetch("/vip/user/card/"+encodeURIComponent(pin)).then(r=>r.json()).then(u=>{
+      if(!u.ok)return;
+      var av=u.avatar?"<img src='"+u.avatar+"' style='width:74px;height:74px;border-radius:50%;object-fit:cover;border:2.5px solid #ffd700'>":"<div style='width:74px;height:74px;border-radius:50%;background:radial-gradient(circle,#3b1768,#160829);border:2.5px solid #ffd700;display:flex;align-items:center;justify-content:center;font-weight:900;color:#ffd700;font-size:32px;margin:0 auto'>ش</div>";
+      var rk=u.level>=100?"قمة ش 👑":(u.level>=80?"نخبة القمة 💎":"المستوى "+u.level);
+      var btnFr=u.friend_status==="accepted"?"<span style='background:rgba(34,197,94,.2);border:1px solid #22c55e;color:#4ade80;padding:8px 12px;border-radius:11px;font-weight:900;font-size:12px'>✓ صديق معتمد</span>":"<button type='button' onclick='accFr(\""+u.pin+"\");visitShProfile(\""+u.pin+"\")' style='background:rgba(255,215,0,.18);border:1.5px solid #ffd700;color:#ffe875;padding:8px 13px;border-radius:11px;font-weight:900;font-size:12px;cursor:pointer'>➕ إضافة صديق</button>";
+      var h="<div style='text-align:center;padding:8px 4px'>"+av+"<h3 style='color:#fff;margin:8px 0 3px;font-size:19px'>"+u.nickname+"</h3><div style='color:#ffd700;font-size:12px;font-weight:900;margin-bottom:10px'>"+rk+" • PIN: "+u.pin+"</div>" +
+        "<div style='background:rgba(255,255,255,.06);border:1px solid rgba(255,215,0,.35);border-radius:14px;padding:10px;margin-bottom:12px'><div style='font-size:11px;color:#d8b4fe'>👑 نقاط القمة</div><b style='font-size:18px;color:#ffd700'>"+Number(u.points).toLocaleString()+"</b></div>" +
+        "<div style='display:flex;justify-content:center;gap:8px'>"+btnFr+"<button type='button' onclick='openWpChat(\""+u.pin+"\",\""+u.nickname+"\")' style='background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;border:none;padding:8px 15px;border-radius:11px;font-weight:900;font-size:12px;cursor:pointer'>✉️ إرسال رسالة</button></div></div>";
+      var m=document.getElementById("shM");if(!m){openWp();}document.getElementById("shMB").innerHTML=h;document.getElementById("shM").style.display="block";
+    });
+  };
+  function hookPinCard(){
+    document.querySelectorAll("div,span").forEach(function(e){if(e.children.length===0&&(e.innerText||"").indexOf("1,000,000 وَهَج ش")!==-1)e.innerText="✦ بلغت القمة الإمبراطورية لـ ش (3,000,000) ✦";});
+    document.querySelectorAll("input").forEach(function(inp){
+      if(inp.dataset.shPinHook)return;
+      var box=inp.closest("div");while(box&&box.parentNode&&(box.innerText||"").indexOf("إضافة صديق أو تصويت")===-1&&box!==document.body)box=box.parentNode;
+      if(!box||box===document.body)return;
+      inp.dataset.shPinHook="1";
+      var res=document.createElement("div");res.id="shPinPreview";res.style.marginTop="10px";box.appendChild(res);
+      var timer=null;
+      inp.addEventListener("input",function(){
+        clearTimeout(timer);var v=(inp.value||"").trim();if(!v){res.innerHTML="";return;}
+        timer=setTimeout(function(){
+          fetch("/vip/user/card/"+encodeURIComponent(v)).then(r=>r.json()).then(u=>{
+            if(!u.ok){res.innerHTML="<div style='color:#fca5a5;font-size:12px;text-align:center'>لا يوجد عضو بهذا الرمز</div>";return;}
+            var av=u.avatar?"<img src='"+u.avatar+"' style='width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>":"<div style='width:48px;height:48px;border-radius:50%;background:radial-gradient(circle,#3b1768,#160829);border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;font-weight:900;color:#ffd700;font-size:20px'>ش</div>";
+            res.innerHTML="<div style='background:rgba(255,255,255,.07);border:1.5px solid #ffd700;border-radius:16px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:8px'>" +
+              "<div style='display:flex;align-items:center;gap:10px;text-align:right'>"+av+"<div><b style='color:#fff;font-size:15px'>"+u.nickname+"</b><div style='font-size:11px;color:#ffd700'>PIN:"+u.pin+" • المستوى "+u.level+"</div></div></div>" +
+              "<div style='display:flex;flex-direction:column;gap:5px'>" +
+                "<button type='button' onclick='visitShProfile(\""+u.pin+"\")' style='background:rgba(255,215,0,.2);border:1px solid #ffd700;color:#ffe875;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:900;cursor:pointer'>👤 البروفايل</button>" +
+                "<button type='button' onclick='accFr(\""+u.pin+"\")' style='background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;border:none;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:900;cursor:pointer'>➕ إضافة</button>" +
+              "</div></div>";
+          });
+        },250);
+      });
+    });
+  }
+  setInterval(hookPinCard,500);
+})();
