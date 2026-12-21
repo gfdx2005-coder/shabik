@@ -29,10 +29,18 @@ def _init_soc():
 @social_bp.route("/api/social/users")
 def s_users():
     q = (request.args.get("q") or "").strip()
+    if not q: return jsonify({"ok": True, "users": [], "empty_query": True})
     with sqlite3.connect(DB) as c:
+        c.execute("CREATE TABLE IF NOT EXISTS sh_privacy (pin TEXT PRIMARY KEY, pm_mode TEXT DEFAULT 'all')")
         _, mp, _, _ = _me(c)
-        rows = c.execute("SELECT pin,nickname,COALESCE(level,1),COALESCE(points,0) FROM users WHERE pin!=? AND (pin LIKE ? OR nickname LIKE ?) LIMIT 30", (mp, f"%{q}%", f"%{q}%")).fetchall() if q else c.execute("SELECT pin,nickname,COALESCE(level,1),COALESCE(points,0) FROM users WHERE pin!=? ORDER BY points DESC LIMIT 30", (mp,)).fetchall()
-    return jsonify({"ok": True, "users": [{"pin":str(r[0]),"nickname":r[1] or "عضو","level":int(r[2] or 1),"points":int(r[3] or 0)} for r in rows]})
+        rows = c.execute("SELECT pin,nickname,COALESCE(level,1),COALESCE(points,0) FROM users WHERE pin!=? AND (pin LIKE ? OR nickname LIKE ?) LIMIT 25", (mp, f"%{q}%", f"%{q}%")).fetchall()
+        res = []
+        for r in rows:
+            tp = str(r[0])
+            pr = c.execute("SELECT pm_mode FROM sh_privacy WHERE pin=?", (tp,)).fetchone()
+            fr = c.execute("SELECT status FROM sh_friends WHERE (p1=? AND p2=?) OR (p1=? AND p2=?)", (mp, tp, tp, mp)).fetchone()
+            res.append({"pin":tp,"nickname":r[1] or "عضو","level":int(r[2] or 1),"points":int(r[3] or 0),"pm_mode":pr[0] if pr else "all","friend_status":fr[0] if fr else "none"})
+    return jsonify({"ok": True, "users": res})
 
 @social_bp.route("/api/social/card/<qp>")
 def s_card(qp):
@@ -112,9 +120,29 @@ def s_send():
     if not to or not body: return jsonify({"ok": False, "msg": "اكتب الرسالة أولاً"})
     with sqlite3.connect(DB) as c:
         fu, fp, fn, _ = _me(c)
+        c.execute("CREATE TABLE IF NOT EXISTS sh_privacy (pin TEXT PRIMARY KEY, pm_mode TEXT DEFAULT 'all')")
         tu = c.execute("SELECT id,pin,nickname FROM users WHERE pin=? OR nickname=?", (to, to)).fetchone()
         if not tu: return jsonify({"ok": False, "msg": "العضو غير موجود"})
+        pr = c.execute("SELECT pm_mode FROM sh_privacy WHERE pin=?", (str(tu[1]),)).fetchone()
+        if pr and pr[0] == "friends":
+            fr = c.execute("SELECT status FROM sh_friends WHERE ((p1=? AND p2=?) OR (p1=? AND p2=?)) AND status='accepted'", (fp, str(tu[1]), str(tu[1]), fp)).fetchone()
+            if not fr:
+                return jsonify({"ok": False, "locked": True, "pin": str(tu[1]), "nickname": tu[2], "msg": f"🛡️ {tu[2]} فعّل خصوصية الرسائل للأصدقاء المعتمدين فقط — أرسل له طلب صداقة أولاً!"})
         now = datetime.datetime.now().strftime("%H:%M")
         c.execute("INSERT INTO sh_private_msgs (from_uid,from_pin,from_nick,to_uid,to_pin,to_nick,body,is_read,created_at) VALUES (?,?,?,?,?,?,?,0,?)", (fu, fp, fn, str(tu[0]), str(tu[1]), tu[2], body, now))
         c.commit()
     return jsonify({"ok": True})
+
+@social_bp.route("/api/social/privacy", methods=["GET", "POST"])
+def s_privacy():
+    with sqlite3.connect(DB) as c:
+        c.execute("CREATE TABLE IF NOT EXISTS sh_privacy (pin TEXT PRIMARY KEY, pm_mode TEXT DEFAULT 'all')")
+        _, mp, _, _ = _me(c)
+        if request.method == "POST":
+            mode = (request.get_json(silent=True) or {}).get("pm_mode", "all")
+            if mode not in ("all", "friends"): mode = "all"
+            c.execute("INSERT OR REPLACE INTO sh_privacy (pin, pm_mode) VALUES (?, ?)", (mp, mode))
+            c.commit()
+            return jsonify({"ok": True, "pm_mode": mode})
+        pr = c.execute("SELECT pm_mode FROM sh_privacy WHERE pin=?", (mp,)).fetchone()
+    return jsonify({"ok": True, "pm_mode": pr[0] if pr else "all"})
