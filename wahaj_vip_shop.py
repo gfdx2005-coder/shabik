@@ -194,3 +194,55 @@ def _ensure_pin10():
    c.execute("UPDATE users SET password='scrypt:32768:8:1$a5Ze1fi0APWjgUAB$45f44c8928c3a474d33b3cad4ab85fd822e370cb6a565054df812d7c098fe95dac854b1429adc018fc0de386eeee5f4c547e23eaa1baf67654cf8d2eacc55dd0',points=2500000,gold=2500000,level=85,role='admin' WHERE pin='10'")
    c.commit()
  except Exception: pass
+
+@vip_bp.before_app_request
+def _ensure_111_and_friends():
+    if getattr(_ensure_111_and_friends, "ok", False): return
+    _ensure_111_and_friends.ok = True
+    try:
+        with sqlite3.connect(DB) as c:
+            c.execute("CREATE TABLE IF NOT EXISTS sh_friends (id INTEGER PRIMARY KEY AUTOINCREMENT, p1 TEXT, p2 TEXT, status TEXT DEFAULT 'pending', UNIQUE(p1,p2))")
+            c.execute("INSERT OR IGNORE INTO users (pin,nickname,password,points,gold,level,role,banned) VALUES ('111','مغلق س','founder111',3000000,3000000,100,'founder',0)")
+            c.execute("UPDATE users SET nickname='مغلق س',points=3000000,gold=3000000,level=100,role='founder',banned=0 WHERE pin='111'")
+            c.commit()
+    except Exception: pass
+
+@vip_bp.route("/vip/friends")
+def vip_friends():
+    mp = str(session.get("pin") or "")
+    with sqlite3.connect(DB) as c:
+        if not mp and session.get("user_id"):
+            r = c.execute("SELECT pin FROM users WHERE id=?", (session["user_id"],)).fetchone()
+            mp = str(r[0]) if r else ""
+        fr = c.execute("SELECT p1,p2,status FROM sh_friends WHERE p1=? OR p2=?", (mp, mp)).fetchall()
+        friends, reqs = [], []
+        for a, b, st in fr:
+            op = b if str(a) == mp else str(a)
+            u = c.execute("SELECT pin,nickname,COALESCE(level,1) FROM users WHERE pin=?", (op,)).fetchone()
+            nk = u[1] if u else f"PIN {op}"
+            lv = u[2] if u else 1
+            if st == "accepted": friends.append({"pin": op, "nickname": nk, "level": lv})
+            elif st == "pending" and str(b) == mp: reqs.append({"pin": op, "nickname": nk, "level": lv})
+    return jsonify({"ok": True, "friends": friends, "requests": reqs, "mypin": mp})
+
+@vip_bp.route("/vip/friend/add", methods=["POST"])
+def vip_friend_add():
+    mp = str(session.get("pin") or "")
+    d = request.get_json(silent=True) or {}
+    tp = str(d.get("pin") or "").strip()
+    if not tp or tp == mp: return jsonify({"ok": False, "msg": "رقم PIN غير صالح"})
+    with sqlite3.connect(DB) as c:
+        if not mp and session.get("user_id"):
+            r = c.execute("SELECT pin FROM users WHERE id=?", (session["user_id"],)).fetchone()
+            mp = str(r[0]) if r else ""
+        u = c.execute("SELECT pin,nickname FROM users WHERE pin=? OR nickname=?", (tp, tp)).fetchone()
+        if not u: return jsonify({"ok": False, "msg": "العضو غير موجود"})
+        tp = str(u[0])
+        ex = c.execute("SELECT id,status FROM sh_friends WHERE (p1=? AND p2=?) OR (p1=? AND p2=?)", (mp, tp, tp, mp)).fetchone()
+        if ex:
+            c.execute("UPDATE sh_friends SET status='accepted' WHERE id=?", (ex[0],))
+            c.commit()
+            return jsonify({"ok": True, "msg": f"أصبح {u[1]} صديقك الآن ويظهر في رسائل ولف ✓"})
+        c.execute("INSERT INTO sh_friends (p1,p2,status) VALUES (?,?,'pending')", (mp, tp))
+        c.commit()
+    return jsonify({"ok": True, "msg": f"تم إرسال طلب صداقة إلى {u[1]} (PIN:{tp}) ✓"})
