@@ -1,3 +1,4 @@
+import os
 import sqlite3, datetime
 from flask import Blueprint, request, jsonify, session
 social_bp = Blueprint("social_bp", __name__)
@@ -19,7 +20,7 @@ def _init_soc():
     try:
         with sqlite3.connect(DB) as c:
             c.execute("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, pin TEXT UNIQUE, nickname TEXT, password TEXT, points INTEGER DEFAULT 0, gold INTEGER DEFAULT 10, level INTEGER DEFAULT 1, role TEXT DEFAULT 'user', banned INTEGER DEFAULT 0, created_at TEXT)")
-            c.execute("CREATE TABLE IF NOT EXISTS sh_private_msgs (id INTEGER PRIMARY KEY AUTOINCREMENT, from_uid TEXT, from_pin TEXT, from_nick TEXT, to_uid TEXT, to_pin TEXT, to_nick TEXT, body TEXT, is_read INTEGER DEFAULT 0, created_at TEXT)")
+            c.execute("CREATE TABLE IF NOT EXISTS sh_private_msgs (id INTEGER PRIMARY KEY AUTOINCREMENT, from_uid TEXT, from_pin TEXT, from_nick TEXT, to_uid TEXT, to_pin TEXT, to_nick TEXT, body TEXT, media_url TEXT DEFAULT '', media_type TEXT DEFAULT '', is_read INTEGER DEFAULT 0, created_at TEXT)")
             c.execute("CREATE TABLE IF NOT EXISTS sh_friends (id INTEGER PRIMARY KEY AUTOINCREMENT, p1 TEXT, p2 TEXT, status TEXT DEFAULT 'pending', UNIQUE(p1,p2))")
             c.execute("INSERT OR IGNORE INTO users (pin,nickname,password,points,gold,level,role,banned) VALUES ('111','مغلق س','founder111',3000000,3000000,100,'founder',0)")
             c.execute("INSERT OR IGNORE INTO users (pin,nickname,password,points,gold,level,role,banned) VALUES ('10','نائب ش','deputy10',2500000,2500000,85,'admin',0)")
@@ -107,11 +108,44 @@ def s_threads():
 @social_bp.route("/api/social/chat/<op>")
 def s_chat(op):
     with sqlite3.connect(DB) as c:
+        try: c.execute("ALTER TABLE sh_private_msgs ADD COLUMN media_url TEXT DEFAULT ''")
+        except Exception: pass
+        try: c.execute("ALTER TABLE sh_private_msgs ADD COLUMN media_type TEXT DEFAULT ''")
+        except Exception: pass
         _, mp, _, _ = _me(c)
         c.execute("UPDATE sh_private_msgs SET is_read=1 WHERE to_pin=? AND from_pin=?", (mp, str(op)))
         c.commit()
-        rows = c.execute("SELECT from_pin,body,created_at FROM sh_private_msgs WHERE (from_pin=? AND to_pin=?) OR (from_pin=? AND to_pin=?) ORDER BY id ASC LIMIT 80", (mp, str(op), str(op), mp)).fetchall()
-    return jsonify({"ok": True, "msgs": [{"mine":(str(r[0])==mp),"body":r[1],"time":r[2]} for r in rows]})
+        cols = [r[1] for r in c.execute("PRAGMA table_info(users)").fetchall()]
+        av_c = "avatar" if "avatar" in cols else ("photo" if "photo" in cols else "''")
+        u2 = c.execute(f"SELECT nickname, COALESCE(level,1), COALESCE({av_c},'') FROM users WHERE pin=?", (str(op),)).fetchone()
+        peer = {"pin": str(op), "nickname": u2[0] if u2 else f"PIN {op}", "level": int(u2[1]) if u2 else 1, "avatar": u2[2] if u2 else ""}
+        rows = c.execute("SELECT from_pin,body,COALESCE(media_url,''),COALESCE(media_type,''),created_at FROM sh_private_msgs WHERE (from_pin=? AND to_pin=?) OR (from_pin=? AND to_pin=?) ORDER BY id ASC LIMIT 80", (mp, str(op), str(op), mp)).fetchall()
+    return jsonify({"ok": True, "peer": peer, "msgs": [{"mine":(str(r[0])==mp),"body":r[1],"media_url":r[2],"media_type":r[3],"time":r[4]} for r in rows]})
+
+@social_bp.route("/api/social/send_media", methods=["POST"])
+def s_send_media():
+    to = str(request.form.get("to") or "").strip()
+    body = str(request.form.get("body") or "").strip()
+    f = request.files.get("file")
+    if not to or not f: return jsonify({"ok": False, "msg": "اختر صورة أو فيديو أولاً"})
+    ext = os.path.splitext(f.filename or "")[1].lower()
+    mtype = "video" if ext in (".mp4", ".webm", ".mov", ".mkv") else "image"
+    fname = f"sh_{datetime.datetime.now().strftime('%Y%m%d%H%M%S%f')}{ext or '.jpg'}"
+    fpath = os.path.join("static/chat_media", fname)
+    f.save(fpath)
+    murl = "/" + fpath
+    with sqlite3.connect(DB) as c:
+        fu, fp, fn, _ = _me(c)
+        tu = c.execute("SELECT id,pin,nickname FROM users WHERE pin=? OR nickname=?", (to, to)).fetchone()
+        if not tu: return jsonify({"ok": False, "msg": "العضو غير موجود"})
+        pr = c.execute("SELECT pm_mode FROM sh_privacy WHERE pin=?", (str(tu[1]),)).fetchone()
+        if pr and pr[0] == "friends":
+            fr = c.execute("SELECT status FROM sh_friends WHERE ((p1=? AND p2=?) OR (p1=? AND p2=?)) AND status='accepted'", (fp, str(tu[1]), str(tu[1]), fp)).fetchone()
+            if not fr: return jsonify({"ok": False, "msg": "🛡️ هذا العضو حصر الرسائل للأصدقاء المعتمدين فقط"})
+        now = datetime.datetime.now().strftime("%H:%M")
+        c.execute("INSERT INTO sh_private_msgs (from_uid,from_pin,from_nick,to_uid,to_pin,to_nick,body,media_url,media_type,is_read,created_at) VALUES (?,?,?,?,?,?,?,?,?,0,?)", (fu, fp, fn, str(tu[0]), str(tu[1]), tu[2], body, murl, mtype, now))
+        c.commit()
+    return jsonify({"ok": True})
 
 @social_bp.route("/api/social/send", methods=["POST"])
 def s_send():

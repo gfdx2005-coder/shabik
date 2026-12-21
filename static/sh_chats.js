@@ -128,3 +128,37 @@ window.setShPriv=function(mode){fetch("/api/social/privacy",{method:"POST",heade
 setInterval(function(){
   document.querySelectorAll("div,button,a").forEach(r=>{if(r.dataset.prHook)return;var tx=(r.innerText||"").trim();if((tx.indexOf("إعدادات الخصوصية")!==-1||tx.indexOf("الخصوصية والأمان")!==-1)&&r.offsetHeight>=38&&r.offsetHeight<=95){r.dataset.prHook="1";r.addEventListener("click",openShPrivacy);}});
 },1200);
+window.openChatRoom=function(pin,nk){
+  var b="<div style='display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(255,215,0,.25);margin-bottom:8px'>" +
+    "<button type='button' onclick='openChats()' style='background:rgba(255,215,0,.16);border:1px solid #ffd700;color:#ffe875;border-radius:10px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer'>→ المحادثات</button>" +
+    "<div id='shPeerHdr' style='display:flex;align-items:center;gap:9px;text-align:right'><div><b style='color:#fff;font-size:15px'>"+nk+"</b><div style='font-size:11px;color:#ffd700'>PIN:"+pin+" • ● متصل</div></div><div style='width:42px;height:42px;border-radius:50%;background:radial-gradient(circle,#3b1768,#160829);border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;font-weight:900;color:#ffd700;font-size:18px'>ش</div></div></div>" +
+    "<div id='shCb' data-pin='"+pin+"' style='height:calc(100vh - 220px);min-height:350px;overflow-y:auto;background:rgba(0,0,0,.35);border:1px solid rgba(255,215,0,.28);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:9px;margin-bottom:9px'></div>" +
+    "<div style='display:flex;gap:6px;align-items:center'>" +
+      "<input type='file' id='shMediaIn' accept='image/*,video/*' style='display:none' onchange='sndShMedia(this)'>" +
+      "<button type='button' onclick='document.getElementById(\"shMediaIn\").click()' title='إرسال صورة أو فيديو' style='width:44px;height:44px;border-radius:13px;border:1.5px solid #ffd700;background:rgba(255,215,0,.15);color:#ffe875;font-size:19px;cursor:pointer;flex-shrink:0'>📎</button>" +
+      "<input id='shIn' onkeydown='if(event.key===\"Enter\")sndShMsg()' placeholder='اكتب رسالتك هنا...' style='flex:1;padding:11px;border-radius:13px;background:#120424;border:1.5px solid #ffd700;color:#fff;text-align:right'>" +
+      "<button type='button' onclick='sndShMsg()' style='height:44px;padding:0 15px;border-radius:13px;border:none;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;cursor:pointer;flex-shrink:0'>إرسال ✉️✦</button>" +
+    "</div>";
+  var m=document.getElementById("shM");if(!m)openChats();document.getElementById("shMB").innerHTML=b;document.getElementById("shM").style.display="block";
+  if(window._shTm)clearInterval(window._shTm);ldShMediaChat(pin);window._shTm=setInterval(function(){ldShMediaChat(pin);},2500);
+};
+function ldShMediaChat(pin){
+  var bx=document.getElementById("shCb");if(!bx)return;
+  fetch("/api/social/chat/"+encodeURIComponent(pin)).then(r=>r.json()).then(d=>{
+    if(!d.ok)return;
+    if(d.peer){
+      var p=d.peer,rk=p.level>=100?"قمة ش 👑":(p.level>=80?"نخبة 💎":"المستوى "+p.level);
+      var av=p.avatar?"<img src='"+p.avatar+"' style='width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>":"<div style='width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#3b1768,#160829);border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;font-weight:900;color:#ffd700;font-size:19px'>ش</div>";
+      var hd=document.getElementById("shPeerHdr");if(hd)hd.innerHTML="<div><div style='display:flex;align-items:center;gap:5px;justify-content:flex-end'><span style='background:rgba(255,215,0,.18);border:1px solid #ffd700;color:#ffe875;font-size:10px;padding:1px 7px;border-radius:999px'>"+rk+"</span><b style='color:#fff;font-size:15px'>"+p.nickname+"</b></div><div style='font-size:11px;color:#4ade80;margin-top:2px'>● متصل • المستوى "+p.level+"</div></div>"+av;
+    }
+    if(!d.msgs||!d.msgs.length){bx.innerHTML="<div style='text-align:center;color:#cbd5e1;font-size:12px;margin:auto'>ابدأ المحادثة الآن — أرسل نصاً أو صورة أو مقطع فيديو ✨</div>";return;}
+    var s="";d.msgs.forEach(m=>{
+      var mdHtml="";
+      if(m.media_url){mdHtml=m.media_type==="video"?"<video src='"+m.media_url+"' controls style='max-width:100%;max-height:220px;border-radius:11px;margin-bottom:5px;display:block'></video>":"<img src='"+m.media_url+"' onclick='window.open(this.src)' style='max-width:100%;max-height:220px;border-radius:11px;margin-bottom:5px;display:block;cursor:pointer'>";}
+      var txt=m.body?"<div style='font-size:13px'>"+m.body+"</div>":"";
+      s+=m.mine?"<div style='align-self:flex-start;max-width:80%;background:linear-gradient(135deg,#b88214,#facc15);color:#260f00;border-radius:16px 16px 16px 4px;padding:8px 11px;text-align:right;font-weight:700'>"+mdHtml+txt+"<div style='font-size:9px;opacity:.75;margin-top:2px'>✓✓ "+m.time+"</div></div>":"<div style='align-self:flex-end;max-width:80%;background:rgba(88,28,135,.82);border:1px solid rgba(255,215,0,.45);color:#fff;border-radius:16px 16px 4px 16px;padding:8px 11px;text-align:right'>"+mdHtml+txt+"<div style='font-size:9px;color:#d8b4fe;margin-top:2px'>"+m.time+"</div></div>";
+    });bx.innerHTML=s;bx.scrollTop=bx.scrollHeight;
+  });
+}
+window.sndShMsg=function(){var bx=document.getElementById("shCb"),i=document.getElementById("shIn"),v=(i&&i.value||"").trim(),p=bx?bx.dataset.pin:"";if(!v||!p)return;i.value="";fetch("/api/social/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({to:p,body:v})}).then(r=>r.json()).then(d=>{if(!d.ok)alert(d.msg||"");ldShMediaChat(p);});};
+window.sndShMedia=function(inp){var bx=document.getElementById("shCb"),p=bx?bx.dataset.pin:"";if(!inp.files||!inp.files[0]||!p)return;var fd=new FormData();fd.append("to",p);fd.append("file",inp.files[0]);inp.value="";fetch("/api/social/send_media",{method:"POST",body:fd}).then(r=>r.json()).then(d=>{if(!d.ok)alert(d.msg||"");ldShMediaChat(p);});};
