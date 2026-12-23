@@ -221,3 +221,44 @@ def s_send_media():
         now = datetime.datetime.now().strftime("%H:%M")
         c.execute("INSERT INTO sh_private_msgs (from_uid,from_pin,from_nick,to_uid,to_pin,to_nick,body,media_url,media_type,is_read,created_at) VALUES (?,?,?,?,?,?,?,?,?,0,?)", (fu, fp, fn, str(tu[0]), str(tu[1]), tu[2], "", b64, mtype, now)); c.commit()
     return jsonify({"ok": True})
+
+@social_bp.route("/profile/<qp>")
+def s_view_profile_page(qp):
+    q = str(qp or "").strip()
+    with sqlite3.connect(DB) as c:
+        _, mp, _, _ = _me(c)
+        u = c.execute("SELECT pin,nickname,COALESCE(level,1),COALESCE(points,0) FROM users WHERE pin=? OR nickname=?", (q, q)).fetchone()
+        if not u: return "<h3 style='text-align:center;color:#fff;background:#1a0633;padding:40px'>العضو غير موجود</h3>", 404
+        tp, nk, lv, pts = str(u[0]), u[1] or f"PIN {u[0]}", int(u[2] or 1), int(u[3] or 0)
+        av = _get_av(c, tp)
+        cur = c.execute("SELECT COALESCE(prof_lock,0) FROM sh_privacy WHERE pin=?", (tp,)).fetchone()
+        lk = int(cur[0]) if cur else 0
+        is_fr = bool(c.execute("SELECT 1 FROM sh_friends WHERE ((p1=? AND p2=?) OR (p1=? AND p2=?)) AND status='accepted'", (mp, tp, tp, mp)).fetchone())
+        locked = (lk == 1 and tp != mp and not is_fr)
+        fr_cnt = c.execute("SELECT COUNT(*) FROM sh_friends WHERE (p1=? OR p2=?) AND status='accepted'", (tp, tp)).fetchone()[0]
+    rk = "قمة ش 👑" if lv >= 100 else ("نخبة 💎" if lv >= 80 else f"المستوى {lv}")
+    av_h = f"<img src='{av}' style='width:86px;height:86px;border-radius:50%;object-fit:cover;border:2.5px solid #ffd700'>" if av else "<div style='width:86px;height:86px;border-radius:50%;background:radial-gradient(circle,#3b1768,#160829);border:2.5px solid #ffd700;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#ffd700;margin:0 auto'>ش</div>"
+    body_h = "<div style='margin:18px 0;padding:24px;border:1.5px dashed rgba(255,215,0,.45);border-radius:18px;background:rgba(255,255,255,.04)'><div style='font-size:32px;margin-bottom:6px'>🔒</div><b style='color:#fca5a5;font-size:15px'>بيانات هذا البروفايل خاصة.</b></div>" if locked else f"""
+      <div style='text-align:right;color:#d8b4fe;font-size:13px;font-weight:900;margin:14px 0 8px'>- الخيارات</div>
+      <div style='background:rgba(255,255,255,.05);border:1px solid rgba(255,215,0,.25);border-radius:16px;overflow:hidden;text-align:right'>
+        <div style='padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between'><span>👥 الأصدقاء ({fr_cnt})</span><span style='color:#ffd700'>‹</span></div>
+        <div style='padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between'><span>🖼️ صور ومقاطع ش</span><span style='color:#ffd700'>‹</span></div>
+        <div style='padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between'><span>👑 نقاط القمة ({pts:,})</span><span style='color:#ffd700'>‹</span></div>
+        <div style='padding:13px 15px;display:flex;justify-content:space-between'><span>🎙️ مجالس وقروبات ش</span><span style='color:#ffd700'>‹</span></div>
+      </div>"""
+    return f"""<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>{nk}</title></head>
+    <body style='margin:0;background:linear-gradient(180deg,#1a0633,#0b0217);color:#fff;font-family:sans-serif;min-height:100vh'>
+    <div style='max-width:480px;margin:0 auto;padding:14px'>
+      <div style='display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(255,215,0,.2)'>
+        <button onclick='history.back()' style='background:none;border:none;color:#ffd700;font-size:22px;font-weight:900;cursor:pointer'>→</button>
+        <b style='color:#ffd700'>PIN: {tp}</b><span>ش</span>
+      </div>
+      <div style='background:rgba(255,255,255,.04);border:1.5px solid #ffd700;border-radius:20px;padding:18px 14px;margin-top:14px;text-align:center'>
+        {av_h}<h2 style='margin:10px 0 4px'>{nk}</h2>
+        <div style='color:#ffd700;font-size:13px;margin-bottom:12px'>{rk} • ● متصل</div>
+        <div style='display:flex;gap:10px;justify-content:center'>
+          <button onclick='fetch("/api/social/friend/add",{{method:"POST",headers:{{"Content-Type":"application/json"}},body:JSON.stringify({{pin:"{tp}"}})}}).then(r=>r.json()).then(d=>alert(d.msg||""))' style='flex:1;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;cursor:pointer'>➕ أضف كصديق</button>
+          <button onclick='history.back()' style='flex:1;padding:11px;border-radius:12px;border:1.5px solid #ffd700;background:rgba(255,215,0,.14);color:#ffe875;font-weight:900;cursor:pointer'>✉️ إرسال رسالة</button>
+        </div>
+      </div>{body_h}
+    </div></body></html>"""
