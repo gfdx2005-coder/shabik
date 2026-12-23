@@ -82,19 +82,15 @@
     if(typeof window.openUserProfile==="function"){window.openUserProfile(pin);}
     else if(typeof window.viewProfile==="function"){window.viewProfile(pin);}
     else{location.href="/profile/"+encodeURIComponent(pin);}
-    setTimeout(function(){applyShProfLock(pin);},350);
+    setTimeout(function(){applyShProfLock(pin);},400);
   };
   function applyShProfLock(pin){
     fetch("/api/social/prof_status/"+encodeURIComponent(pin)).then(function(r){return r.json();}).then(function(d){
-      if(!d.ok)return;
+      if(!d.ok||!d.locked)return;
       document.querySelectorAll("div,section").forEach(function(el){
         var tx=(el.innerText||"").trim();
-        if(tx.indexOf("- الخيارات")===0||tx.indexOf("الأصدقاء (")===0&&el.parentNode&&el.parentNode.innerText.indexOf("صور ومقاطع")!==-1){
-          var box=tx.indexOf("- الخيارات")===0?el:el.parentNode;
-          if(d.locked){
-            box.dataset.origHtml=box.dataset.origHtml||box.innerHTML;
-            box.innerHTML="<div style='margin:16px 12px;padding:22px 14px;text-align:center;background:rgba(255,255,255,.04);border:1.5px dashed rgba(255,215,0,.45);border-radius:16px'><div style='font-size:30px;margin-bottom:6px'>🔒</div><b style='color:#fca5a5;font-size:15px'>بيانات هذا البروفايل خاصة.</b></div>";
-          }else if(box.dataset.origHtml){box.innerHTML=box.dataset.origHtml;}
+        if(tx.indexOf("- الخيارات")===0){
+          el.innerHTML="<div style='margin:16px 12px;padding:22px 14px;text-align:center;background:rgba(255,255,255,.04);border:1.5px dashed rgba(255,215,0,.45);border-radius:16px'><div style='font-size:30px;margin-bottom:6px'>🔒</div><b style='color:#fca5a5;font-size:15px'>بيانات هذا البروفايل خاصة.</b></div>";
         }
       });
     });
@@ -105,12 +101,12 @@
   window.openShPrivacy=function(){
     fetch("/api/social/privacy").then(function(r){return r.json();}).then(function(d){
       var m=d.pm_mode||"all",lk=Number(d.prof_lock||0);
-      var h="<div style='padding:14px'><div style='display:flex;align-items:center;gap:8px;margin-bottom:14px'><button type=button id=shPrvBack style='background:none;border:none;color:#ffd700;font-size:22px;font-weight:900'>→</button><b style='color:#ffd700;font-size:17px'>🛡️ إعدادات الخصوصية ومنع الإزعاج</b></div>" +
-        "<div style='color:#d8b4fe;font-size:12px;font-weight:800;margin-bottom:7px'>✉️ خصوصية الرسائل الخاصة:</div>" +
-        "<div id=pAll style='cursor:pointer;padding:12px;border-radius:14px;margin-bottom:8px;border:1.5px solid "+(m==="all"?"#4ade80":"rgba(255,215,0,.3)")+"'><b>🌐 الجميع (مفتوح)</b> "+(m==="all"?"✓":"")+"</div>" +
-        "<div id=pFr style='cursor:pointer;padding:12px;border-radius:14px;margin-bottom:16px;border:1.5px solid "+(m==="friends"?"#ffd700":"rgba(255,215,0,.3)")+"'><b>🛡️ الأصدقاء المعتمدون فقط (منع الرسائل المزعجة)</b> "+(m==="friends"?"✓":"")+"</div>" +
-        "<div style='color:#d8b4fe;font-size:12px;font-weight:800;margin-bottom:7px'>👤 خصوصية بيانات البروفايل:</div>" +
-        "<div id=lkOff style='cursor:pointer;padding:12px;border-radius:14px;margin-bottom:8px;border:1.5px solid "+(lk===0?"#4ade80":"rgba(255,215,0,.3)")+"'><b>🔓 بروفايل مفتوح للجميع</b> "+(lk===0?"✓":"")+"</div>" +
+      var h="<div style='padding:14px'><div style='display:flex;align-items:center;gap:8px;margin-bottom:14px'><button type=button id=shPrvBack style='background:none;border:none;color:#ffd700;font-size:22px;font-weight:900'>→</button><b style='color:#ffd700;font-size:17px'>🛡️ إعدادات الخصوصية ومنع الإزعاج</b></div>"+
+        "<div style='color:#d8b4fe;font-size:12px;font-weight:800;margin-bottom:7px'>✉️ خصوصية الرسائل الخاصة:</div>"+
+        "<div id=pAll style='cursor:pointer;padding:12px;border-radius:14px;margin-bottom:8px;border:1.5px solid "+(m==="all"?"#4ade80":"rgba(255,215,0,.3)")+"'><b>🌐 الجميع (مفتوح)</b> "+(m==="all"?"✓":"")+"</div>"+
+        "<div id=pFr style='cursor:pointer;padding:12px;border-radius:14px;margin-bottom:16px;border:1.5px solid "+(m==="friends"?"#ffd700":"rgba(255,215,0,.3)")+"'><b>🛡️ الأصدقاء المعتمدون فقط (منع الرسائل المزعجة)</b> "+(m==="friends"?"✓":"")+"</div>"+
+        "<div style='color:#d8b4fe;font-size:12px;font-weight:800;margin-bottom:7px'>👤 خصوصية بيانات البروفايل:</div>"+
+        "<div id=lkOff style='cursor:pointer;padding:12px;border-radius:14px;margin-bottom:8px;border:1.5px solid "+(lk===0?"#4ade80":"rgba(255,215,0,.3)")+"'><b>🔓 بروفايل مفتوح للجميع</b> "+(lk===0?"✓":"")+"</div>"+
         "<div id=lkOn style='cursor:pointer;padding:12px;border-radius:14px;border:1.5px solid "+(lk===1?"#ffd700":"rgba(255,215,0,.3)")+"'><b>🔒 قفل بيانات البروفايل (بيانات خاصة)</b> "+(lk===1?"✓":"")+"</div></div>";
       md(h);
       document.getElementById("shPrvBack").onclick=function(){document.getElementById("shM").style.display="none";};
@@ -152,19 +148,15 @@
     if(typeof window.openUserProfile==="function"){window.openUserProfile(pin);}
     else if(typeof window.viewProfile==="function"){window.viewProfile(pin);}
     else{location.href="/profile/"+encodeURIComponent(pin);}
-    setTimeout(function(){applyShProfLock(pin);},350);
+    setTimeout(function(){applyShProfLock(pin);},400);
   };
   function applyShProfLock(pin){
     fetch("/api/social/prof_status/"+encodeURIComponent(pin)).then(function(r){return r.json();}).then(function(d){
-      if(!d.ok)return;
+      if(!d.ok||!d.locked)return;
       document.querySelectorAll("div,section").forEach(function(el){
         var tx=(el.innerText||"").trim();
-        if(tx.indexOf("- الخيارات")===0||tx.indexOf("الأصدقاء (")===0&&el.parentNode&&el.parentNode.innerText.indexOf("صور ومقاطع")!==-1){
-          var box=tx.indexOf("- الخيارات")===0?el:el.parentNode;
-          if(d.locked){
-            box.dataset.origHtml=box.dataset.origHtml||box.innerHTML;
-            box.innerHTML="<div style='margin:16px 12px;padding:22px 14px;text-align:center;background:rgba(255,255,255,.04);border:1.5px dashed rgba(255,215,0,.45);border-radius:16px'><div style='font-size:30px;margin-bottom:6px'>🔒</div><b style='color:#fca5a5;font-size:15px'>بيانات هذا البروفايل خاصة.</b></div>";
-          }else if(box.dataset.origHtml){box.innerHTML=box.dataset.origHtml;}
+        if(tx.indexOf("- الخيارات")===0){
+          el.innerHTML="<div style='margin:16px 12px;padding:22px 14px;text-align:center;background:rgba(255,255,255,.04);border:1.5px dashed rgba(255,215,0,.45);border-radius:16px'><div style='font-size:30px;margin-bottom:6px'>🔒</div><b style='color:#fca5a5;font-size:15px'>بيانات هذا البروفايل خاصة.</b></div>";
         }
       });
     });
