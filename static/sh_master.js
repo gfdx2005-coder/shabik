@@ -50,7 +50,7 @@
     document.getElementById("shIn").onkeydown=function(e){if(e.key==="Enter")sndShMsg(pin);};
     document.getElementById("shPlusBtn").onclick=function(){document.getElementById("shMediaIn").click();};
     document.getElementById("shMediaIn").onchange=function(){sndShMedia(this,pin);};
-    var _sb=document.getElementById("shSndBtn");if(_sb)_sb.onclick=function(){sndShMsg(pin);};var _si=document.getElementById("shIn");if(_si)_si.onkeydown=function(e){if(e.key==="Enter")sndShMsg(pin);};ldShChat(pin);_tm=setInterval(function(){ldShChat(pin);},2500);
+    var _sb=document.getElementById("shSndBtn");if(_sb)_sb.onclick=function(){sndShMsg(pin);};var _si=document.getElementById("shIn");if(_si)_si.onkeydown=function(e){if(e.key==="Enter")sndShMsg(pin);};ldShChat(pin);_tm=setInterval(function(){document.querySelectorAll("img").forEach(function(im){if(im.complete&&im.naturalWidth===0){im.style.display="none";}});ldShChat(pin);},2500);
   };
   function ldShChat(pin){
     var bx=document.getElementById("shCb");if(!bx)return;
