@@ -126,13 +126,30 @@ def s_fav():
 @social_bp.route("/api/social/privacy", methods=["GET", "POST"])
 def s_priv():
     with sqlite3.connect(DB) as c:
+        try: c.execute("ALTER TABLE sh_privacy ADD COLUMN prof_lock INTEGER DEFAULT 0")
+        except Exception: pass
         _, mp, _, _ = _me(c)
+        cur = c.execute("SELECT pm_mode, COALESCE(prof_lock,0) FROM sh_privacy WHERE pin=?", (mp,)).fetchone()
+        pm, lk = (cur[0], int(cur[1])) if cur else ("all", 0)
         if request.method == "POST":
-            m = (request.get_json(silent=True) or {}).get("pm_mode", "all")
-            c.execute("INSERT OR REPLACE INTO sh_privacy (pin, pm_mode) VALUES (?, ?)", (mp, m if m in ("all","friends") else "all")); c.commit()
-            return jsonify({"ok": True, "pm_mode": m})
-        pr = c.execute("SELECT pm_mode FROM sh_privacy WHERE pin=?", (mp,)).fetchone()
-    return jsonify({"ok": True, "pm_mode": pr[0] if pr else "all"})
+            d = request.get_json(silent=True) or {}
+            if "pm_mode" in d and d["pm_mode"] in ("all", "friends"): pm = d["pm_mode"]
+            if "prof_lock" in d: lk = 1 if int(d["prof_lock"]) == 1 else 0
+            c.execute("INSERT OR REPLACE INTO sh_privacy (pin, pm_mode, prof_lock) VALUES (?, ?, ?)", (mp, pm, lk)); c.commit()
+            return jsonify({"ok": True, "pm_mode": pm, "prof_lock": lk})
+    return jsonify({"ok": True, "pm_mode": pm, "prof_lock": lk})
+
+@social_bp.route("/api/social/prof_status/<qp>")
+def s_prof_st(qp):
+    with sqlite3.connect(DB) as c:
+        try: c.execute("ALTER TABLE sh_privacy ADD COLUMN prof_lock INTEGER DEFAULT 0")
+        except Exception: pass
+        _, mp, _, _ = _me(c)
+        tp = str(qp or "").strip()
+        cur = c.execute("SELECT COALESCE(prof_lock,0) FROM sh_privacy WHERE pin=?", (tp,)).fetchone()
+        lk = int(cur[0]) if cur else 0
+        is_fr = bool(c.execute("SELECT 1 FROM sh_friends WHERE ((p1=? AND p2=?) OR (p1=? AND p2=?)) AND status='accepted'", (mp, tp, tp, mp)).fetchone())
+    return jsonify({"ok": True, "locked": (lk == 1 and tp != mp and not is_fr)})
 
 @social_bp.route("/api/social/threads")
 def s_threads():
