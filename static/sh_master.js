@@ -19,7 +19,6 @@ window.openShPrivacy=function(){
   (function(){
   var curTab="all",_tm=null;
   if(!document.getElementById("shAnimCss")){var st=document.createElement("style");st.id="shAnimCss";st.textContent="@keyframes shPulseM{0%,100%{box-shadow:0 0 6px rgba(255,215,0,.3);transform:scale(1)}50%{box-shadow:0 0 15px rgba(255,215,0,.85);transform:scale(1.04)}}.sh-m-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(255,215,0,.15);border:1px solid #ffd700;color:#ffe875;font-size:10px;font-weight:900;animation:shPulseM 2s infinite ease-in-out}";document.head.appendChild(st);}
-
   function shNotify(msg){
     var t=document.getElementById("shFloatToast");
     if(!t){t=document.createElement("div");t.id="shFloatToast";t.style.cssText="position:fixed;top:18px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#2b0d4e,#180530);border:1.5px solid #ffd700;color:#ffe875;padding:11px 20px;border-radius:14px;font-weight:900;font-size:13px;z-index:999999;box-shadow:0 8px 25px rgba(0,0,0,.65);transition:opacity .3s;text-align:center;max-width:88%";document.body.appendChild(t);}
@@ -81,28 +80,9 @@ window.openShPrivacy=function(){
     document.getElementById("shBlkBtn").onclick=function(){fetch("/api/social/block",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin:pin})}).then(function(r){return r.json();}).then(function(d){document.getElementById("shChatMenu").style.display="none";shNotify(d.blocked?"🚫 تم حظر العضو بنجاح":"✓ تم فك الحظر عن العضو");});};document.getElementById("shFavBtn").onclick=function(){fetch("/api/social/fav",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin:pin})}).then(function(r){return r.json();}).then(function(d){document.getElementById("shChatMenu").style.display="none";shNotify(d.fav?"⭐ تمت الإضافة إلى المفضلة":"تمت الإزالة من المفضلة");});};
     document.getElementById("shSndBtn").onclick=function(){sndShMsg(pin);};
     document.getElementById("shIn").onkeydown=function(e){if(e.key==="Enter")sndShMsg(pin);};
-    window._shVoMode=false;window._lastSig="";
-    document.getElementById("shVoBtn").onclick=function(){window._shVoMode=!window._shVoMode;this.style.background=window._shVoMode?"#ffd700":"rgba(255,255,255,.08)";this.style.color=window._shVoMode?"#260f00":"#cbd5e1";shNotify(window._shVoMode?"① وضع العرض لمرة واحدة مُفعّل":"تم إلغاء وضع العرض لمرة واحدة");};
-    var _rec=null,_chunks=[],_recSec=0,_recIv=null;
-    document.getElementById("shMicBtn").onclick=function(){
-      var mb=this;
-      if(_rec&&_rec.state==="recording"){_rec.stop();clearInterval(_recIv);mb.innerText="🎤";mb.style.background="rgba(255,215,0,.15)";return;}
-      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){shNotify("المتصفح لا يدعم التسجيل الصوتي");return;}
-      navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
-        _chunks=[];_rec=new MediaRecorder(st);
-        _rec.ondataavailable=function(e){if(e.data.size>0)_chunks.push(e.data);};
-        _rec.onstop=function(){
-          st.getTracks().forEach(function(t){t.stop();});
-          var bl=new Blob(_chunks,{type:"audio/webm"});var fd=new FormData();fd.append("to",pin);fd.append("file",bl,"voice.webm");
-          fetch("/api/social/send_media",{method:"POST",body:fd}).then(function(){window._lastSig="";ldShChat(pin);});
-        };
-        _rec.start();_recSec=0;mb.style.background="#ef4444";mb.innerText="⏹ 0s";
-        _recIv=setInterval(function(){_recSec++;mb.innerText="⏹ "+_recSec+"s";},1000);
-      }).catch(function(){shNotify("يرجى السماح بصلاحية الميكروفون");});
-    };
-    document.getElementById("shPlusBtn").onclick=function(){document.getElementById("shMediaIn").click();};
+    window._shVoMode=false;window._lastSig="";document.getElementById("shVoBtn").onclick=function(){window._shVoMode=!window._shVoMode;this.style.background=window._shVoMode?"#ffd700":"rgba(255,255,255,.08)";this.style.color=window._shVoMode?"#260f00":"#cbd5e1";shNotify(window._shVoMode?"① وضع العرض لمرة واحدة مُفعّل":"تم إلغاء وضع العرض لمرة واحدة");};var _rec=null,_chunks=[],_recSec=0,_recIv=null;document.getElementById("shMicBtn").onclick=function(){var mb=this;if(_rec&&_rec.state==="recording"){_rec.stop();clearInterval(_recIv);mb.innerText="🎤";mb.style.background="rgba(255,215,0,.15)";return;}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){shNotify("المتصفح لا يدعم التسجيل الصوتي");return;}navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){_chunks=[];_rec=new MediaRecorder(st);_rec.ondataavailable=function(e){if(e.data.size>0)_chunks.push(e.data);};_rec.onstop=function(){st.getTracks().forEach(function(t){t.stop();});var bl=new Blob(_chunks,{type:"audio/webm"});var fd=new FormData();fd.append("to",pin);fd.append("file",bl,"voice.webm");fetch("/api/social/send_media",{method:"POST",body:fd}).then(function(){window._lastSig="";ldShChat(pin);});};_rec.start();_recSec=0;mb.style.background="#ef4444";mb.innerText="⏹ 0s";_recIv=setInterval(function(){_recSec++;mb.innerText="⏹ "+_recSec+"s";},1000);}).catch(function(){shNotify("يرجى السماح بصلاحية الميكروفون");});};document.getElementById("shPlusBtn").onclick=function(){document.getElementById("shMediaIn").click();};
     document.getElementById("shMediaIn").onchange=function(){sndShMedia(this,pin);};
-    var _sb=document.getElementById("shSndBtn");if(_sb)_sb.onclick=function(){sndShMsg(pin);};var _si=document.getElementById("shIn");if(_si)_si.onkeydown=function(e){if(e.key==="Enter")sndShMsg(pin);};ldShChat(pin);_tm=setInterval(function(){document.querySelectorAll("img").forEach(function(im){if(im.complete&&im.naturalWidth===0)im.style.display="none";else if(!window._avOk&&im.naturalWidth>25&&im.src&&im.src.indexOf("chat_media")===-1&&im.src.indexOf("data:image/svg")===-1){window._avOk=true;fetch("/api/social/avatar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({av:im.src})});}});ldShChat(pin);},2500);
+    var _sb=document.getElementById("shSndBtn");if(_sb)_sb.onclick=function(){sndShMsg(pin);};var _si=document.getElementById("shIn");if(_si)_si.onkeydown=function(e){if(e.key==="Enter")sndShMsg(pin);};ldShChat(pin);_tm=setInterval(function(){document.querySelectorAll("img").forEach(function(im){if(im.complete&&im.naturalWidth===0)im.style.display="none";});ldShChat(pin);},2500);
   };
   window.openShViewer=function(url,mtype,isVo){
     var ov=document.getElementById("shMediaOv");
@@ -150,6 +130,7 @@ window.openShPrivacy=function(){
         var bdg="<span class='sh-m-badge'>"+(u.medal||"")+" • المستوى "+u.level+"</span>";
         if(m.mine){
           if(first)s+="<div style='display:flex;align-items:center;gap:8px;align-self:flex-start;margin-top:8px'><div>"+avHtml(u.avatar,36)+"</div><div><b style='font-size:13px'>"+u.nickname+"</b> "+bdg+"</div></div>";
+
           s+="<div style='align-self:flex-start;margin-right:44px;max-width:78%;background:rgba(255,215,0,.16);border:1px solid rgba(255,215,0,.45);border-radius:16px;padding:7px 12px;text-align:right;margin-bottom:2px'>"+mdH+txH+" <span style='font-size:10px;color:#ffe875;margin-right:6px'>"+m.time+"</span></div>";
         }else{
           if(first)s+="<div style='display:flex;align-items:center;gap:8px;align-self:flex-end;margin-top:8px'><div>"+bdg+" <b style='font-size:13px'>"+u.nickname+"</b></div><div onclick="visitShProfile('"+p.pin+"')" style='cursor:pointer' title='زيارة البروفايل'>"+avHtml(u.avatar,36)+"</div></div>";
