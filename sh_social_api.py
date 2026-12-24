@@ -37,6 +37,10 @@ def _init_soc():
             c.execute("CREATE TABLE IF NOT EXISTS sh_visitors (id INTEGER PRIMARY KEY AUTOINCREMENT, owner_pin TEXT, visitor_pin TEXT, visitor_nick TEXT, visited_at TEXT)")
             c.execute("CREATE TABLE IF NOT EXISTS sh_blocks (p1 TEXT, p2 TEXT, UNIQUE(p1,p2))")
             c.execute("CREATE TABLE IF NOT EXISTS sh_bios (pin TEXT PRIMARY KEY, bio TEXT)")
+            try: c.execute("ALTER TABLE sh_private_msgs ADD COLUMN media_url TEXT DEFAULT ''")
+            except Exception: pass
+            try: c.execute("ALTER TABLE sh_private_msgs ADD COLUMN media_type TEXT DEFAULT ''")
+            except Exception: pass
             c.execute("INSERT OR IGNORE INTO users (pin,nickname,password,points,gold,level,role,banned) VALUES ('111','مغلق س','founder111',3000000,3000000,100,'founder',0)")
             c.execute("INSERT OR IGNORE INTO users (pin,nickname,password,points,gold,level,role,banned) VALUES ('10','نائب ش','deputy10',2500000,2500000,85,'admin',0)")
             c.commit()
@@ -299,7 +303,10 @@ def s_view_profile_page(qp):
             fn2, fl2 = (u2[0], int(u2[1])) if u2 else (f"PIN {fp2}", 1)
             fr_html += "<div onclick='location.href=\"/profile/" + fp2 + "\"' style='cursor:pointer;padding:10px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between'><b>" + fn2 + "</b><span style='color:#ffd700;font-size:12px'>المستوى " + str(fl2) + " ‹</span></div>"
         if not fr_html: fr_html = "<div style='padding:14px;color:#cbd5e1;font-size:13px'>لا يوجد أصدقاء معتمدون بعد</div>"
-        media_rows = c.execute("SELECT media_url, media_type FROM sh_private_msgs WHERE from_pin=? AND media_url!='' ORDER BY id DESC LIMIT 12", (tp,)).fetchall()
+        try:
+            media_rows = c.execute("SELECT media_url, media_type FROM sh_private_msgs WHERE from_pin=? AND media_url!='' ORDER BY id DESC LIMIT 12", (tp,)).fetchall()
+        except Exception:
+            media_rows = []
         md_html = "".join(["<img src='" + m[0] + "' style='width:48%;border-radius:12px;margin:1%;border:1px solid #ffd700'>" for m in media_rows if m[1]=="image"]) or "<div style='padding:14px;color:#cbd5e1;font-size:13px'>لا توجد صور منشورة حالياً</div>"
     rk = "قمة ش 👑" if lv >= 100 else ("نخبة 💎" if lv >= 80 else f"المستوى {lv}")
     fr_btn = "✓ صديق معتمد" if fr_st == "accepted" else ("⏳ بانتظار القبول" if fr_st == "pending" else "➕ أضف كصديق")
