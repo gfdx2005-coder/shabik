@@ -5,12 +5,14 @@ DB = "shabik.db"
 
 def _get_av(c, pin):
     r = c.execute("SELECT av FROM sh_avatars WHERE pin=?", (str(pin),)).fetchone()
-    if r and r[0]: return r[0]
-    cols = [x[1] for x in c.execute("PRAGMA table_info(users)").fetchall()]
-    for col in ("avatar", "photo", "profile_pic", "img", "pic"):
-        if col in cols:
-            u = c.execute(f"SELECT {col} FROM users WHERE pin=?", (str(pin),)).fetchone()
-            if u and u[0]: return u[0]
+    if r and r[0] and str(r[0]).strip(): return str(r[0]).strip()
+    try:
+        cols = [x[1] for x in c.execute("PRAGMA table_info(users)").fetchall()]
+        for col in ("avatar", "photo", "profile_pic", "img", "pic", "image", "avatar_url"):
+            if col in cols:
+                u = c.execute(f"SELECT {col} FROM users WHERE pin=?", (str(pin),)).fetchone()
+                if u and u[0] and str(u[0]).strip(): return str(u[0]).strip()
+    except Exception: pass
     return ""
 
 def _me(c):
@@ -339,7 +341,7 @@ def s_view_profile_page(qp):
         except Exception:
             media_rows = []
         md_html = "".join(["<img src='" + m[0] + "' style='width:48%;border-radius:12px;margin:1%;border:1px solid #ffd700'>" for m in media_rows if m[1]=="image"]) or "<div style='padding:14px;color:#cbd5e1;font-size:13px'>لا توجد صور منشورة حالياً</div>"
-    rk = "قمة ش 👑" if lv >= 100 else ("نخبة 💎" if lv >= 80 else f"المستوى {lv}")
+    rk = f"👑 وسام المؤسس الأعلى • المستوى {lv}" if lv >= 100 else (f"💎 وسام النخبة الذهبي • المستوى {lv}" if lv >= 80 else f"⭐ وسام التميز • المستوى {lv}")
     fr_btn = "✓ صديق معتمد" if fr_st == "accepted" else ("⏳ بانتظار القبول" if fr_st == "pending" else "➕ أضف كصديق")
     av_h = f"<img src='{av}' style='width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #ffd700;box-shadow:0 0 22px rgba(255,215,0,.45)'>" if av else "<div style='width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#3b1768,#160829);border:3px solid #ffd700;box-shadow:0 0 22px rgba(255,215,0,.45);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:#ffd700;margin:0 auto'>ش</div>"
     badge = "👑 وسام المؤسس الأعلى" if lv >= 100 else ("💎 وسام النخبة الذهبي" if lv >= 80 else "⭐ وسام التميز")
@@ -353,7 +355,7 @@ def s_view_profile_page(qp):
         <div onclick='togBox("boxBd")' style='cursor:pointer;padding:14px 15px;display:flex;justify-content:space-between'><span>🎖️ خزانة الأوسمة والإنجازات</span><span style='color:#ffd700'>▼</span></div>
         <div id='boxBd' style='display:none;background:rgba(0,0,0,.3);padding:12px 15px;font-size:13px;line-height:1.9'><div>👑 <b>الرتبة:</b> {rk}</div><div>📅 <b>تاريخ الانضمام:</b> {dt}</div><div>✨ <b>الوسام:</b> {badge}</div></div>
       </div>"""
-    return f"""<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>{nk}</title></head>
+    return f"""<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>{nk}</title><style>@keyframes shMedalGlow{{0%,100%{{box-shadow:0 0 8px rgba(255,215,0,.35);transform:scale(1)}}50%{{box-shadow:0 0 18px rgba(255,215,0,.85);transform:scale(1.03)}}}}.sh-medal-anim{{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(255,215,0,.14);border:1px solid #ffd700;animation:shMedalGlow 2.2s infinite ease-in-out}}</style></head>
     <body style='margin:0;background:linear-gradient(180deg,#1a0633,#0b0217);color:#fff;font-family:sans-serif;min-height:100vh'>
     <div style='max-width:480px;margin:0 auto;padding:14px'>
       <div style='display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(255,215,0,.2)'>
@@ -363,7 +365,7 @@ def s_view_profile_page(qp):
       <div id='shToast' style='display:none;margin-top:10px;padding:11px;border-radius:12px;background:rgba(255,215,0,.18);border:1px solid #ffd700;color:#ffe875;text-align:center;font-weight:800;font-size:13px'></div>
       <div style='background:radial-gradient(circle at top,#32105c,#16062b);border:1.5px solid #ffd700;border-radius:22px;padding:20px 14px;margin-top:14px;text-align:center'>
         {av_h}<h2 style='margin:10px 0 3px'>{nk}</h2>
-        <div style='color:#ffd700;font-size:13px;font-weight:800'>{rk} • ● متصل</div>
+        <div style='margin:6px 0'><span class='sh-medal-anim' style='color:#ffe875;font-size:12px;font-weight:900'>{rk}</span> <span style='color:#4ade80;font-size:12px'>• ● متصل</span></div>
         <div style='margin:8px auto 14px;padding:6px 14px;background:rgba(255,255,255,.06);border-radius:999px;display:inline-block;font-size:12px;color:#e9d5ff'>« {bio} »</div>
         <div style='display:flex;gap:10px;justify-content:center'>
           <button id='btnAdd' onclick='addFr()' style='flex:1;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;cursor:pointer'>{fr_btn}</button>
