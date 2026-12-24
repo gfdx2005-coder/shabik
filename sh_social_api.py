@@ -7,7 +7,7 @@ def _get_av(c, pin):
     r = c.execute("SELECT av FROM sh_avatars WHERE pin=?", (str(pin),)).fetchone()
     if r and r[0]: return r[0]
     cols = [x[1] for x in c.execute("PRAGMA table_info(users)").fetchall()]
-    for col in ("avatar", "photo", "profile_pic", "img"):
+    for col in ("avatar", "photo", "profile_pic", "img", "pic"):
         if col in cols:
             u = c.execute(f"SELECT {col} FROM users WHERE pin=?", (str(pin),)).fetchone()
             if u and u[0]: return u[0]
@@ -40,6 +40,8 @@ def _init_soc():
             try: c.execute("ALTER TABLE sh_private_msgs ADD COLUMN media_url TEXT DEFAULT ''")
             except Exception: pass
             try: c.execute("ALTER TABLE sh_private_msgs ADD COLUMN media_type TEXT DEFAULT ''")
+            except Exception: pass
+            try: c.execute("ALTER TABLE sh_private_msgs ADD COLUMN view_once INTEGER DEFAULT 0")
             except Exception: pass
             c.execute("INSERT OR IGNORE INTO users (pin,nickname,password,points,gold,level,role,banned) VALUES ('111','مغلق س','founder111',3000000,3000000,100,'founder',0)")
             c.execute("INSERT OR IGNORE INTO users (pin,nickname,password,points,gold,level,role,banned) VALUES ('10','نائب ش','deputy10',2500000,2500000,85,'admin',0)")
@@ -186,17 +188,28 @@ def s_threads():
             elif st == "pending" and str(b) == mp: reqs.append({"pin": op, "nickname": nk, "level": lv, "avatar": _get_av(c, op)})
     return jsonify({"ok": True, "me": {"pin": mp, "nickname": mn, "level": ml, "avatar": _get_av(c, mp)}, "threads": threads, "friends": friends, "requests": reqs, "unread": unread})
 
+def _medal(lv):
+    if lv >= 100: return "👑 وسام المؤسس"
+    if lv >= 80: return "💎 وسام النخبة"
+    return "⭐ وسام التميز"
+
 @social_bp.route("/api/social/chat/<op>")
 def s_chat(op):
     with sqlite3.connect(DB) as c:
         _, mp, mn, ml = _me(c)
         c.execute("UPDATE sh_private_msgs SET is_read=1 WHERE to_pin=? AND from_pin=?", (mp, str(op))); c.commit()
         u2 = c.execute("SELECT nickname, COALESCE(level,1) FROM users WHERE pin=?", (str(op),)).fetchone()
+        plv = int(u2[1]) if u2 else 1
         fav = bool(c.execute("SELECT 1 FROM sh_favs WHERE p1=? AND p2=?", (mp, str(op))).fetchone())
-        peer = {"pin": str(op), "nickname": u2[0] if u2 else f"PIN {op}", "level": int(u2[1]) if u2 else 1, "avatar": _get_av(c, op), "fav": fav}
-        me_i = {"pin": mp, "nickname": mn, "level": ml, "avatar": _get_av(c, mp)}
-        rows = c.execute("SELECT from_pin,body,COALESCE(media_url,''),COALESCE(media_type,''),created_at FROM sh_private_msgs WHERE (from_pin=? AND to_pin=?) OR (from_pin=? AND to_pin=?) ORDER BY id ASC LIMIT 80", (mp, str(op), str(op), mp)).fetchall()
-    return jsonify({"ok": True, "me": me_i, "peer": peer, "msgs": [{"mine":(str(r[0])==mp),"body":r[1],"media_url":r[2],"media_type":r[3],"time":r[4]} for r in rows]})
+        peer = {"pin": str(op), "nickname": u2[0] if u2 else f"PIN {op}", "level": plv, "medal": _medal(plv), "avatar": _get_av(c, op), "fav": fav}
+        me_i = {"pin": mp, "nickname": mn, "level": ml, "medal": _medal(ml), "avatar": _get_av(c, mp)}
+        rows = c.execute("SELECT id,from_pin,body,COALESCE(media_url,''),COALESCE(media_type,''),COALESCE(view_once,0),created_at FROM sh_private_msgs WHERE (from_pin=? AND to_pin=?) OR (from_pin=? AND to_pin=?) ORDER BY id ASC LIMIT 80", (mp, str(op), str(op), mp)).fetchall()
+        msgs = []
+        for r in rows:
+            vo = int(r[5] or 0)
+            m_url = "" if vo in (1, 2) else r[3]
+            msgs.append({"id": r[0], "mine": (str(r[1]) == mp), "body": r[2], "media_url": m_url, "media_type": r[4], "view_once": vo, "time": r[6]})
+    return jsonify({"ok": True, "me": me_i, "peer": peer, "msgs": msgs})
 
 @social_bp.route("/api/social/send", methods=["POST"])
 def s_send():
@@ -225,19 +238,37 @@ def s_send():
 @social_bp.route("/api/social/send_media", methods=["POST"])
 def s_send_media():
     to = str(request.form.get("to") or "").strip()
+    vo = 1 if str(request.form.get("view_once") or "0") == "1" else 0
     f = request.files.get("file")
     if not to or not f: return jsonify({"ok": False, "msg": "اختر ملفاً أولاً"})
-    raw = f.read()
     mime = f.mimetype or "image/jpeg"
-    mtype = "video" if mime.startswith("video/") else "image"
-    b64 = f"data:{mime};base64," + base64.b64encode(raw).decode("ascii")
+    if mime.startswith("video/"): mtype, ext = "video", ".mp4"
+    elif mime.startswith("audio/"): mtype, ext = "audio", ".webm"
+    else: mtype, ext = "image", ".jpg"
+    os.makedirs("static/chat_media", exist_ok=True)
+    fname = f"m_{int(datetime.datetime.now().timestamp()*1000)}{ext}"
+    fpath = os.path.join("static/chat_media", fname)
+    f.save(fpath)
+    url = "/" + fpath
     with sqlite3.connect(DB) as c:
         fu, fp, fn, _ = _me(c)
         tu = c.execute("SELECT id,pin,nickname FROM users WHERE pin=? OR nickname=?", (to, to)).fetchone()
         if not tu: return jsonify({"ok": False, "msg": "العضو غير موجود"})
         now = datetime.datetime.now().strftime("%H:%M")
-        c.execute("INSERT INTO sh_private_msgs (from_uid,from_pin,from_nick,to_uid,to_pin,to_nick,body,media_url,media_type,is_read,created_at) VALUES (?,?,?,?,?,?,?,?,?,0,?)", (fu, fp, fn, str(tu[0]), str(tu[1]), tu[2], "", b64, mtype, now)); c.commit()
+        c.execute("INSERT INTO sh_private_msgs (from_uid,from_pin,from_nick,to_uid,to_pin,to_nick,body,media_url,media_type,view_once,is_read,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,0,?)", (fu, fp, fn, str(tu[0]), str(tu[1]), tu[2], "", url, mtype, vo, now)); c.commit()
     return jsonify({"ok": True})
+
+@social_bp.route("/api/social/view_once/<int:mid>", methods=["POST"])
+def s_open_vo(mid):
+    with sqlite3.connect(DB) as c:
+        _, mp, _, _ = _me(c)
+        r = c.execute("SELECT from_pin,to_pin,media_url,media_type,COALESCE(view_once,0) FROM sh_private_msgs WHERE id=?", (mid,)).fetchone()
+        if not r or int(r[4]) != 1: return jsonify({"ok": False, "msg": "تم فتح هذا الوسيط مسبقاً"})
+        if str(r[1]) != mp and str(r[0]) != mp: return jsonify({"ok": False})
+        url, mtype = r[2], r[3]
+        if str(r[1]) == mp:
+            c.execute("UPDATE sh_private_msgs SET view_once=2, media_url='' WHERE id=?", (mid,)); c.commit()
+    return jsonify({"ok": True, "media_url": url, "media_type": mtype})
 
 
 @social_bp.route("/api/social/bio", methods=["GET", "POST"])
@@ -311,7 +342,7 @@ def s_view_profile_page(qp):
     rk = "قمة ش 👑" if lv >= 100 else ("نخبة 💎" if lv >= 80 else f"المستوى {lv}")
     fr_btn = "✓ صديق معتمد" if fr_st == "accepted" else ("⏳ بانتظار القبول" if fr_st == "pending" else "➕ أضف كصديق")
     av_h = f"<img src='{av}' style='width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #ffd700;box-shadow:0 0 22px rgba(255,215,0,.45)'>" if av else "<div style='width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#3b1768,#160829);border:3px solid #ffd700;box-shadow:0 0 22px rgba(255,215,0,.45);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:#ffd700;margin:0 auto'>ش</div>"
-    badge = "وسام المؤسس الأعلى 👑" if lv >= 100 else ("وسام النخبة الذهبي 💎" if lv >= 80 else "وسام التميز ⭐")
+    badge = "👑 وسام المؤسس الأعلى" if lv >= 100 else ("💎 وسام النخبة الذهبي" if lv >= 80 else "⭐ وسام التميز")
     body_h = "<div style='margin:18px 0;padding:26px 14px;text-align:center;border:1.5px dashed rgba(255,215,0,.45);border-radius:18px;background:rgba(255,255,255,.04)'><div style='font-size:34px;margin-bottom:8px'>🔒</div><b style='color:#fca5a5;font-size:15px'>هذا الحساب محمي بخصوصية النخبة</b></div>" if locked else f"""
       <div style='text-align:right;color:#d8b4fe;font-size:13px;font-weight:900;margin:16px 0 8px'>- الخيارات الملكية</div>
       <div style='background:rgba(255,255,255,.05);border:1px solid rgba(255,215,0,.28);border-radius:16px;overflow:hidden;text-align:right'>
