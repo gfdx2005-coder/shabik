@@ -18,7 +18,7 @@ window.openShPrivacy=function(){
   };
   (function(){
   var curTab="all",_tm=null;
-  if(!document.getElementById("shAnimCss")){var st=document.createElement("style");st.id="shAnimCss";st.innerHTML="@keyframes shPulseM{0%,100%{box-shadow:0 0 6px rgba(255,215,0,.3);transform:scale(1)}50%{box-shadow:0 0 15px rgba(255,215,0,.85);transform:scale(1.04)}}.sh-m-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(255,215,0,.15);border:1px solid #ffd700;color:#ffe875;font-size:10px;font-weight:900;animation:shPulseM 2s infinite ease-in-out}";document.head.appendChild(st);}
+  if(!document.getElementById("shAnimCss")){var st=document.createElement("style");st.id="shAnimCss";st.textContent="@keyframes shPulseM{0%,100%{box-shadow:0 0 6px rgba(255,215,0,.3);transform:scale(1)}50%{box-shadow:0 0 15px rgba(255,215,0,.85);transform:scale(1.04)}}.sh-m-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(255,215,0,.15);border:1px solid #ffd700;color:#ffe875;font-size:10px;font-weight:900;animation:shPulseM 2s infinite ease-in-out}";document.head.appendChild(st);}
 
   function shNotify(msg){
     var t=document.getElementById("shFloatToast");
