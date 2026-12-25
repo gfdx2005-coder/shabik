@@ -211,7 +211,7 @@ def _medal(lv):
 
 def _user_rank_pos(c, pin, pts_col):
     try:
-        rows = c.execute(f"SELECT pin FROM users ORDER BY COALESCE({pts_col},0) DESC, COALESCE(level,1) DESC, rowid ASC").fetchall()
+        rows = c.execute(f"SELECT pin FROM users ORDER BY CAST(COALESCE({pts_col},0) AS INTEGER) DESC, CAST(COALESCE(level,1) AS INTEGER) DESC, rowid ASC").fetchall()
         for idx, r in enumerate(rows, 1):
             if str(r[0]) == str(pin): return idx
     except Exception: pass
@@ -276,7 +276,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       </div>
       <div style='margin:14px 4px 4px'>
         <div style='display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#ffe875;margin-bottom:5px'>
-          <span style='color:#cbd5e1'>عدّاد الوَهَج: {pts:,} / {next_p:,}</span>
+          <span style='color:#cbd5e1'>نقاط الوَهَج: {pts:,} من {next_p:,}</span>
           <span>{pct}%</span>
         </div>
         <div style='width:100%;height:11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,215,0,.45);overflow:hidden;padding:1px'>
@@ -298,7 +298,7 @@ def _medal(lv):
 
 def _user_rank_pos(c, pin, pts_col):
     try:
-        rows = c.execute(f"SELECT pin FROM users ORDER BY COALESCE({pts_col},0) DESC, COALESCE(level,1) DESC, rowid ASC").fetchall()
+        rows = c.execute(f"SELECT pin FROM users ORDER BY CAST(COALESCE({pts_col},0) AS INTEGER) DESC, CAST(COALESCE(level,1) AS INTEGER) DESC, rowid ASC").fetchall()
         for idx, r in enumerate(rows, 1):
             if str(r[0]) == str(pin): return idx
     except Exception: pass
