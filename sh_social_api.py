@@ -245,6 +245,7 @@ def s_send():
 @social_bp.route("/api/social/send_media", methods=["POST"])
 def s_send_media():
     to = str(request.form.get("to") or "").strip()
+    cap = str(request.form.get("caption") or "").strip()
     vo = 1 if str(request.form.get("view_once") or "0") == "1" else 0
     f = request.files.get("file")
     if not to or not f: return jsonify({"ok": False, "msg": "اختر ملفاً أولاً"})
@@ -262,7 +263,7 @@ def s_send_media():
         tu = c.execute("SELECT id,pin,nickname FROM users WHERE pin=? OR nickname=?", (to, to)).fetchone()
         if not tu: return jsonify({"ok": False, "msg": "العضو غير موجود"})
         now = datetime.datetime.now().strftime("%H:%M")
-        c.execute("INSERT INTO sh_private_msgs (from_uid,from_pin,from_nick,to_uid,to_pin,to_nick,body,media_url,media_type,view_once,is_read,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,0,?)", (fu, fp, fn, str(tu[0]), str(tu[1]), tu[2], "", url, mtype, vo, now)); c.commit()
+        c.execute("INSERT INTO sh_private_msgs (from_uid,from_pin,from_nick,to_uid,to_pin,to_nick,body,media_url,media_type,view_once,is_read,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,0,?)", (fu, fp, fn, str(tu[0]), str(tu[1]), tu[2], cap, url, mtype, vo, now)); c.commit()
     return jsonify({"ok": True})
 
 @social_bp.route("/api/social/view_once/<int:mid>", methods=["POST"])
