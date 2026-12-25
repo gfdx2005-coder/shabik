@@ -234,12 +234,13 @@ def _calc_level(lv, pts):
     return max(1, min(4, 1 + int((pts / 10000) * 4)))
 
 def _svg_diamond(cx, cy, sc=1.0, ruby=False):
-    c1, c2, c3, st = ("#fecaca","#ef4444","#7f1d1d","#fee2e2") if ruby else ("#f0f9ff","#38bdf8","#1e40af","#ffffff")
-    return f"""<g transform="translate({cx},{cy}) scale({sc})">
-      <polygon points="0,-13 13,-3 0,15 -13,-3" fill="{c2}" stroke="{st}" stroke-width="1.1"/>
-      <polygon points="0,-13 13,-3 5,-3" fill="{c1}" opacity="0.92"/>
-      <polygon points="0,-13 -13,-3 -5,-3" fill="{c1}" opacity="0.72"/>
-      <polygon points="-5,-3 5,-3 0,15" fill="{c3}" opacity="0.88"/>
+    c1, c2, c3, st, gl = ("#fecaca","#ef4444","#7f1d1d","#ffffff","#ef4444") if ruby else ("#e0f2fe","#38bdf8","#1e40af","#ffffff","#38bdf8")
+    return f"""<g transform="translate({cx},{cy}) scale({sc})" style="filter:drop-shadow(0 0 6px {gl})">
+      <polygon points="0,-14 14,-3 0,16 -14,-3" fill="{c2}" stroke="{st}" stroke-width="1.2"/>
+      <polygon points="0,-14 14,-3 5,-3" fill="{c1}" opacity="0.95"/>
+      <polygon points="0,-14 -14,-3 -5,-3" fill="{c1}" opacity="0.78"/>
+      <polygon points="-5,-3 5,-3 0,16" fill="{c3}" opacity="0.9"/>
+      <circle cx="-4" cy="-6" r="1.8" fill="#ffffff" opacity="0.95"/>
     </g>"""
 
 def _build_svg_shield(tier):
@@ -353,11 +354,11 @@ def _royal_shield_html(lv, pts, rank_pos=1):
     <div style='text-align:center;padding:0 0 10px;background:transparent'>
       <div style='display:flex;justify-content:center;align-items:center;background:transparent'>{svg_box}</div>
       <div style='margin-top:2px'>
-        <div style='display:inline-block;padding:8px 26px;border-radius:999px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:14px;box-shadow:0 0 18px {brd}44'>✦ {title} ✦</div>
+        <div style='display:inline-block;padding:8px 28px;border-radius:14px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:14px;letter-spacing:.3px;box-shadow:0 0 22px {brd}55,inset 0 0 10px {brd}33'>✦ {title} ✦</div>
       </div>
       <div style='margin:14px 4px 4px'>
         <div style='display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#ffe875;margin-bottom:5px'>
-          <span style='color:#cbd5e1'>{cnt_txt} | 🏆 الترتيب #{rank_pos}</span>
+          <span style='color:#cbd5e1;white-space:nowrap'>{cnt_txt}</span><span style='color:#ffd700;white-space:nowrap'>🏆 الترتيب #{rank_pos}</span>
           <span>{pct}%</span>
         </div>
         <div style='width:100%;height:11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid {brd}88;overflow:hidden;padding:1px'>
@@ -854,7 +855,9 @@ def s_view_profile_page(qp):
     rk = f"👑 قمة ش • المستوى {lv}" if lv >= 200 else (f"♦️ عميد ش • المستوى {lv}" if lv >= 100 else (f"💎 نخبة ش • المستوى {lv}" if lv >= 60 else f"⭐ نجم ش • المستوى {lv}"))
     shield_block = _royal_shield_html(lv, pts, rk_pos)
     fr_btn = "✓ صديق معتمد" if fr_st == "accepted" else ("⏳ بانتظار القبول" if fr_st == "pending" else "أضف كصديق ➕")
-    av_sq = f"<img src='{av}' style='width:86px;height:86px;border-radius:18px;object-fit:cover;border:2.5px solid #ffd700;box-shadow:0 0 18px rgba(255,215,0,.35)'>" if av else "<div style='width:86px;height:86px;border-radius:18px;background:radial-gradient(circle,#3b1768,#160829);border:2.5px solid #ffd700;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#ffd700'>ش</div>"
+    av_inner = f"<img src='{av}' style='width:84px;height:84px;border-radius:14px;object-fit:cover;display:block'>" if av else "<div style='width:84px;height:84px;border-radius:14px;background:radial-gradient(circle,#26143d,#120721);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#ffe875'>بدون صورة</div>"
+    av_crown = "<div style='position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:15px;filter:drop-shadow(0 0 6px #ffd700)'>👑</div>" if lv >= 200 else ""
+    av_sq = f"<div style='position:relative;padding:3px;border-radius:17px;background:linear-gradient(135deg,#fef08a,#d97706,#fef08a);box-shadow:0 0 20px rgba(255,215,0,.45),inset 0 0 8px rgba(255,215,0,.5)'>{av_crown}{av_inner}</div>"
     act_btns = "<div style='padding:12px;border-radius:14px;border:1.5px solid #ffd700;background:rgba(255,215,0,.1);color:#ffe875;text-align:center;font-weight:900;font-size:14px'>👑 هذا ملفك الشخصي</div>" if (tp == mp) else f"<div style='display:flex;flex-direction:column;gap:10px;margin:6px 0'><button id='btnAdd' onclick='addFr()' style='width:100%;padding:13px;border-radius:14px;border:1.5px solid #ffd700;background:rgba(255,255,255,.05);color:#ffd700;font-weight:900;font-size:15px;cursor:pointer'>{fr_btn}</button><button onclick='location.href=\"/dashboard?chat={tp}&nk={nk}\"' style='width:100%;padding:13px;border-radius:14px;border:none;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;font-size:15px;cursor:pointer'>إرسال رسالة ✉️</button></div>"
     body_h = "<div style='margin:18px 0;padding:26px 14px;text-align:center;border:1.5px dashed rgba(255,215,0,.45);border-radius:18px;background:rgba(255,255,255,.03)'><div style='font-size:34px;margin-bottom:8px'>🔒</div><b style='color:#fca5a5;font-size:15px'>هذا الحساب محمي بخصوصية النخبة</b></div>" if locked else f"""
       <div style='text-align:right;color:#d8b4fe;font-size:13px;font-weight:900;margin:18px 0 10px'>- الخيارات</div>

@@ -284,13 +284,13 @@
       if(!d.ok||!d.shield_html)return;
       document.querySelectorAll("div").forEach(function(bx){
         var tx=bx.innerText||"";
-        if((tx.indexOf("بلغت القمة")!==-1||tx.indexOf("المستوى 10")!==-1)&&tx.indexOf("محفظة وَهَج")===-1&&bx.offsetHeight>120&&bx.offsetHeight<440&&!bx.dataset.mainSh){
+        if(tx.indexOf("بلغت القمة")!==-1&&tx.indexOf("محفظة وَهَج")===-1&&tx.indexOf("PIN:")===-1&&bx.offsetHeight>70&&bx.offsetHeight<260&&!bx.dataset.mainSh){
           bx.dataset.mainSh="1";window._mainShDone=true;bx.style.background="transparent";bx.innerHTML=d.shield_html;
         }
       });
     });
   }
-  setTimeout(syncMainProfileShield,300);setInterval(syncMainProfileShield,1200);
+  setTimeout(syncMainProfileShield,400);
   setInterval(hookNashraScreen,900);
 
   setTimeout(syncShBadges,900);setInterval(syncShBadges,4000);setInterval(cleanProfileUi,1000);
