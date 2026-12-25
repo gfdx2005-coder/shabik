@@ -367,7 +367,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
         <div style='width:100%;height:11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid {brd}88;overflow:hidden;padding:1px'>
           <div style='width:{pct}%;height:100%;border-radius:999px;background:{bar_bg};box-shadow:0 0 12px {brd}'></div>
         </div>
-        <div style='font-size:12px;color:#e9d5ff;font-weight:800;margin-top:8px'>{sub} • 🏆 الترتيب #{rank_pos}</div>
+        <div style='font-size:12px;color:#e9d5ff;font-weight:800;margin-top:8px'>{sub} | 🏆 الترتيب #{rank_pos}</div>
       </div>
     </div>"""
 
@@ -529,10 +529,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
         <div style='display:inline-block;padding:8px 28px;border-radius:14px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:14px;letter-spacing:.3px;box-shadow:0 0 22px {brd}55,inset 0 0 10px {brd}33'>✦ {title} ✦</div>
       </div>
       <div style='margin:14px 4px 4px'>
-        <div style='display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#ffe875;margin-bottom:5px'>
-          <span style='color:#cbd5e1;white-space:nowrap'>{cnt_txt}</span><span style='color:#ffd700;white-space:nowrap'>🏆 الترتيب #{rank_pos}</span>
-          <span>{pct}%</span>
-        </div>
+
         <div style='width:100%;height:11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid {brd}88;overflow:hidden;padding:1px'>
           <div style='width:{pct}%;height:100%;border-radius:999px;background:{bar_bg};box-shadow:0 0 12px {brd}'></div>
         </div>
