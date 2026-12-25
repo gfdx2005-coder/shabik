@@ -224,10 +224,10 @@
       window._lastNashraPin=pinVal;
       fetch("/api/social/nashra/"+encodeURIComponent(pinVal)).then(function(r){return r.json();}).then(function(d){
         if(!d.ok)return;window._nashraData=d;
-        if(false && d.shield_html){
+        if(d.shield_html){
           document.querySelectorAll("div").forEach(function(bx){
             var tx=bx.innerText||"";
-            if((tx.indexOf("قمة ش")!==-1||tx.indexOf("عميد ش")!==-1||tx.indexOf("نخبة ش")!==-1)&&tx.indexOf("محفظة وَهَج")===-1&&bx.offsetHeight>130&&bx.offsetHeight<370&&!bx.dataset.shReplaced){
+            if((tx.indexOf("قمة ش")!==-1||tx.indexOf("عميد ش")!==-1||tx.indexOf("نخبة ش")!==-1||tx.indexOf("بداية ش")!==-1||tx.indexOf("نجم ش")!==-1||tx.indexOf("عضو ش")!==-1||tx.indexOf("متألق ش")!==-1)&&tx.indexOf("محفظة وَهَج")===-1&&bx.offsetHeight>130&&bx.offsetHeight<370&&!bx.dataset.shReplaced){
               bx.dataset.shReplaced="1";bx.style.background="transparent";bx.innerHTML=d.shield_html;
             }
           });
@@ -279,29 +279,18 @@
     });
   }
   function syncMainProfileShield(){
-    if(window._mainShRunning||window._mainShDone)return;
-    window._mainShRunning=true;
-    fetch("/api/social/threads").then(function(r){return r.json();}).then(function(t){
-      if(!t.ok||!t.me||!t.me.pin){window._mainShRunning=false;return;}
-      var myPin=String(t.me.pin);
-      fetch("/api/social/nashra/"+encodeURIComponent(myPin)).then(function(r){return r.json();}).then(function(d){
-        window._mainShRunning=false;
-        if(!d.ok||!d.shield_html)return;
-        document.querySelectorAll("div").forEach(function(bx){
-          var tx=bx.innerText||"";
-          if(false && (tx.indexOf("بلغت القمة")!==-1||tx.indexOf("المستوى 10 • قمة")!==-1)&&tx.indexOf("محفظة وَهَج")===-1&&bx.offsetHeight>130&&bx.offsetHeight<430&&!bx.dataset.mainSh){
-            bx.dataset.mainSh="1";window._mainShDone=myPin;bx.innerHTML=d.shield_html;
-          }
-        });
-        document.querySelectorAll("img").forEach(function(im){
-          if(im.complete&&im.naturalWidth===0){
-            if(d.avatar){im.src=d.avatar;}else{im.style.display="none";}
-          }
-        });
+    if(window._mainShDone)return;
+    fetch("/api/social/my_shield").then(function(r){return r.json();}).then(function(d){
+      if(!d.ok||!d.shield_html)return;
+      document.querySelectorAll("div").forEach(function(bx){
+        var tx=bx.innerText||"";
+        if((tx.indexOf("بلغت القمة")!==-1||tx.indexOf("المستوى 10")!==-1)&&tx.indexOf("محفظة وَهَج")===-1&&bx.offsetHeight>120&&bx.offsetHeight<440&&!bx.dataset.mainSh){
+          bx.dataset.mainSh="1";window._mainShDone=true;bx.style.background="transparent";bx.innerHTML=d.shield_html;
+        }
       });
-    }).catch(function(){window._mainShRunning=false;});
+    });
   }
-  setTimeout(syncMainProfileShield,700);setInterval(syncMainProfileShield,1500);
+  setTimeout(syncMainProfileShield,300);setInterval(syncMainProfileShield,1200);
   setInterval(hookNashraScreen,900);
 
   setTimeout(syncShBadges,900);setInterval(syncShBadges,4000);setInterval(cleanProfileUi,1000);

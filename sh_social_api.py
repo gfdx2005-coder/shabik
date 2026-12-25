@@ -224,15 +224,14 @@ def _user_rank_pos(c, pin, pts_col=""):
     return 1
 
 def _calc_level(lv, pts):
-    lv = int(lv or 1)
-    pts = int(pts or 0)
-    if pts >= 3000000: return max(lv, 200)
-    if pts >= 1000000: return max(lv, 100)
-    if pts >= 500000: return max(lv, 60)
-    if pts >= 150000: return max(lv, 30)
-    if pts >= 50000: return max(lv, 10)
-    if pts >= 10000: return max(lv, 5)
-    return max(1, lv)
+    pts = max(0, int(pts or 0))
+    if pts >= 3000000: return 200
+    if pts >= 1000000: return min(199, 100 + int(((pts - 1000000) / 2000000) * 100))
+    if pts >= 500000: return min(99, 60 + int(((pts - 500000) / 500000) * 40))
+    if pts >= 150000: return min(59, 30 + int(((pts - 150000) / 350000) * 30))
+    if pts >= 50000: return min(29, 10 + int(((pts - 50000) / 100000) * 20))
+    if pts >= 10000: return min(9, 5 + int(((pts - 10000) / 40000) * 5))
+    return max(1, min(4, 1 + int((pts / 10000) * 4)))
 
 def _svg_diamond(cx, cy, sc=1.0, ruby=False):
     c1, c2, c3, st = ("#fecaca","#ef4444","#7f1d1d","#fee2e2") if ruby else ("#f0f9ff","#38bdf8","#1e40af","#ffffff")
@@ -316,7 +315,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
     lv = _calc_level(lv, pts)
     if lv >= 200:
         tier, title, next_p, pct = 7, f"👑 قمة ش • المستوى {lv}", 3000000, 100
-        sub = "الحد الأقصى 👑 • أعلى رتبة ملكية في شابك 💎"
+        sub = "الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش 💎"
         brd, pill_bg, bar_bg = "#ffd700", "linear-gradient(180deg,rgba(153,27,27,.45),rgba(30,10,45,.95))", "linear-gradient(90deg,#991b1b,#dc2626,#ffd700)"
     elif lv >= 100:
         tier, title, next_p = 6, f"♦️ عميد ش • المستوى {lv}", 3000000
@@ -358,7 +357,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       </div>
       <div style='margin:14px 4px 4px'>
         <div style='display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#ffe875;margin-bottom:5px'>
-          <span style='color:#cbd5e1'>{cnt_txt} • 🏆 الترتيب #{rank_pos}</span>
+          <span style='color:#cbd5e1'>{cnt_txt} | 🏆 الترتيب #{rank_pos}</span>
           <span>{pct}%</span>
         </div>
         <div style='width:100%;height:11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid {brd}88;overflow:hidden;padding:1px'>
@@ -642,7 +641,7 @@ def _medal(lv):
     if lv >= 5: return "👑 بداية ش"
     return "✨ عضو ش"
 
-def _user_rank_pos(c, pin, pts_col):
+def _user_rank_pos(c, pin, pts_col=""):
     try:
         rows = c.execute(f"SELECT pin FROM users ORDER BY CAST(COALESCE({pts_col},0) AS INTEGER) DESC, CAST(COALESCE(level,1) AS INTEGER) DESC, rowid ASC").fetchall()
         for idx, r in enumerate(rows, 1):
@@ -672,7 +671,7 @@ def _medal(lv):
     if lv >= 5: return "👑 بداية ش"
     return "✨ عضو ش"
 
-def _user_rank_pos(c, pin, pts_col):
+def _user_rank_pos(c, pin, pts_col=""):
     try:
         rows = c.execute(f"SELECT pin FROM users ORDER BY CAST(COALESCE({pts_col},0) AS INTEGER) DESC, CAST(COALESCE(level,1) AS INTEGER) DESC, rowid ASC").fetchall()
         for idx, r in enumerate(rows, 1):
@@ -942,3 +941,14 @@ def s_stories():
 
 
 
+
+@social_bp.route("/api/social/my_shield")
+def s_my_shield():
+    with sqlite3.connect(DB) as c:
+        _, mp, nk, _ = _me(c)
+        cols = [x[1] for x in c.execute("PRAGMA table_info(users)").fetchall()]
+        pcol = next((col for col in ("wahaj","points","balance","score") if col in cols), "0")
+        row = c.execute(f"SELECT COALESCE(level,1), COALESCE({pcol},0) FROM users WHERE pin=?", (mp,)).fetchone()
+        lv, pts = (int(row[0]), int(row[1])) if row else (1, 0)
+        rk = _user_rank_pos(c, mp, pcol)
+        return jsonify({"ok": True, "pin": mp, "nickname": nk, "level": _calc_level(lv, pts), "pts": pts, "rank": rk, "shield_html": _royal_shield_html(lv, pts, rk)})
