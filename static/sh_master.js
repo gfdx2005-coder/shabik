@@ -279,26 +279,29 @@
     });
   }
   function syncMainProfileShield(){
-    var pinEl=null,myPin="";
-    document.querySelectorAll("div,span,b").forEach(function(el){
-      if(el.children.length===0){
-        var m=(el.textContent||"").trim().match(/^PIN:\s*(\d+)$/);
-        if(m)myPin=m[1];
-      }
-    });
-    if(!myPin||window._mainShDone===myPin)return;
-    fetch("/api/social/nashra/"+encodeURIComponent(myPin)).then(function(r){return r.json();}).then(function(d){
-      if(!d.ok||!d.shield_html)return;
-      document.querySelectorAll("div").forEach(function(bx){
-        var tx=bx.innerText||"";
-        if(tx.indexOf("بلغت القمة")!==-1&&tx.indexOf("محفظة وَهَج")===-1&&bx.offsetHeight>150&&bx.offsetHeight<420&&!bx.dataset.mainSh){
-          bx.dataset.mainSh="1";window._mainShDone=myPin;bx.innerHTML=d.shield_html;
-        }
+    if(window._mainShRunning||window._mainShDone)return;
+    window._mainShRunning=true;
+    fetch("/api/social/threads").then(function(r){return r.json();}).then(function(t){
+      if(!t.ok||!t.me||!t.me.pin){window._mainShRunning=false;return;}
+      var myPin=String(t.me.pin);
+      fetch("/api/social/nashra/"+encodeURIComponent(myPin)).then(function(r){return r.json();}).then(function(d){
+        window._mainShRunning=false;
+        if(!d.ok||!d.shield_html)return;
+        document.querySelectorAll("div").forEach(function(bx){
+          var tx=bx.innerText||"";
+          if((tx.indexOf("بلغت القمة")!==-1||tx.indexOf("المستوى 10 • قمة")!==-1)&&tx.indexOf("محفظة وَهَج")===-1&&bx.offsetHeight>130&&bx.offsetHeight<430&&!bx.dataset.mainSh){
+            bx.dataset.mainSh="1";window._mainShDone=myPin;bx.innerHTML=d.shield_html;
+          }
+        });
+        document.querySelectorAll("img").forEach(function(im){
+          if(im.complete&&im.naturalWidth===0){
+            if(d.avatar){im.src=d.avatar;}else{im.style.display="none";}
+          }
+        });
       });
-    });
+    }).catch(function(){window._mainShRunning=false;});
   }
-  setInterval(syncMainProfileShield,1000);
-
+  setTimeout(syncMainProfileShield,700);setInterval(syncMainProfileShield,1500);
   setInterval(hookNashraScreen,900);
 
   setTimeout(syncShBadges,900);setInterval(syncShBadges,4000);setInterval(cleanProfileUi,1000);
