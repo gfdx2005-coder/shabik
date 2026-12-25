@@ -224,7 +224,7 @@
       window._lastNashraPin=pinVal;
       fetch("/api/social/nashra/"+encodeURIComponent(pinVal)).then(function(r){return r.json();}).then(function(d){
         if(!d.ok)return;window._nashraData=d;
-        if(d.shield_html){
+        if(false && d.shield_html){
           document.querySelectorAll("div").forEach(function(bx){
             var tx=bx.innerText||"";
             if((tx.indexOf("قمة ش")!==-1||tx.indexOf("عميد ش")!==-1||tx.indexOf("نخبة ش")!==-1)&&tx.indexOf("محفظة وَهَج")===-1&&bx.offsetHeight>130&&bx.offsetHeight<370&&!bx.dataset.shReplaced){
@@ -289,7 +289,7 @@
         if(!d.ok||!d.shield_html)return;
         document.querySelectorAll("div").forEach(function(bx){
           var tx=bx.innerText||"";
-          if((tx.indexOf("بلغت القمة")!==-1||tx.indexOf("المستوى 10 • قمة")!==-1)&&tx.indexOf("محفظة وَهَج")===-1&&bx.offsetHeight>130&&bx.offsetHeight<430&&!bx.dataset.mainSh){
+          if(false && (tx.indexOf("بلغت القمة")!==-1||tx.indexOf("المستوى 10 • قمة")!==-1)&&tx.indexOf("محفظة وَهَج")===-1&&bx.offsetHeight>130&&bx.offsetHeight<430&&!bx.dataset.mainSh){
             bx.dataset.mainSh="1";window._mainShDone=myPin;bx.innerHTML=d.shield_html;
           }
         });
