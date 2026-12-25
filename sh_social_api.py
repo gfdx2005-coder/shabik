@@ -273,7 +273,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
     return f"""
     <div style='text-align:center;padding:0 0 10px;background:transparent'>
       <div style='display:flex;justify-content:center;align-items:center;background:transparent'>
-        <img src='/static/ranks/{r_img}?v=5' style='width:240px;height:240px;object-fit:contain;mix-blend-mode:lighten;filter:drop-shadow(0 0 18px {brd}55)'>
+        <img src='/api/social/rank_img/{r_img[1]}?v=25' style='width:240px;height:240px;object-fit:contain;mix-blend-mode:lighten;filter:drop-shadow(0 0 18px {brd}55)'>
       </div>
       <div style='margin-top:-4px'>
         <div style='display:inline-block;padding:9px 30px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 24px {brd}66,inset 0 0 12px {brd}33'>{title}</div>
@@ -1211,3 +1211,106 @@ def s_my_shield():
         lv, pts = (int(row[0]), int(row[1])) if row else (1, 0)
         rk = _user_rank_pos(c, mp, pcol)
         return jsonify({"ok": True, "pin": mp, "nickname": nk, "level": _calc_level(lv, pts), "pts": pts, "rank": rk, "shield_html": _royal_shield_html(lv, pts, rk)})
+
+def _crop_and_save_rank(idx, raw_bytes):
+    from PIL import Image
+    import io, base64
+    im = Image.open(io.BytesIO(raw_bytes)).convert("RGBA")
+    w, h = im.size
+    if h > w * 1.35:
+        im = im.crop((int(w*0.18), int(h*0.17), int(w*0.82), int(h*0.60)))
+    im.thumbnail((420, 420), Image.LANCZOS)
+    px = im.load()
+    sw, sh = im.size
+    bg = px[2, 2]
+    for y in range(sh):
+        for x in range(sw):
+            r, g, b, a = px[x, y]
+            if abs(r - bg[0]) < 26 and abs(g - bg[1]) < 26 and abs(b - bg[2]) < 26:
+                px[x, y] = (r, g, b, 0)
+    out = io.BytesIO()
+    im.save(out, format="PNG")
+    png_bytes = out.getvalue()
+    os.makedirs("static/ranks", exist_ok=True)
+    open(f"static/ranks/r{idx}.png", "wb").write(png_bytes)
+    b64 = base64.b64encode(png_bytes).decode("ascii")
+    with sqlite3.connect(DB) as c:
+        c.execute("CREATE TABLE IF NOT EXISTS sh_rank_imgs (idx TEXT PRIMARY KEY, b64 TEXT)")
+        c.execute("INSERT OR REPLACE INTO sh_rank_imgs (idx, b64) VALUES (?, ?)", (str(idx), b64))
+        c.commit()
+
+@social_bp.route("/api/social/upload_rank_img", methods=["POST"])
+def s_upload_rank_img():
+    idx = str(request.form.get("idx") or "").strip()
+    f = request.files.get("file")
+    if idx not in ("1","2","3","4","5","6","7") or not f:
+        return jsonify({"ok": False})
+    _crop_and_save_rank(idx, f.read())
+    return jsonify({"ok": True})
+
+@social_bp.route("/api/social/rank_img/<idx>")
+def s_get_rank_img(idx):
+    import base64
+    from flask import Response
+    idx = str(idx or "").strip()
+    if idx not in ("1","2","3","4","5","6","7"):
+        return "", 404
+    with sqlite3.connect(DB) as c:
+        c.execute("CREATE TABLE IF NOT EXISTS sh_rank_imgs (idx TEXT PRIMARY KEY, b64 TEXT)")
+        row = c.execute("SELECT b64 FROM sh_rank_imgs WHERE idx=?", (idx,)).fetchone()
+        if row and row[0]:
+            return Response(base64.b64decode(row[0]), mimetype="image/png", headers={"Cache-Control": "no-cache"})
+    fp = f"static/ranks/r{idx}.png"
+    if os.path.exists(fp):
+        return Response(open(fp, "rb").read(), mimetype="image/png", headers={"Cache-Control": "no-cache"})
+    return "", 404
+
+@social_bp.route("/admin_ranks")
+def s_admin_ranks_page():
+    items = [
+        ("1", "الرتبة 1: عضو ش (المستوى 1 - 4)"),
+        ("2", "الرتبة 2: بداية ش (المستوى 5 - 9)"),
+        ("3", "الرتبة 3: نجم ش — ماسة واحدة (المستوى 10 - 29)"),
+        ("4", "الرتبة 4: متألق ش — ماستان (المستوى 30 - 59)"),
+        ("5", "الرتبة 5: نخبة ش — 3 ماسات (المستوى 60 - 99)"),
+        ("6", "الرتبة 6: عميد ش — الياقوتة الحمراء (المستوى 100 - 199)"),
+        ("7", "الرتبة 7: قمة ش — التاج الملكي 200 (3,000,000)"),
+    ]
+    cards = ""
+    for i, label in items:
+        cards += f"""
+        <div style='background:rgba(255,255,255,.06);border:1.5px solid #ffd700;border-radius:16px;padding:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px'>
+          <div style='text-align:right'>
+            <b style='color:#ffe875;font-size:14px;display:block;margin-bottom:8px'>{label}</b>
+            <label style='display:inline-block;padding:8px 16px;border-radius:10px;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;font-size:13px;cursor:pointer'>
+              📷 اختر الصورة من الاستوديو
+              <input type='file' accept='image/*' onchange='upRank("{i}", this)' style='display:none'>
+            </label>
+            <div id='st_{i}' style='font-size:11px;color:#4ade80;margin-top:6px'></div>
+          </div>
+          <img id='pv_{i}' src='/api/social/rank_img/{i}?t=1' style='width:84px;height:84px;object-fit:contain;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(255,215,0,.35)'>
+        </div>"""
+    return f"""<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>إدارة صور الدروع السبعة</title></head>
+    <body style='margin:0;background:linear-gradient(180deg,#1a0633,#0b0217);color:#fff;font-family:sans-serif;padding:16px'>
+      <div style='max-width:480px;margin:0 auto'>
+        <div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:16px'>
+          <b style='color:#ffd700;font-size:18px'>👑 رفع صور الدروع السبعة الحقيقية</b>
+          <button onclick='location.href="/dashboard"' style='padding:7px 14px;border-radius:10px;border:1px solid #ffd700;background:none;color:#ffd700;font-weight:900'>رجوع للمنصة</button>
+        </div>
+        {cards}
+      </div>
+      <script>
+        function upRank(idx, inp){{
+          if(!inp.files||!inp.files[0])return;
+          var st=document.getElementById("st_"+idx);
+          st.innerText="⏳ جاري القص والحفظ...";
+          var fd=new FormData();fd.append("idx",idx);fd.append("file",inp.files[0]);
+          fetch("/api/social/upload_rank_img",{{method:"POST",body:fd}}).then(r=>r.json()).then(d=>{{
+            if(d.ok){{
+              st.innerText="✓ تم الحفظ الدائم بنجاح!";
+              document.getElementById("pv_"+idx).src="/api/social/rank_img/"+idx+"?t="+Date.now();
+            }}
+          }});
+        }}
+      </script>
+    </body></html>"""
