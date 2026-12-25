@@ -307,9 +307,23 @@ def s_block():
 def s_visitors():
     with sqlite3.connect(DB) as c:
         _, mp, _, _ = _me(c)
+        try: c.execute("ALTER TABLE sh_visitors ADD COLUMN seen INTEGER DEFAULT 0")
+        except Exception: pass
         rows = c.execute("SELECT visitor_pin, visitor_nick, visited_at FROM sh_visitors WHERE owner_pin=? ORDER BY id DESC LIMIT 25", (mp,)).fetchall()
+        c.execute("UPDATE sh_visitors SET seen=1 WHERE owner_pin=?", (mp,)); c.commit()
         res = [{"pin": r[0], "nickname": r[1], "time": r[2], "avatar": _get_av(c, r[0])} for r in rows]
     return jsonify({"ok": True, "visitors": res})
+
+@social_bp.route("/api/social/badge_count")
+def s_badge_count():
+    with sqlite3.connect(DB) as c:
+        _, mp, _, _ = _me(c)
+        try: c.execute("ALTER TABLE sh_visitors ADD COLUMN seen INTEGER DEFAULT 0")
+        except Exception: pass
+        v_cnt = c.execute("SELECT COUNT(*) FROM sh_visitors WHERE owner_pin=? AND COALESCE(seen,0)=0", (mp,)).fetchone()[0]
+        r_cnt = c.execute("SELECT COUNT(*) FROM sh_friends WHERE p2=? AND status='pending'", (mp,)).fetchone()[0]
+        m_cnt = c.execute("SELECT COUNT(*) FROM sh_private_msgs WHERE to_pin=? AND is_read=0", (mp,)).fetchone()[0]
+    return jsonify({"ok": True, "total": int(v_cnt + r_cnt + m_cnt), "visitors": int(v_cnt), "requests": int(r_cnt), "msgs": int(m_cnt)})
 
 @social_bp.route("/profile/<qp>")
 def s_view_profile_page(qp):
@@ -322,7 +336,9 @@ def s_view_profile_page(qp):
         if mp and tp != mp:
             now_v = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
             c.execute("DELETE FROM sh_visitors WHERE owner_pin=? AND visitor_pin=?", (tp, mp))
-            c.execute("INSERT INTO sh_visitors (owner_pin, visitor_pin, visitor_nick, visited_at) VALUES (?, ?, ?, ?)", (tp, mp, mn, now_v))
+            try: c.execute("ALTER TABLE sh_visitors ADD COLUMN seen INTEGER DEFAULT 0")
+            except Exception: pass
+            c.execute("INSERT INTO sh_visitors (owner_pin, visitor_pin, visitor_nick, visited_at, seen) VALUES (?, ?, ?, ?, 0)", (tp, mp, mn, now_v))
             c.commit()
         av = _get_av(c, tp)
         bio_r = c.execute("SELECT bio FROM sh_bios WHERE pin=?", (tp,)).fetchone()
