@@ -226,7 +226,8 @@
         if(!d.ok)return;window._nashraData=d;
         if(d.shield_html){
           document.querySelectorAll("div").forEach(function(bx){
-            if(bx.innerText&&bx.innerText.indexOf("قمة ش")!==-1&&bx.offsetHeight>140&&bx.offsetHeight<340&&!bx.dataset.shReplaced){
+            var tx=bx.innerText||"";
+            if((tx.indexOf("قمة ش")!==-1||tx.indexOf("عميد ش")!==-1||tx.indexOf("نخبة ش")!==-1)&&tx.indexOf("محفظة وَهَج")===-1&&bx.offsetHeight>130&&bx.offsetHeight<370&&!bx.dataset.shReplaced){
               bx.dataset.shReplaced="1";bx.style.background="transparent";bx.innerHTML=d.shield_html;
             }
           });
@@ -277,6 +278,27 @@
       }
     });
   }
+  function syncMainProfileShield(){
+    var pinEl=null,myPin="";
+    document.querySelectorAll("div,span,b").forEach(function(el){
+      if(el.children.length===0){
+        var m=(el.textContent||"").trim().match(/^PIN:\s*(\d+)$/);
+        if(m)myPin=m[1];
+      }
+    });
+    if(!myPin||window._mainShDone===myPin)return;
+    fetch("/api/social/nashra/"+encodeURIComponent(myPin)).then(function(r){return r.json();}).then(function(d){
+      if(!d.ok||!d.shield_html)return;
+      document.querySelectorAll("div").forEach(function(bx){
+        var tx=bx.innerText||"";
+        if(tx.indexOf("بلغت القمة")!==-1&&tx.indexOf("محفظة وَهَج")===-1&&bx.offsetHeight>150&&bx.offsetHeight<420&&!bx.dataset.mainSh){
+          bx.dataset.mainSh="1";window._mainShDone=myPin;bx.innerHTML=d.shield_html;
+        }
+      });
+    });
+  }
+  setInterval(syncMainProfileShield,1000);
+
   setInterval(hookNashraScreen,900);
 
   setTimeout(syncShBadges,900);setInterval(syncShBadges,4000);setInterval(cleanProfileUi,1000);

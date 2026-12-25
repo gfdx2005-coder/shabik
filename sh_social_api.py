@@ -127,7 +127,7 @@ def s_mread():
 @social_bp.route("/api/social/clear_all", methods=["POST"])
 def s_clear():
     with sqlite3.connect(DB) as c:
-        _, mp, _, _ = _me(c); c.execute("DELETE FROM sh_private_msgs WHERE to_pin=? OR from_pin=?", (mp, mp)); c.commit()
+        _, mp, _, _ = _me(c); c.execute("DELETE FROM sh_private_msgs WHERE to_pin=? OR from_pin=?", (mp, mp, str(mu), str(mu))); c.commit()
     return jsonify({"ok": True})
 
 @social_bp.route("/api/social/fav", methods=["POST"])
@@ -175,7 +175,7 @@ def s_prof_st(qp):
 def s_threads():
     with sqlite3.connect(DB) as c:
         _, mp, mn, ml = _me(c)
-        rows = c.execute("SELECT id,from_pin,from_nick,to_pin,to_nick,body,media_type,is_read,created_at FROM sh_private_msgs WHERE to_pin=? OR from_pin=? ORDER BY id DESC LIMIT 100", (mp, mp)).fetchall()
+        rows = c.execute("SELECT id,from_pin,from_nick,to_pin,to_nick,body,media_type,is_read,created_at FROM sh_private_msgs WHERE to_pin=? OR from_pin=? ORDER BY id DESC LIMIT 100", (mp, mp, str(mu), str(mu))).fetchall()
         seen, threads, unread = {}, [], 0
         for r in rows:
             inc = (str(r[3]) == mp)
@@ -186,7 +186,7 @@ def s_threads():
                 u2 = c.execute("SELECT COALESCE(level,1) FROM users WHERE pin=?", (op,)).fetchone()
                 last_txt = r[5] or ("📷 رسالة مصورة" if r[6]=="image" else ("🎬 مقطع فيديو" if r[6]=="video" else ""))
                 threads.append({"pin": op, "nickname": on, "level": int(u2[0]) if u2 else 1, "avatar": _get_av(c, op), "last": last_txt, "time": r[8], "unread": 1 if (inc and r[7] == 0) else 0})
-        fr = c.execute("SELECT p1,p2,status FROM sh_friends WHERE p1=? OR p2=?", (mp, mp)).fetchall()
+        fr = c.execute("SELECT p1,p2,status FROM sh_friends WHERE p1=? OR p2=?", (mp, mp, str(mu), str(mu))).fetchall()
         friends, reqs = [], []
         for a, b, st in fr:
             op = str(b) if str(a) == mp else str(a)
@@ -198,6 +198,93 @@ def s_threads():
 
 def _sa_now(fmt="%H:%M"):
     return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=3)).strftime(fmt)
+
+def _medal(lv):
+    lv = int(lv or 1)
+    if lv >= 200: return "👑 قمة ش"
+    if lv >= 100: return "♦️ عميد ش"
+    if lv >= 60: return "💎 نخبة ش"
+    if lv >= 30: return "✨ متألق ش"
+    if lv >= 10: return "⭐ نجم ش"
+    if lv >= 5: return "👑 بداية ش"
+    return "✨ عضو ش"
+
+def _user_rank_pos(c, pin, pts_col):
+    try:
+        rows = c.execute(f"SELECT pin FROM users ORDER BY COALESCE({pts_col},0) DESC, COALESCE(level,1) DESC, rowid ASC").fetchall()
+        for idx, r in enumerate(rows, 1):
+            if str(r[0]) == str(pin): return idx
+    except Exception: pass
+    return 1
+
+def _calc_level(lv, pts):
+    lv = int(lv or 1)
+    pts = int(pts or 0)
+    if pts >= 1000000: return max(lv, 200)
+    if pts >= 300000: return max(lv, 100)
+    if pts >= 100000: return max(lv, 60)
+    if pts >= 30000: return max(lv, 30)
+    if pts >= 5000: return max(lv, 10)
+    if pts >= 1000: return max(lv, 5)
+    return max(1, lv)
+
+def _royal_shield_html(lv, pts, rank_pos=1):
+    pts = max(0, int(pts or 0))
+    lv = _calc_level(lv, pts)
+    if lv >= 200:
+        r_img, title, next_p, pct = "r7.png", f"👑 قمة ش • المستوى {lv}", 1000000, 100
+        sub = "الحد الأقصى 👑 • أعلى رتبة ملكية في شابك 💎"
+        gems, crown, brd, bar_bg = "💎 ♦️ 💎", "👑", "#ffd700", "linear-gradient(90deg,#991b1b,#ef4444,#ffd700)"
+    elif lv >= 100:
+        r_img, title, next_p = "r6.png", f"♦️ عميد ش • المستوى {lv}", 1000000
+        pct = min(99, max(5, int((pts / 1000000) * 100)))
+        sub = "تم فتح الماسة الحمراء ♦️ • خطوة أخيرة نحو قمة المستوى 200 👑"
+        gems, crown, brd, bar_bg = "💎 ♦️ 💎", "", "#f87171", "linear-gradient(90deg,#b91c1c,#f59e0b,#fde047)"
+    elif lv >= 60:
+        r_img, title, next_p = "r5.png", f"💎 نخبة ش • المستوى {lv}", 300000
+        pct = min(99, max(5, int((pts / 300000) * 100)))
+        sub = "تم فتح 3 ماسات 💎 • الطريق نحو الماسة الحمراء الملكية 🔥"
+        gems, crown, brd, bar_bg = "💎 💎 💎", "", "#ffd700", "linear-gradient(90deg,#b88214,#ffd700,#fef08a)"
+    elif lv >= 30:
+        r_img, title, next_p = "r4.png", f"✨ متألق ش • المستوى {lv}", 100000
+        pct = min(99, max(5, int((pts / 100000) * 100)))
+        sub = "باقي نصف الطريق للمستوى 60 وفتح الماسة الثالثة 💎"
+        gems, crown, brd, bar_bg = "💎 💎", "", "#fbbf24", "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
+    elif lv >= 10:
+        r_img, title, next_p = "r3.png", f"⭐ نجم ش • المستوى {lv}", 30000
+        pct = min(99, max(5, int((pts / 30000) * 100)))
+        sub = "تم فتح الماسة الأولى 💎 • الطريق نحو الماسة الثانية"
+        gems, crown, brd, bar_bg = "💎", "", "#93c5fd", "linear-gradient(90deg,#2563eb,#60a5fa,#e0f2fe)"
+    elif lv >= 5:
+        r_img, title, next_p = "r2.png", f"👑 بداية ش • المستوى {lv}", 5000
+        pct = min(99, max(5, int((pts / 5000) * 100)))
+        sub = "اقتربت من المستوى 10 وفتح الماسة الأولى 💎"
+        gems, crown, brd, bar_bg = "", "", "#d97706", "linear-gradient(90deg,#92400e,#d97706,#fcd34d)"
+    else:
+        r_img, title, next_p = "r1.png", f"✨ عضو ش • المستوى {lv}", 1000
+        pct = min(99, max(5, int((pts / 1000) * 100)))
+        sub = "الانطلاقة الأولى نحو بداية ش 👑"
+        gems, crown, brd, bar_bg = "", "", "#cbd5e1", "linear-gradient(90deg,#64748b,#cbd5e1,#f8fafc)"
+    fallback = f"<div style='width:146px;height:146px;margin:0 auto;border-radius:50%;background:radial-gradient(circle,#34115e,#140426);border:3px solid {brd};box-shadow:0 0 28px {brd}66;display:flex;flex-direction:column;align-items:center;justify-content:center'><div style='font-size:22px;margin-bottom:-4px'>{crown}</div><div style='font-size:14px;margin-bottom:2px'>{gems}</div><div style='font-size:44px;font-weight:900;color:#ffd700;line-height:1'>ش</div></div>"
+    img_box = f"<div style='position:relative;width:168px;height:168px;margin:4px auto;display:flex;align-items:center;justify-content:center'><img src='/static/ranks/{r_img}' onerror=\"this.style.display='none';this.nextElementSibling.style.display='flex'\" style='max-width:168px;max-height:168px;object-fit:contain;filter:drop-shadow(0 0 18px {brd}88)'><div style='display:none;width:100%;height:100%;align-items:center;justify-content:center'>{fallback}</div></div>"
+    return f"""
+    <div style='text-align:center;padding:4px 0 10px;background:transparent'>
+      {img_box}
+      <div style='display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px'>
+        <div style='display:inline-block;padding:7px 20px;border-radius:12px;border:1.8px solid {brd};background:linear-gradient(180deg,rgba(255,215,0,.16),rgba(20,5,38,.92));color:#ffe875;font-weight:900;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.45)'>✦ {title} ✦</div>
+        <div style='display:inline-block;padding:7px 14px;border-radius:12px;border:1.5px solid #ffd700;background:rgba(255,215,0,.14);color:#ffd700;font-weight:900;font-size:13px'>🏆 الترتيب #{rank_pos}</div>
+      </div>
+      <div style='margin:14px 4px 4px'>
+        <div style='display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#ffe875;margin-bottom:5px'>
+          <span style='color:#cbd5e1'>عدّاد الوَهَج: {pts:,} / {next_p:,}</span>
+          <span>{pct}%</span>
+        </div>
+        <div style='width:100%;height:11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,215,0,.45);overflow:hidden;padding:1px'>
+          <div style='width:{pct}%;height:100%;border-radius:999px;background:{bar_bg};box-shadow:0 0 12px {brd}'></div>
+        </div>
+        <div style='font-size:12px;color:#e9d5ff;font-weight:800;margin-top:7px'>{sub}</div>
+      </div>
+    </div>"""
 
 def _medal(lv):
     lv = int(lv or 1)
@@ -467,6 +554,8 @@ def s_view_profile_page(qp):
         cols2 = [x[1] for x in c2.execute("PRAGMA table_info(users)").fetchall()]
         pcol2 = "points" if "points" in cols2 else ("wahaj" if "wahaj" in cols2 else ("balance" if "balance" in cols2 else "0"))
         rk_pos = _user_rank_pos(c2, tp, pcol2)
+    lv = _calc_level(lv, pts)
+    rk = f"👑 قمة ش • المستوى {lv}" if lv >= 200 else (f"♦️ عميد ش • المستوى {lv}" if lv >= 100 else (f"💎 نخبة ش • المستوى {lv}" if lv >= 60 else f"⭐ نجم ش • المستوى {lv}"))
     shield_block = _royal_shield_html(lv, pts, rk_pos)
     fr_btn = "✓ صديق معتمد" if fr_st == "accepted" else ("⏳ بانتظار القبول" if fr_st == "pending" else "أضف كصديق ➕")
     av_sq = f"<img src='{av}' style='width:86px;height:86px;border-radius:18px;object-fit:cover;border:2.5px solid #ffd700;box-shadow:0 0 18px rgba(255,215,0,.35)'>" if av else "<div style='width:86px;height:86px;border-radius:18px;background:radial-gradient(circle,#3b1768,#160829);border:2.5px solid #ffd700;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#ffd700'>ش</div>"
