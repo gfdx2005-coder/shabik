@@ -377,3 +377,16 @@ def s_view_profile_page(qp):
       function togBox(id){{var e=document.getElementById(id);if(e)e.style.display=e.style.display==="none"?"block":"none";}}
       function addFr(){{fetch("/api/social/friend/add",{{method:"POST",headers:{{"Content-Type":"application/json"}},body:JSON.stringify({{pin:"{tp}"}})}}).then(r=>r.json()).then(d=>{{var t=document.getElementById("shToast");t.innerText=d.msg||"";t.style.display="block";if(d.ok)document.getElementById("btnAdd").innerText=d.status==="accepted"?"✓ صديق معتمد":"⏳ بانتظار القبول";}});}}
     </script></body></html>"""
+
+@social_bp.after_app_request
+def inject_sh_chats_inline(resp):
+    try:
+        if resp.content_type and "text/html" in resp.content_type:
+            html = resp.get_data(as_text=True)
+            if "محفظة وَهَج ش" in html and "shAnimCss" not in html:
+                js = open("static/sh_chats.js", encoding="utf-8").read()
+                html = html.replace("</body>", f"<script>{js}</script></body>")
+                resp.set_data(html)
+    except Exception:
+        pass
+    return resp
