@@ -364,6 +364,175 @@ def _royal_shield_html(lv, pts, rank_pos=1):
         <div style='width:100%;height:11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid {brd}88;overflow:hidden;padding:1px'>
           <div style='width:{pct}%;height:100%;border-radius:999px;background:{bar_bg};box-shadow:0 0 12px {brd}'></div>
         </div>
+
+        <div style='font-size:12px;color:#e9d5ff;font-weight:800;margin-top:8px'>{sub}</div>
+      </div>
+    </div>"""
+def _medal(lv):
+    lv = int(lv or 1)
+    if lv >= 200: return "👑 قمة ش"
+    if lv >= 100: return "♦️ عميد ش"
+    if lv >= 60: return "💎 نخبة ش"
+    if lv >= 30: return "✨ متألق ش"
+    if lv >= 10: return "⭐ نجم ش"
+    if lv >= 5: return "👑 بداية ش"
+    return "✨ عضو ش"
+
+def _user_rank_pos(c, pin, pts_col=""):
+    try:
+        cols = [x[1] for x in c.execute("PRAGMA table_info(users)").fetchall()]
+        for col in ("wahaj", "points", "balance", "score"):
+            if col in cols:
+                pts_col = col
+                break
+        order_expr = f"CAST(COALESCE({pts_col},0) AS INTEGER) DESC, CAST(COALESCE(level,1) AS INTEGER) DESC" if pts_col else "CAST(COALESCE(level,1) AS INTEGER) DESC"
+        rows = c.execute(f"SELECT pin FROM users ORDER BY {order_expr}, rowid ASC").fetchall()
+        for idx, r in enumerate(rows, 1):
+            if str(r[0]) == str(pin): return idx
+    except Exception: pass
+    return 1
+
+def _calc_level(lv, pts):
+    lv = int(lv or 1)
+    pts = int(pts or 0)
+    if pts >= 3000000: return max(lv, 200)
+    if pts >= 1000000: return max(lv, 100)
+    if pts >= 500000: return max(lv, 60)
+    if pts >= 150000: return max(lv, 30)
+    if pts >= 50000: return max(lv, 10)
+    if pts >= 10000: return max(lv, 5)
+    return max(1, lv)
+
+def _svg_diamond(cx, cy, sc=1.0, ruby=False):
+    c1, c2, c3, st = ("#fecaca","#ef4444","#7f1d1d","#fee2e2") if ruby else ("#f0f9ff","#38bdf8","#1e40af","#ffffff")
+    return f"""<g transform="translate({cx},{cy}) scale({sc})">
+      <polygon points="0,-13 13,-3 0,15 -13,-3" fill="{c2}" stroke="{st}" stroke-width="1.1"/>
+      <polygon points="0,-13 13,-3 5,-3" fill="{c1}" opacity="0.92"/>
+      <polygon points="0,-13 -13,-3 -5,-3" fill="{c1}" opacity="0.72"/>
+      <polygon points="-5,-3 5,-3 0,15" fill="{c3}" opacity="0.88"/>
+    </g>"""
+
+def _build_svg_shield(tier):
+    pal = {
+        1: ("#f1f5f9","#94a3b8","#334155","#1e2436","#cbd5e1"),
+        2: ("#fde68a","#b45309","#451a03","#24140d","#d97706"),
+        3: ("#bae6fd","#3b82f6","#1e3a8a","#111d38","#60a5fa"),
+        4: ("#fef08a","#ca8a04","#713f12","#24180d","#eab308"),
+        5: ("#fef08a","#eab308","#854d0e","#24190e","#ffd700"),
+        6: ("#fde047","#d97706","#7f1d1d","#22121f","#f59e0b"),
+        7: ("#fef08a","#eab308","#92400e","#240c18","#f59e0b"),
+    }[tier]
+    c_hi, c_mid, c_lo, bg_in, glow_c = pal
+    spin_open = '<g><animateTransform attributeName="transform" type="rotate" from="0 130 135" to="360 130 135" dur="42s" repeatCount="indefinite"/>' if tier >= 5 else '<g>'
+    mini_nodes = ""
+    for a in range(0, 360, 30):
+        mini_nodes += f'<g transform="rotate({a} 130 135)"><circle cx="130" cy="50" r="13.5" fill="url(#gIn{tier})" stroke="url(#gMet{tier})" stroke-width="2.2"/><circle cx="130" cy="50" r="10.8" fill="none" stroke="{c_hi}" stroke-width="0.6" stroke-opacity="0.5"/><text x="130" y="54.5" text-anchor="middle" fill="{c_hi}" font-size="11" font-weight="900">ش</text></g>'
+    mini_nodes += '</g>'
+    ornate = ""
+    if tier == 7:
+        for a in range(0, 360, 18):
+            ornate += f'<g transform="rotate({a} 130 135)"><path d="M122,31 Q130,17 138,31" fill="none" stroke="url(#gMet7)" stroke-width="3" stroke-linecap="round"/><path d="M125,33 Q130,24 135,33" fill="none" stroke="#fef08a" stroke-width="1.2"/><circle cx="130" cy="21" r="2.4" fill="#ef4444" stroke="#fef08a" stroke-width="0.7"/></g>'
+    crown = ""
+    if tier == 7:
+        crown = """<g transform="translate(130,22)">
+          <path d="M-40,18 L-50,-16 L-20,3 L0,-27 L20,3 L50,-16 L40,18 Z" fill="url(#gMet7)" stroke="#fef08a" stroke-width="1.6"/>
+          <rect x="-40" y="15" width="80" height="9" rx="3" fill="url(#gMet7)" stroke="#78350f" stroke-width="1.2"/>
+          <circle cx="0" cy="-29" r="4.5" fill="#ef4444" stroke="#fef08a" stroke-width="1.1"/>
+          <circle cx="-50" cy="-18" r="3.2" fill="#ffd700"/><circle cx="50" cy="-18" r="3.2" fill="#ffd700"/>
+          <circle cx="0" cy="4" r="5" fill="#ef4444" stroke="#fef08a" stroke-width="1.1"/>
+          <circle cx="-24" cy="7" r="3.2" fill="#38bdf8"/><circle cx="24" cy="7" r="3.2" fill="#38bdf8"/>
+        </g>"""
+    stars = ""
+    if tier >= 5:
+        stars = """<g fill="#fef08a">
+          <path d="M76,92 L78,98 L84,100 L78,102 L76,108 L74,102 L68,100 L74,98 Z"/>
+          <path d="M184,92 L186,98 L192,100 L186,102 L184,108 L182,102 L176,100 L182,98 Z"/>
+          <circle cx="94" cy="76" r="2.2"/><circle cx="166" cy="76" r="2.2"/><circle cx="62" cy="135" r="2"/><circle cx="198" cy="135" r="2"/>
+        </g>"""
+    gems = ""
+    if tier == 3:
+        gems = _svg_diamond(130, 99, 0.96, False)
+    elif tier == 4:
+        gems = _svg_diamond(114, 100, 0.92, False) + _svg_diamond(146, 100, 0.92, False)
+    elif tier == 5:
+        gems = _svg_diamond(105, 103, 0.86, False) + _svg_diamond(130, 96, 0.98, False) + _svg_diamond(155, 103, 0.86, False)
+    elif tier in (6, 7):
+        gems = _svg_diamond(103, 104, 0.88, False) + _svg_diamond(130, 97, 1.12, True) + _svg_diamond(157, 104, 0.88, False)
+    ty = 158 if tier >= 3 else 151
+    return f"""<svg width="232" height="236" viewBox="0 0 260 262" style="overflow:visible">
+      <defs>
+        <radialGradient id="gHalo{tier}" cx="50%" cy="50%" r="50%">
+          <stop offset="35%" stop-color="{glow_c}" stop-opacity="0.42"/><stop offset="100%" stop-color="{glow_c}" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="gMet{tier}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="{c_hi}"/><stop offset="48%" stop-color="{c_mid}"/><stop offset="100%" stop-color="{c_lo}"/>
+        </linearGradient>
+        <radialGradient id="gIn{tier}" cx="50%" cy="38%" r="62%">
+          <stop offset="0%" stop-color="#35204d"/><stop offset="100%" stop-color="{bg_in}"/>
+        </radialGradient>
+      </defs>
+      <circle cx="130" cy="135" r="126" fill="url(#gHalo{tier})"/>
+      <circle cx="130" cy="135" r="98" fill="none" stroke="url(#gMet{tier})" stroke-width="2" stroke-opacity="0.5"/>
+      {ornate}{spin_open}{mini_nodes}{crown}
+      <circle cx="130" cy="135" r="68" fill="url(#gIn{tier})" stroke="url(#gMet{tier})" stroke-width="6.5"/>
+      <circle cx="130" cy="135" r="60" fill="none" stroke="{c_hi}" stroke-width="1.3" stroke-opacity="0.6"/>
+      {stars}{gems}
+      <text x="130" y="{ty}" text-anchor="middle" fill="url(#gMet{tier})" stroke="#120624" stroke-width="2.2" paint-order="stroke" font-size="68" font-weight="900">ش</text>
+    </svg>"""
+
+def _royal_shield_html(lv, pts, rank_pos=1):
+    pts = max(0, int(pts or 0))
+    lv = _calc_level(lv, pts)
+    if lv >= 200:
+        tier, title, next_p, pct = 7, f"👑 قمة ش • المستوى {lv}", 3000000, 100
+        sub = "الحد الأقصى 👑 • أعلى رتبة ملكية في شابك 💎"
+        brd, pill_bg, bar_bg = "#ffd700", "linear-gradient(180deg,rgba(153,27,27,.45),rgba(30,10,45,.95))", "linear-gradient(90deg,#991b1b,#dc2626,#ffd700)"
+    elif lv >= 100:
+        tier, title, next_p = 6, f"♦️ عميد ش • المستوى {lv}", 3000000
+        pct = min(99, max(5, int((pts / 3000000) * 100)))
+        sub = "تم فتح الماسة الحمراء ♦️ • خطوة أخيرة نحو قمة المستوى 200 👑"
+        brd, pill_bg, bar_bg = "#f59e0b", "linear-gradient(180deg,rgba(180,83,9,.35),rgba(24,10,40,.95))", "linear-gradient(90deg,#b91c1c,#f59e0b,#fde047)"
+    elif lv >= 60:
+        tier, title, next_p = 5, f"💎 نخبة ش • المستوى {lv}", 1000000
+        pct = min(99, max(5, int((pts / 1000000) * 100)))
+        sub = "تم فتح 3 ماسات 💎 • الطريق نحو الماسة الحمراء الملكية 🔥"
+        brd, pill_bg, bar_bg = "#ffd700", "linear-gradient(180deg,rgba(202,138,4,.32),rgba(24,10,40,.95))", "linear-gradient(90deg,#b88214,#ffd700,#fef08a)"
+    elif lv >= 30:
+        tier, title, next_p = 4, f"✨ متألق ش • المستوى {lv}", 500000
+        pct = min(99, max(5, int((pts / 500000) * 100)))
+        sub = "باقي نصف الطريق للمستوى 60 وفتح الماسة الثالثة 💎"
+        brd, pill_bg, bar_bg = "#eab308", "linear-gradient(180deg,rgba(161,98,7,.32),rgba(24,10,40,.95))", "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
+    elif lv >= 10:
+        tier, title, next_p = 3, f"⭐ نجم ش • المستوى {lv}", 150000
+        pct = min(99, max(5, int((pts / 150000) * 100)))
+        sub = "تم فتح الماسة الأولى 💎 • الطريق نحو الماسة الثانية"
+        brd, pill_bg, bar_bg = "#60a5fa", "linear-gradient(180deg,rgba(30,58,138,.45),rgba(18,12,38,.95))", "linear-gradient(90deg,#2563eb,#60a5fa,#e0f2fe)"
+    elif lv >= 5:
+        tier, title, next_p = 2, f"👑 بداية ش • المستوى {lv}", 50000
+        pct = min(99, max(5, int((pts / 50000) * 100)))
+        sub = "اقتربت من المستوى 10 وفتح الماسة الأولى 💎"
+        brd, pill_bg, bar_bg = "#d97706", "linear-gradient(180deg,rgba(120,53,15,.4),rgba(24,12,36,.95))", "linear-gradient(90deg,#92400e,#d97706,#fcd34d)"
+    else:
+        tier, title, next_p = 1, f"✨ عضو ش • المستوى {lv}", 10000
+        pct = min(99, max(5, int((pts / 10000) * 100)))
+        sub = "الانطلاقة الأولى نحو بداية ش 👑"
+        brd, pill_bg, bar_bg = "#cbd5e1", "linear-gradient(180deg,rgba(71,85,105,.4),rgba(20,12,36,.95))", "linear-gradient(90deg,#64748b,#cbd5e1,#f8fafc)"
+    cnt_txt = f"نقاط الوَهَج: {pts:,} • الحد الأقصى (3,000,000)" if lv >= 200 else f"عدّاد الوَهَج: {pts:,} من {next_p:,}"
+    svg_box = _build_svg_shield(tier)
+    return f"""
+    <div style='text-align:center;padding:0 0 10px;background:transparent'>
+      <div style='display:flex;justify-content:center;align-items:center;background:transparent'>{svg_box}</div>
+      <div style='margin-top:2px'>
+        <div style='display:inline-block;padding:8px 26px;border-radius:999px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:14px;box-shadow:0 0 18px {brd}44'>✦ {title} ✦</div>
+      </div>
+      <div style='margin:14px 4px 4px'>
+        <div style='display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#ffe875;margin-bottom:5px'>
+          <span style='color:#cbd5e1'>{cnt_txt} • 🏆 الترتيب #{rank_pos}</span>
+          <span>{pct}%</span>
+        </div>
+        <div style='width:100%;height:11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid {brd}88;overflow:hidden;padding:1px'>
+          <div style='width:{pct}%;height:100%;border-radius:999px;background:{bar_bg};box-shadow:0 0 12px {brd}'></div>
+        </div>
         <div style='font-size:12px;color:#e9d5ff;font-weight:800;margin-top:8px'>{sub}</div>
       </div>
     </div>"""
