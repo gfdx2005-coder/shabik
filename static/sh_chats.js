@@ -278,23 +278,15 @@
       }
     });
   }
-  function syncMainProfileShield(){
-    if(window._dashUnified)return;
-    fetch("/api/social/my_shield").then(function(r){return r.json();}).then(function(d){
-      if(!d.ok||!d.shield_html)return;
-      window._dashUnified=true;
-      fetch("/api/social/nashra/"+encodeURIComponent(d.pin)).then(function(r){return r.json();}).then(function(nd){
-        var hdr="<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 8px 10px;border-bottom:1px solid rgba(255,215,0,.18);margin-bottom:6px'><div style='text-align:right'><b style='color:#ffd700;font-size:19px;display:block'>"+(d.nickname||"عضو ش")+"</b><span style='color:#4ade80;font-size:11px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+(d.rank||1)+"</span></div>"+(nd.ok&&nd.avatar?"<img src='"+nd.avatar+"' style='width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>":"<div style='width:58px;height:58px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:24px'>ش</div>")+"</div>";
-        document.querySelectorAll("div").forEach(function(bx){
-          var tx=bx.innerText||"";
-          if((tx.indexOf("بلغت القمة")!==-1||tx.indexOf("المستوى 10 • قمة")!==-1)&&tx.indexOf("محفظة وَهَج")===-1&&tx.indexOf("PIN:")===-1&&bx.offsetHeight>130&&bx.offsetHeight<440&&!bx.dataset.mainSh){
-            bx.dataset.mainSh="1";bx.innerHTML=hdr+d.shield_html;
-          }
-        });
-      });
+  function fixAvatarOnly(){
+    document.querySelectorAll("img").forEach(function(im){
+      if(im.complete && im.naturalWidth === 0 && !im.dataset.avOk){
+        im.dataset.avOk="1"; var p=im.parentElement; im.style.display="none";
+        if(p){p.style.display="flex";p.style.alignItems="center";p.style.justifyContent="center";p.innerHTML="<b style=color:#ffd700;font-size:28px>ش</b>";}
+      }
     });
   }
-  setTimeout(syncMainProfileShield,350);setInterval(syncMainProfileShield,1500);
+  setTimeout(fixAvatarOnly, 200); setInterval(fixAvatarOnly, 1500);
   setInterval(hookNashraScreen,900);
 
   setTimeout(syncShBadges,900);setInterval(syncShBadges,4000);setInterval(cleanProfileUi,1000);
