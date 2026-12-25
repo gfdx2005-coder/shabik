@@ -482,63 +482,6 @@ def _build_svg_shield(tier):
       <text x="120" y="{ty}" text-anchor="middle" fill="url(#gMet{tier})" stroke="#1a0633" stroke-width="1.5" paint-order="stroke" font-size="64" font-weight="900">ش</text>
     </svg>"""
 
-def _royal_shield_html(lv, pts, rank_pos=1):
-    pts = max(0, int(pts or 0))
-    lv = _calc_level(lv, pts)
-    if lv >= 200:
-        tier, title, next_p, pct = 7, f"👑 قمة ش • المستوى {lv}", 3000000, 100
-        sub = "الحد الأقصى (3,000,000) 👑 • أعلى رتبة ملكية في شابك 💎"
-        brd, bar_bg = "#ffd700", "linear-gradient(90deg,#991b1b,#ef4444,#ffd700)"
-    elif lv >= 100:
-        tier, title, next_p = 6, f"♦️ عميد ش • المستوى {lv}", 3000000
-        pct = min(99, max(5, int((pts / 3000000) * 100)))
-        sub = "تم فتح الماسة الحمراء ♦️ • خطوة أخيرة نحو قمة المستوى 200 👑"
-        brd, bar_bg = "#f87171", "linear-gradient(90deg,#b91c1c,#f59e0b,#fde047)"
-    elif lv >= 60:
-        tier, title, next_p = 5, f"💎 نخبة ش • المستوى {lv}", 1000000
-        pct = min(99, max(5, int((pts / 1000000) * 100)))
-        sub = "تم فتح 3 ماسات 💎 • الطريق نحو الماسة الحمراء الملكية 🔥"
-        brd, bar_bg = "#ffd700", "linear-gradient(90deg,#b88214,#ffd700,#fef08a)"
-    elif lv >= 30:
-        tier, title, next_p = 4, f"✨ متألق ش • المستوى {lv}", 500000
-        pct = min(99, max(5, int((pts / 500000) * 100)))
-        sub = "باقي نصف الطريق للمستوى 60 وفتح الماسة الثالثة 💎"
-        brd, bar_bg = "#fbbf24", "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
-    elif lv >= 10:
-        tier, title, next_p = 3, f"⭐ نجم ش • المستوى {lv}", 150000
-        pct = min(99, max(5, int((pts / 150000) * 100)))
-        sub = "تم فتح الماسة الأولى 💎 • الطريق نحو الماسة الثانية"
-        brd, bar_bg = "#93c5fd", "linear-gradient(90deg,#2563eb,#60a5fa,#e0f2fe)"
-    elif lv >= 5:
-        tier, title, next_p = 2, f"👑 بداية ش • المستوى {lv}", 50000
-        pct = min(99, max(5, int((pts / 50000) * 100)))
-        sub = "اقتربت من المستوى 10 وفتح الماسة الأولى 💎"
-        brd, bar_bg = "#d97706", "linear-gradient(90deg,#92400e,#d97706,#fcd34d)"
-    else:
-        tier, title, next_p = 1, f"✨ عضو ش • المستوى {lv}", 10000
-        pct = min(99, max(5, int((pts / 10000) * 100)))
-        sub = "الانطلاقة الأولى نحو بداية ش 👑"
-        brd, bar_bg = "#cbd5e1", "linear-gradient(90deg,#64748b,#cbd5e1,#f8fafc)"
-    cnt_txt = f"نقاط الوَهَج: {pts:,} • الحد الأقصى (3,000,000) 👑" if lv >= 200 else f"عدّاد الوَهَج: {pts:,} من {next_p:,}"
-    svg_box = _build_svg_shield(tier)
-    return f"""
-    <div style='text-align:center;padding:2px 0 10px;background:transparent'>
-      <div style='display:flex;justify-content:center;align-items:center;background:transparent'>{svg_box}</div>
-      <div style='display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px'>
-        <div style='display:inline-block;padding:7px 20px;border-radius:12px;border:1.8px solid {brd};background:linear-gradient(180deg,rgba(255,215,0,.16),rgba(20,5,38,.92));color:#ffe875;font-weight:900;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.45)'>✦ {title} ✦</div>
-        <div style='display:inline-block;padding:7px 14px;border-radius:12px;border:1.5px solid #ffd700;background:rgba(255,215,0,.14);color:#ffd700;font-weight:900;font-size:13px'>🏆 الترتيب #{rank_pos}</div>
-      </div>
-      <div style='margin:14px 4px 4px'>
-        <div style='display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#ffe875;margin-bottom:5px'>
-          <span style='color:#cbd5e1'>{cnt_txt}</span>
-          <span>{pct}%</span>
-        </div>
-        <div style='width:100%;height:11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,215,0,.45);overflow:hidden;padding:1px'>
-          <div style='width:{pct}%;height:100%;border-radius:999px;background:{bar_bg};box-shadow:0 0 12px {brd}'></div>
-        </div>
-        <div style='font-size:12px;color:#e9d5ff;font-weight:800;margin-top:7px'>{sub}</div>
-      </div>
-    </div>"""
 
 def _medal(lv):
     lv = int(lv or 1)
