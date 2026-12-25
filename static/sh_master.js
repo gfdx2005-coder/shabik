@@ -104,7 +104,7 @@
     var bx=document.getElementById("shCb");if(!bx)return;
     fetch("/api/social/chat/"+encodeURIComponent(pin)).then(function(r){return r.json();}).then(function(d){
       if(!d.ok)return;var p=d.peer||{nickname:"عضو",level:1,medal:"⭐ وسام التميز",avatar:""},me=d.me||{nickname:"أنا",level:1,medal:"⭐ وسام التميز",avatar:""};
-      var hd=document.getElementById("shPeerHdr");if(hd)hd.innerHTML=avHtml(p.avatar,42)+"<div><b style='font-size:15px'>"+p.nickname+"</b><div style='font-size:11px;color:#4ade80;margin-top:2px'>● متصل الآن • <span class='sh-m-badge'>"+(p.medal||"")+" • المستوى "+p.level+"</span></div></div>";
+      var hd=document.getElementById("shPeerHdr");if(hd)hd.innerHTML=avHtml(p.avatar,42)+"<div><b style='font-size:15px'>"+p.nickname+"</b><div style='font-size:11px;color:#4ade80;margin-top:2px'>● متصل الآن • <span class='sh-m-badge'>"+(p.medal||"")+" • المستوى "+p.level+" • 🏆 #"+(p.rank||1)+"</span></div></div>";
       var sig=JSON.stringify((d.msgs||[]).map(function(x){return [x.id,x.view_once];}));
       if(sig===window._lastSig)return;window._lastSig=sig;
       if(!d.msgs||!d.msgs.length){bx.innerHTML="<div style='margin:auto;text-align:center;color:#cbd5e1;font-size:12px'>ابدأ المحادثة الآن ✨</div>";return;}
@@ -118,7 +118,7 @@
           else if(m.media_type==="audio")mdH="<div style=display:flex;align-items:center;gap:10px;min-width:190px;padding:4px 2px;margin-bottom:4px><button type=button class=shVoiceBtn data-u="+m.media_url+" style=width:34px;height:34px;border-radius:50%;border:none;background:#ffd700;color:#260f00;font-weight:900;font-size:14px;flex-shrink:0>▶</button><div style=flex:1;height:4px;background:rgba(255,215,0,.35);border-radius:4px></div><span style=font-size:11px;color:#ffe875>🎤 صوت</span></div>";
           else mdH="<img src='"+m.media_url+"' onclick=\"openShViewer('"+m.media_url+"','image',false)\" oncontextmenu='return false' style='max-width:220px;border-radius:12px;margin-bottom:4px;display:block;cursor:pointer'>";
         }
-        var txH=m.body?"<span style='font-size:14px;line-height:1.45'>"+m.body+"</span>":"",bdg="<span class='sh-m-badge'>"+(u.medal||"")+" • المستوى "+u.level+"</span>";
+        var txH=m.body?"<span style='font-size:14px;line-height:1.45'>"+m.body+"</span>":"",bdg="<span class='sh-m-badge'>"+(u.medal||"")+" • المستوى "+u.level+" • 🏆 #"+(u.rank||1)+"</span>";
         if(m.mine){if(first)s+="<div style='display:flex;align-items:center;gap:8px;align-self:flex-start;margin-top:8px'><div>"+avHtml(u.avatar,36)+"</div><div><b style='font-size:13px'>"+u.nickname+"</b> "+bdg+"</div></div>";s+="<div style='align-self:flex-start;margin-right:44px;max-width:78%;background:rgba(255,215,0,.16);border:1px solid rgba(255,215,0,.45);border-radius:16px;padding:7px 12px;text-align:right;margin-bottom:2px'>"+mdH+txH+" <span style='font-size:10px;color:#ffe875;margin-right:6px'>"+m.time+"</span></div>";}
         else{if(first)s+="<div style='display:flex;align-items:center;gap:8px;align-self:flex-end;margin-top:8px'><div>"+bdg+" <b style='font-size:13px'>"+u.nickname+"</b></div><div class=shPeerAv style='cursor:pointer'>"+avHtml(u.avatar,36)+"</div></div>";s+="<div style='align-self:flex-end;margin-left:44px;max-width:78%;background:rgba(88,28,135,.55);border:1px solid rgba(216,180,254,.3);border-radius:16px;padding:7px 12px;text-align:right;margin-bottom:2px'>"+mdH+txH+" <span style='font-size:10px;color:#cbd5e1;margin-right:6px'>"+m.time+"</span></div>";}
       });bx.innerHTML=s;bx.querySelectorAll(".shPeerAv").forEach(function(el){el.onclick=function(){visitShProfile(pin);};});bx.querySelectorAll(".shVoiceBtn").forEach(function(b){b.onclick=function(){playShVoice(b,b.dataset.u);};});bx.scrollTop=bx.scrollHeight;
@@ -224,6 +224,19 @@
       window._lastNashraPin=pinVal;
       fetch("/api/social/nashra/"+encodeURIComponent(pinVal)).then(function(r){return r.json();}).then(function(d){
         if(!d.ok)return;window._nashraData=d;
+        if(d.shield_html){
+          document.querySelectorAll("div").forEach(function(bx){
+            if(bx.innerText&&bx.innerText.indexOf("قمة ش")!==-1&&bx.offsetHeight>140&&bx.offsetHeight<340&&!bx.dataset.shReplaced){
+              bx.dataset.shReplaced="1";bx.style.background="transparent";bx.innerHTML=d.shield_html;
+            }
+          });
+        }
+        if(d.is_me){
+          document.querySelectorAll("div,button,a").forEach(function(bt){
+            var t2=(bt.innerText||"").trim();
+            if(bt.offsetHeight>=36&&bt.offsetHeight<=85&&(t2.indexOf("أضف كصديق")!==-1||t2.indexOf("إرسال رسالة")!==-1)){bt.style.display="none";}
+          });
+        }
         document.querySelectorAll("div,span,b").forEach(function(el){
           if(el.children.length===0){
             var tx=(el.textContent||"").trim();

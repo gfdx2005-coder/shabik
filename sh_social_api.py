@@ -99,6 +99,7 @@ def s_fadd():
         if not mp or not tp or tp == mp: return jsonify({"ok": False, "msg": "رمز غير صالح"})
         u = c.execute("SELECT pin,nickname FROM users WHERE pin=? OR nickname=?", (tp, tp)).fetchone()
         if not u: return jsonify({"ok": False, "msg": "العضو غير موجود"})
+        if str(u[0]) == mp: return jsonify({"ok": False, "msg": "👑 لا يمكنك إرسال طلب صداقة لنفسك"})
         tp = str(u[0])
         ex_in = c.execute("SELECT id,status FROM sh_friends WHERE p1=? AND p2=?", (tp, mp)).fetchone()
         if ex_in:
@@ -199,9 +200,101 @@ def _sa_now(fmt="%H:%M"):
     return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=3)).strftime(fmt)
 
 def _medal(lv):
-    if lv >= 100: return "👑 وسام المؤسس"
-    if lv >= 80: return "💎 وسام النخبة"
-    return "⭐ وسام التميز"
+    lv = int(lv or 1)
+    if lv >= 200: return "👑 قمة ش"
+    if lv >= 100: return "♦️ عميد ش"
+    if lv >= 60: return "💎 نخبة ش"
+    if lv >= 30: return "✨ متألق ش"
+    if lv >= 10: return "⭐ نجم ش"
+    if lv >= 5: return "👑 بداية ش"
+    return "✨ عضو ش"
+
+def _user_rank_pos(c, pin, pts_col):
+    try:
+        rows = c.execute(f"SELECT pin FROM users ORDER BY COALESCE({pts_col},0) DESC, COALESCE(level,1) DESC, rowid ASC").fetchall()
+        for idx, r in enumerate(rows, 1):
+            if str(r[0]) == str(pin): return idx
+    except Exception: pass
+    return 1
+
+def _royal_shield_html(lv, pts, rank_pos=1):
+    lv = max(1, int(lv or 1))
+    pts = max(0, int(pts or 0))
+    if lv >= 200:
+        title, next_p, pct = f"👑 قمة ش • المستوى {lv}", 1000000, 100
+        sub = "الحد الأقصى 👑 • أعلى رتبة ملكية في شابك 💎"
+        gems = "<div style='font-size:15px;margin-bottom:2px'>💎 ♦️ 💎</div>"
+        crown = "<div style='font-size:30px;margin-bottom:-10px;filter:drop-shadow(0 0 10px #ffd700)'>👑</div>"
+        ring_cls, glow = "sh-orb-fast", "0 0 34px rgba(239,68,68,.65), 0 0 18px #ffd700"
+        brd, bar_bg = "#ffd700", "linear-gradient(90deg,#991b1b,#ef4444,#ffd700)"
+    elif lv >= 100:
+        title, next_p = f"♦️ عميد ش • المستوى {lv}", 1000000
+        pct = min(99, max(5, int((pts / 1000000) * 100)))
+        sub = "تم فتح الماسة الحمراء ♦️ • خطوة أخيرة نحو قمة المستوى 200 👑"
+        gems = "<div style='font-size:15px;margin-bottom:2px'>💎 ♦️ 💎</div>"
+        crown, ring_cls, glow = "", "sh-orb-slow", "0 0 30px rgba(239,68,68,.55)"
+        brd, bar_bg = "#f87171", "linear-gradient(90deg,#b91c1c,#f59e0b,#fde047)"
+    elif lv >= 60:
+        title, next_p = f"💎 نخبة ش • المستوى {lv}", 300000
+        pct = min(99, max(5, int((pts / 300000) * 100)))
+        sub = "تم فتح 3 ماسات 💎 • الطريق نحو الماسة الحمراء الملكية 🔥"
+        gems = "<div style='font-size:14px;margin-bottom:2px'>💎 💎 💎</div>"
+        crown, ring_cls, glow = "", "sh-orb-slow", "0 0 28px rgba(255,215,0,.6)"
+        brd, bar_bg = "#ffd700", "linear-gradient(90deg,#b88214,#ffd700,#fef08a)"
+    elif lv >= 30:
+        title, next_p = f"✨ متألق ش • المستوى {lv}", 100000
+        pct = min(99, max(5, int((pts / 100000) * 100)))
+        sub = "باقي نصف الطريق للمستوى 60 وفتح الماسة الثالثة 💎"
+        gems = "<div style='font-size:14px;margin-bottom:2px'>💎 💎</div>"
+        crown, ring_cls, glow = "", "sh-orb-still", "0 0 24px rgba(255,215,0,.45)"
+        brd, bar_bg = "#fbbf24", "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
+    elif lv >= 10:
+        title, next_p = f"⭐ نجم ش • المستوى {lv}", 30000
+        pct = min(99, max(5, int((pts / 30000) * 100)))
+        sub = "تم فتح الماسة الأولى 💎 • الطريق نحو الماسة الثانية"
+        gems = "<div style='font-size:14px;margin-bottom:2px'>💎</div>"
+        crown, ring_cls, glow = "", "sh-orb-still", "0 0 24px rgba(147,197,253,.55)"
+        brd, bar_bg = "#93c5fd", "linear-gradient(90deg,#2563eb,#60a5fa,#e0f2fe)"
+    elif lv >= 5:
+        title, next_p = f"👑 بداية ش • المستوى {lv}", 5000
+        pct = min(99, max(5, int((pts / 5000) * 100)))
+        sub = "اقتربت من المستوى 10 وفتح الماسة الأولى 💎"
+        gems, crown, ring_cls, glow = "", "", "sh-orb-still", "0 0 18px rgba(217,119,6,.4)"
+        brd, bar_bg = "#d97706", "linear-gradient(90deg,#92400e,#d97706,#fcd34d)"
+    else:
+        title, next_p = f"✨ عضو ش • المستوى {lv}", 1000
+        pct = min(99, max(5, int((pts / 1000) * 100)))
+        sub = "الانطلاقة الأولى نحو بداية ش 👑"
+        gems, crown, ring_cls, glow = "", "", "sh-orb-still", "0 0 16px rgba(203,213,225,.35)"
+        brd, bar_bg = "#cbd5e1", "linear-gradient(90deg,#64748b,#cbd5e1,#f8fafc)"
+    stars = "✦ &nbsp; ✨ &nbsp; ✦" if lv >= 60 else ""
+    dots = "".join([f"<div style='position:absolute;top:50%;left:50%;width:25px;height:25px;margin:-12.5px;border-radius:50%;background:radial-gradient(circle,#431c75,#180630);border:1.5px solid {brd};color:{brd};font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;transform:rotate({i*30}deg) translate(75px) rotate(-{i*30}deg)'>ش</div>" for i in range(12)])
+    return f"""
+    <div style='text-align:center;padding:4px 0 12px;background:transparent'>
+      {crown}
+      <div style='position:relative;width:184px;height:184px;margin:6px auto;background:transparent'>
+        <div class='{ring_cls}' style='position:absolute;inset:0'>{dots}</div>
+        <div style='position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:106px;height:106px;border-radius:50%;background:radial-gradient(circle,#34115e,#140426);border:2.5px solid {brd};display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:{glow}'>
+          <div style='font-size:9px;color:#fde047;letter-spacing:1px'>{stars}</div>
+          {gems}
+          <div style='font-size:35px;font-weight:900;color:#ffd700;line-height:1'>ش</div>
+        </div>
+      </div>
+      <div style='display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px'>
+        <div style='display:inline-block;padding:7px 18px;border-radius:12px;border:1.8px solid {brd};background:linear-gradient(180deg,rgba(255,215,0,.16),rgba(20,5,38,.9));color:#ffe875;font-weight:900;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.45)'>✦ {title} ✦</div>
+        <div style='display:inline-block;padding:7px 14px;border-radius:12px;border:1.5px solid #ffd700;background:rgba(255,215,0,.14);color:#ffd700;font-weight:900;font-size:13px'>🏆 الترتيب #{rank_pos}</div>
+      </div>
+      <div style='margin:14px 4px 4px'>
+        <div style='display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#ffe875;margin-bottom:5px'>
+          <span style='color:#cbd5e1'>عدّاد الوَهَج: {pts:,} / {next_p:,}</span>
+          <span>{pct}%</span>
+        </div>
+        <div style='width:100%;height:11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,215,0,.4);overflow:hidden;padding:1px'>
+          <div style='width:{pct}%;height:100%;border-radius:999px;background:{bar_bg};box-shadow:0 0 12px {brd}'></div>
+        </div>
+        <div style='font-size:12px;color:#e9d5ff;font-weight:800;margin-top:7px'>{sub}</div>
+      </div>
+    </div>"""
 
 @social_bp.route("/api/social/chat/<op>")
 def s_chat(op):
@@ -211,8 +304,8 @@ def s_chat(op):
         u2 = c.execute("SELECT nickname, COALESCE(level,1) FROM users WHERE pin=?", (str(op),)).fetchone()
         plv = int(u2[1]) if u2 else 1
         fav = bool(c.execute("SELECT 1 FROM sh_favs WHERE p1=? AND p2=?", (mp, str(op))).fetchone())
-        peer = {"pin": str(op), "nickname": u2[0] if u2 else f"PIN {op}", "level": plv, "medal": _medal(plv), "avatar": _get_av(c, op), "fav": fav}
-        me_i = {"pin": mp, "nickname": mn, "level": ml, "medal": _medal(ml), "avatar": _get_av(c, mp)}
+        peer = {"pin": str(op), "nickname": u2[0] if u2 else f"PIN {op}", "level": plv, "rank": _user_rank_pos(c, op, "points" if "points" in [x[1] for x in c.execute("PRAGMA table_info(users)").fetchall()] else "0"), "medal": _medal(plv), "avatar": _get_av(c, op), "fav": fav}
+        me_i = {"pin": mp, "nickname": mn, "level": ml, "rank": _user_rank_pos(c, mp, "points" if "points" in [x[1] for x in c.execute("PRAGMA table_info(users)").fetchall()] else "0"), "medal": _medal(ml), "avatar": _get_av(c, mp)}
         rows = c.execute("SELECT id,from_pin,body,COALESCE(media_url,''),COALESCE(media_type,''),COALESCE(view_once,0),created_at FROM sh_private_msgs WHERE (from_pin=? AND to_pin=?) OR (from_pin=? AND to_pin=?) ORDER BY id ASC LIMIT 80", (mp, str(op), str(op), mp)).fetchall()
         msgs = []
         for r in rows:
@@ -231,6 +324,7 @@ def s_send():
         tu = c.execute("SELECT id,pin,nickname FROM users WHERE pin=? OR nickname=?", (to, to)).fetchone()
         if not tu: return jsonify({"ok": False, "msg": "العضو غير موجود"})
         tp = str(tu[1])
+        if tp == fp: return jsonify({"ok": False, "locked": True, "msg": "👑 لا يمكنك مراسلة نفسك"})
         blk = c.execute("SELECT 1 FROM sh_blocks WHERE (p1=? AND p2=?) OR (p1=? AND p2=?)", (fp, tp, tp, fp)).fetchone()
         if blk: return jsonify({"ok": False, "locked": True, "pin": tp, "msg": "🚫 تعذّر الإرسال لوجود حظر بين الطرفين"})
         is_fr = bool(c.execute("SELECT 1 FROM sh_friends WHERE ((p1=? AND p2=?) OR (p1=? AND p2=?)) AND status='accepted'", (fp, tp, tp, fp)).fetchone())
@@ -369,15 +463,14 @@ def s_view_profile_page(qp):
             media_rows = []
         md_cnt = len([m for m in media_rows if m[1] == "image"])
         md_html = "".join(["<img src='" + m[0] + "' style='width:48%;border-radius:12px;margin:1%;border:1px solid #ffd700'>" for m in media_rows if m[1]=="image"]) or "<div style='padding:14px;color:#cbd5e1;font-size:13px'>لا توجد صور منشورة حالياً</div>"
-    if pts >= 1000000 or lv >= 100:
-        dms, rk = "💎💎💎", f"👑 قمة ش • المستوى {lv}"
-    elif pts >= 250000 or lv >= 80:
-        dms, rk = "💎💎", f"💎 نخبة ش • المستوى {lv}"
-    else:
-        dms, rk = "💎", f"⭐ متميز ش • المستوى {lv}"
+    with sqlite3.connect(DB) as c2:
+        cols2 = [x[1] for x in c2.execute("PRAGMA table_info(users)").fetchall()]
+        pcol2 = "points" if "points" in cols2 else ("wahaj" if "wahaj" in cols2 else ("balance" if "balance" in cols2 else "0"))
+        rk_pos = _user_rank_pos(c2, tp, pcol2)
+    shield_block = _royal_shield_html(lv, pts, rk_pos)
     fr_btn = "✓ صديق معتمد" if fr_st == "accepted" else ("⏳ بانتظار القبول" if fr_st == "pending" else "أضف كصديق ➕")
     av_sq = f"<img src='{av}' style='width:86px;height:86px;border-radius:18px;object-fit:cover;border:2.5px solid #ffd700;box-shadow:0 0 18px rgba(255,215,0,.35)'>" if av else "<div style='width:86px;height:86px;border-radius:18px;background:radial-gradient(circle,#3b1768,#160829);border:2.5px solid #ffd700;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#ffd700'>ش</div>"
-    dots = "".join([f"<div style='position:absolute;top:50%;left:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(circle,#52228c,#1d0738);border:1.5px solid #ffd700;color:#ffd700;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;transform:rotate({i*30}deg) translate(76px) rotate(-{i*30}deg)'>ش</div>" for i in range(12)])
+    act_btns = "<div style='padding:12px;border-radius:14px;border:1.5px solid #ffd700;background:rgba(255,215,0,.1);color:#ffe875;text-align:center;font-weight:900;font-size:14px'>👑 هذا ملفك الشخصي</div>" if (tp == mp) else f"<div style='display:flex;flex-direction:column;gap:10px;margin:6px 0'><button id='btnAdd' onclick='addFr()' style='width:100%;padding:13px;border-radius:14px;border:1.5px solid #ffd700;background:rgba(255,255,255,.05);color:#ffd700;font-weight:900;font-size:15px;cursor:pointer'>{fr_btn}</button><button onclick='location.href=\"/dashboard?chat={tp}&nk={nk}\"' style='width:100%;padding:13px;border-radius:14px;border:none;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;font-size:15px;cursor:pointer'>إرسال رسالة ✉️</button></div>"
     body_h = "<div style='margin:18px 0;padding:26px 14px;text-align:center;border:1.5px dashed rgba(255,215,0,.45);border-radius:18px;background:rgba(255,255,255,.03)'><div style='font-size:34px;margin-bottom:8px'>🔒</div><b style='color:#fca5a5;font-size:15px'>هذا الحساب محمي بخصوصية النخبة</b></div>" if locked else f"""
       <div style='text-align:right;color:#d8b4fe;font-size:13px;font-weight:900;margin:18px 0 10px'>- الخيارات</div>
       <div style='background:transparent;border-top:1px solid rgba(255,255,255,.08);text-align:right'>
@@ -390,7 +483,7 @@ def s_view_profile_page(qp):
         <div onclick='blkUser()' style='cursor:pointer;padding:15px 6px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center;color:#fca5a5'><span>🚫 حظر / فك حظر العضو</span><span>‹</span></div>
       </div>"""
     return f"""<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>{nk}</title>
-    <style>@keyframes shSpin{{0%{{transform:rotate(0deg)}}100%{{transform:rotate(360deg)}}}}@keyframes shGlow{{0%,100%{{box-shadow:0 0 10px rgba(255,215,0,.35)}}50%{{box-shadow:0 0 22px rgba(255,215,0,.85)}}}}.sh-ring{{position:relative;width:186px;height:186px;margin:14px auto;background:transparent}}.sh-orb{{position:absolute;inset:0;animation:shSpin 26s linear infinite}}.sh-rk{{display:inline-block;padding:6px 18px;border-radius:999px;border:1.5px solid #ffd700;background:rgba(255,215,0,.1);color:#ffe875;font-weight:900;font-size:13px;animation:shGlow 2.2s infinite}}</style></head>
+    <style>@keyframes shSpin{{0%{{transform:rotate(0deg)}}100%{{transform:rotate(360deg)}}}}@keyframes shGlow{{0%,100%{{box-shadow:0 0 10px rgba(255,215,0,.35)}}50%{{box-shadow:0 0 22px rgba(255,215,0,.85)}}}}.sh-ring{{position:relative;width:186px;height:186px;margin:14px auto;background:transparent}}.sh-orb-fast{{animation:shSpin 14s linear infinite}}.sh-orb-slow{{animation:shSpin 32s linear infinite}}.sh-orb-still{{}}.sh-rk{{display:inline-block;padding:6px 18px;border-radius:999px;border:1.5px solid #ffd700;background:rgba(255,215,0,.1);color:#ffe875;font-weight:900;font-size:13px;animation:shGlow 2.2s infinite}}</style></head>
     <body style='margin:0;background:linear-gradient(180deg,#1a0633,#0d031c);color:#fff;font-family:sans-serif;min-height:100vh'>
     <div style='max-width:480px;margin:0 auto;padding:14px'>
       <div style='display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid rgba(255,215,0,.18)'>
@@ -406,21 +499,7 @@ def s_view_profile_page(qp):
         </div>
         {av_sq}
       </div>
-      <div style='text-align:center;padding:6px 0 14px;background:transparent'>
-        <div class='sh-ring'>
-          <div class='sh-orb'>{dots}</div>
-
-          <div style='position:absolute;inset:24px;border-radius:50%;border:2px solid #ffd700;background:radial-gradient(circle,#361161,#150429);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 26px rgba(255,215,0,.35)'>
-            <div style='font-size:13px;margin-bottom:2px'>{dms}</div>
-            <div style='font-size:36px;font-weight:900;color:#ffd700;line-height:1'>ش</div>
-          </div>
-        </div>
-        <div class='sh-rk'>{rk}</div>
-      </div>
-      <div style='display:flex;flex-direction:column;gap:10px;margin:6px 0'>
-        <button id='btnAdd' onclick='addFr()' style='width:100%;padding:13px;border-radius:14px;border:1.5px solid #ffd700;background:rgba(255,255,255,.05);color:#ffd700;font-weight:900;font-size:15px;cursor:pointer'>{fr_btn}</button>
-        <button onclick='location.href="/dashboard?chat={tp}&nk={nk}"' style='width:100%;padding:13px;border-radius:14px;border:none;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;font-size:15px;cursor:pointer'>إرسال رسالة ✉️</button>
-      </div>{body_h}
+      {shield_block}{act_btns}{body_h}
     </div>
     <script>
       function showT(m){{var t=document.getElementById("shToast");t.innerText=m;t.style.display="block";setTimeout(function(){{t.style.display="none";}},2600);}}
@@ -449,7 +528,12 @@ def s_nashra_info(qp):
             mds = [{"url": r[0], "type": r[1]} for r in c.execute("SELECT media_url, media_type FROM sh_private_msgs WHERE from_pin=? AND media_url!='' AND COALESCE(view_once,0)=0 ORDER BY id DESC LIMIT 15", (tp,)).fetchall()]
         except Exception:
             mds = []
-    return jsonify({"ok": True, "pin": tp, "nickname": nk, "level": lv, "avatar": _get_av(c, tp), "fr_status": fr_st, "friends": frs, "media": mds, "is_me": (tp == mp)})
+    cols_n = [x[1] for x in c.execute("PRAGMA table_info(users)").fetchall()]
+    pcol_n = "points" if "points" in cols_n else ("wahaj" if "wahaj" in cols_n else ("balance" if "balance" in cols_n else "0"))
+    pts_n = c.execute(f"SELECT COALESCE({pcol_n},0) FROM users WHERE pin=?", (tp,)).fetchone()[0]
+    rk_n = _user_rank_pos(c, tp, pcol_n)
+    sh_html = _royal_shield_html(lv, pts_n, rk_n)
+    return jsonify({"ok": True, "pin": tp, "nickname": nk, "level": lv, "rank": rk_n, "shield_html": sh_html, "avatar": _get_av(c, tp), "fr_status": fr_st, "friends": frs, "media": mds, "is_me": (tp == mp)})
 
 @social_bp.route("/api/social/stories", methods=["GET", "POST"])
 def s_stories():
