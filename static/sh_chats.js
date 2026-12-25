@@ -279,18 +279,23 @@
     });
   }
   function syncMainProfileShield(){
-    if(window._mainShDone)return;
+    if(window._dashAvFixed)return;
     fetch("/api/social/my_shield").then(function(r){return r.json();}).then(function(d){
-      if(!d.ok||!d.shield_html)return;
-      document.querySelectorAll("div").forEach(function(bx){
-        var tx=bx.innerText||"";
-        if(tx.indexOf("بلغت القمة")!==-1&&tx.indexOf("محفظة وَهَج")===-1&&tx.indexOf("PIN:")===-1&&bx.offsetHeight>70&&bx.offsetHeight<260&&!bx.dataset.mainSh){
-          bx.dataset.mainSh="1";window._mainShDone=true;bx.style.background="transparent";bx.innerHTML=d.shield_html;
-        }
+      if(!d.ok)return;
+      window._dashAvFixed=true;
+      fetch("/api/social/nashra/"+encodeURIComponent(d.pin)).then(function(r){return r.json();}).then(function(nd){
+        document.querySelectorAll("img").forEach(function(im){
+          if(im.complete&&im.naturalWidth===0){
+            if(nd.ok&&nd.avatar){im.src=nd.avatar;}else{
+              var p=im.parentElement;im.style.display="none";
+              if(p&&!p.dataset.shTxt){p.dataset.shTxt="1";p.style.display="flex";p.style.alignItems="center";p.style.justifyContent="center";p.innerHTML="<b style=color:#ffd700;font-size:28px>ش</b>";}
+            }
+          }
+        });
       });
     });
   }
-  setTimeout(syncMainProfileShield,400);
+  setTimeout(syncMainProfileShield,450);setInterval(syncMainProfileShield,2000);
   setInterval(hookNashraScreen,900);
 
   setTimeout(syncShBadges,900);setInterval(syncShBadges,4000);setInterval(cleanProfileUi,1000);
