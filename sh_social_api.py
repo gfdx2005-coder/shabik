@@ -273,7 +273,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
     return f"""
     <div style='text-align:center;padding:0 0 10px;background:transparent'>
       <div style='display:flex;justify-content:center;align-items:center;background:transparent'>
-        <img src='/api/social/rank_img/{r_img[1]}?v=25' style='width:240px;height:240px;object-fit:contain;mix-blend-mode:lighten;filter:drop-shadow(0 0 18px {brd}55)'>
+        <img src='/api/social/rank_img/{r_img[1]}?v=26' style='width:240px;height:240px;object-fit:contain;mix-blend-mode:lighten;filter:drop-shadow(0 0 18px {brd}55)'>
       </div>
       <div style='margin-top:-4px'>
         <div style='display:inline-block;padding:9px 30px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 24px {brd}66,inset 0 0 12px {brd}33'>{title}</div>
@@ -1314,3 +1314,30 @@ def s_admin_ranks_page():
         }}
       </script>
     </body></html>"""
+
+
+@social_bp.route("/api/social/trim_all_ranks")
+def s_trim_all_ranks():
+    import io, base64
+    from PIL import Image
+    with sqlite3.connect(DB) as c:
+        rows = c.execute("SELECT idx, b64 FROM sh_rank_imgs").fetchall()
+        for idx, b64 in rows:
+            im = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGBA")
+            w, h = im.size
+            # قص الدرع الدائري في منتصف اللقطة بدقة عالية
+            im = im.crop((int(w*0.21), int(h*0.17), int(w*0.79), int(h*0.54)))
+            im.thumbnail((420, 420), Image.LANCZOS)
+            px = im.load()
+            sw, sh = im.size
+            bg = px[2, 2]
+            for y in range(sh):
+                for x in range(sw):
+                    r, g, b, a = px[x, y]
+                    if abs(r - bg[0]) < 24 and abs(g - bg[1]) < 24 and abs(b - bg[2]) < 24:
+                        px[x, y] = (r, g, b, 0)
+            out = io.BytesIO()
+            im.save(out, format="PNG")
+            c.execute("UPDATE sh_rank_imgs SET b64=? WHERE idx=?", (base64.b64encode(out.getvalue()).decode("ascii"), idx))
+        c.commit()
+    return jsonify({"ok": True, "trimmed": len(rows)})
