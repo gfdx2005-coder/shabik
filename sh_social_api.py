@@ -428,3 +428,44 @@ def s_view_profile_page(qp):
       function addFr(){{fetch("/api/social/friend/add",{{method:"POST",headers:{{"Content-Type":"application/json"}},body:JSON.stringify({{pin:"{tp}"}})}}).then(r=>r.json()).then(d=>{{showT(d.msg||"");if(d.ok)document.getElementById("btnAdd").innerText=d.status==="accepted"?"✓ صديق معتمد":"⏳ بانتظار القبول";}});}}
       function blkUser(){{fetch("/api/social/block",{{method:"POST",headers:{{"Content-Type":"application/json"}},body:JSON.stringify({{pin:"{tp}"}})}}).then(r=>r.json()).then(d=>{{showT(d.blocked?"🚫 تم حظر العضو":"✓ تم فك الحظر عن العضو");}});}}
     </script></body></html>"""
+
+
+@social_bp.route("/api/social/nashra/<qp>")
+def s_nashra_info(qp):
+    q = str(qp or "").strip()
+    with sqlite3.connect(DB) as c:
+        _, mp, _, _ = _me(c)
+        u = c.execute("SELECT pin,nickname,COALESCE(level,1) FROM users WHERE pin=? OR nickname=?", (q, q)).fetchone()
+        if not u: return jsonify({"ok": False})
+        tp, nk, lv = str(u[0]), u[1] or f"PIN {u[0]}", int(u[2] or 1)
+        fr_r = c.execute("SELECT status FROM sh_friends WHERE (p1=? AND p2=?) OR (p1=? AND p2=?)", (mp, tp, tp, mp)).fetchone()
+        fr_st = fr_r[0] if fr_r else "none"
+        frs = []
+        for a, b in c.execute("SELECT p1,p2 FROM sh_friends WHERE (p1=? OR p2=?) AND status='accepted'", (tp, tp)).fetchall():
+            fp2 = str(b) if str(a) == tp else str(a)
+            u2 = c.execute("SELECT nickname, COALESCE(level,1) FROM users WHERE pin=?", (fp2,)).fetchone()
+            frs.append({"pin": fp2, "nickname": u2[0] if u2 else f"PIN {fp2}", "level": int(u2[1]) if u2 else 1, "avatar": _get_av(c, fp2)})
+        try:
+            mds = [{"url": r[0], "type": r[1]} for r in c.execute("SELECT media_url, media_type FROM sh_private_msgs WHERE from_pin=? AND media_url!='' AND COALESCE(view_once,0)=0 ORDER BY id DESC LIMIT 15", (tp,)).fetchall()]
+        except Exception:
+            mds = []
+    return jsonify({"ok": True, "pin": tp, "nickname": nk, "level": lv, "avatar": _get_av(c, tp), "fr_status": fr_st, "friends": frs, "media": mds, "is_me": (tp == mp)})
+
+@social_bp.route("/api/social/stories", methods=["GET", "POST"])
+def s_stories():
+    with sqlite3.connect(DB) as c:
+        _, mp, mn, _ = _me(c)
+        c.execute("CREATE TABLE IF NOT EXISTS sh_stories (id INTEGER PRIMARY KEY AUTOINCREMENT, pin TEXT, nickname TEXT, body TEXT, created_ts REAL, time_str TEXT)")
+        now_ts = datetime.datetime.now().timestamp()
+        c.execute("DELETE FROM sh_stories WHERE ? - created_ts > 86400", (now_ts,))
+        if request.method == "POST":
+            txt = str((request.get_json(silent=True) or {}).get("body") or "").strip()[:200]
+            if not txt: return jsonify({"ok": False})
+            c.execute("INSERT INTO sh_stories (pin, nickname, body, created_ts, time_str) VALUES (?, ?, ?, ?, ?)", (mp, mn, txt, now_ts, _sa_now("%H:%M")))
+            c.commit()
+            return jsonify({"ok": True})
+        q_pin = str(request.args.get("pin") or "").strip()
+        rows = c.execute("SELECT id,pin,nickname,body,time_str FROM sh_stories WHERE pin=? ORDER BY id DESC", (q_pin,)).fetchall() if q_pin else c.execute("SELECT id,pin,nickname,body,time_str FROM sh_stories ORDER BY id DESC LIMIT 30").fetchall()
+        c.commit()
+        res = [{"id": r[0], "pin": r[1], "nickname": r[2], "body": r[3], "time": r[4], "avatar": _get_av(c, r[1])} for r in rows]
+    return jsonify({"ok": True, "stories": res, "me_pin": mp})

@@ -183,6 +183,89 @@
       });
     });
   }
+
+  window.openShFriendsModal=function(pin,list){
+    var h="<div style='padding:14px'><div style='display:flex;align-items:center;gap:8px;margin-bottom:14px'><button type=button id=shFrBack style='background:none;border:none;color:#ffd700;font-size:22px;font-weight:900'>→</button><b style='color:#ffd700;font-size:17px'>👥 الأصدقاء ("+list.length+")</b></div><div id=shFrBox></div></div>";
+    md(h);document.getElementById("shFrBack").onclick=function(){document.getElementById("shM").style.display="none";};
+    var bx=document.getElementById("shFrBox");
+    if(!list.length){bx.innerHTML="<div style='text-align:center;color:#cbd5e1;padding:24px'>لا يوجد أصدقاء معتمدون بعد</div>";return;}
+    list.forEach(function(u){var r=document.createElement("div");r.style.cssText="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border:1px solid #ffd700;border-radius:14px;padding:10px;margin-bottom:8px";r.innerHTML="<div style='display:flex;align-items:center;gap:10px'>"+avHtml(u.avatar,42)+"<div><b>"+u.nickname+"</b><div style='font-size:11px;color:#ffd700'>المستوى "+u.level+"</div></div></div><button type=button style='background:#ffd700;color:#260f00;border:none;border-radius:9px;padding:6px 11px;font-weight:900'>✉️ مراسلة</button>";r.querySelector("button").onclick=function(){openChatRoom(u.pin,u.nickname);};bx.appendChild(r);});
+  };
+  window.openShMediaModal=function(list){
+    var h="<div style='padding:14px'><div style='display:flex;align-items:center;gap:8px;margin-bottom:14px'><button type=button id=shMdBack style='background:none;border:none;color:#ffd700;font-size:22px;font-weight:900'>→</button><b style='color:#ffd700;font-size:17px'>🖼️ صور ومقاطع ("+list.length+")</b></div><div id=shMdBox style='display:grid;grid-template-columns:repeat(2,1fr);gap:8px'></div></div>";
+    md(h);document.getElementById("shMdBack").onclick=function(){document.getElementById("shM").style.display="none";};
+    var bx=document.getElementById("shMdBox");
+    if(!list.length){bx.style.display="block";bx.innerHTML="<div style='text-align:center;color:#cbd5e1;padding:24px'>لا توجد صور أو مقاطع منشورة بعد</div>";return;}
+    list.forEach(function(m){var el=document.createElement("div");el.style.cssText="border-radius:12px;overflow:hidden;border:1px solid #ffd700;cursor:pointer";el.innerHTML=m.type==="video"?"<video src='"+m.url+"#t=0.3' preload='metadata' muted style='width:100%;height:140px;object-fit:cover;display:block'></video>":"<img src='"+m.url+"' style='width:100%;height:140px;object-fit:cover;display:block'>";el.onclick=function(){openShViewer(m.url,m.type,false);};bx.appendChild(el);});
+  };
+  window.openShStories=function(pin){
+    fetch("/api/social/stories"+(pin?"?pin="+encodeURIComponent(pin):"")).then(function(r){return r.json();}).then(function(d){
+      var h="<div style='padding:14px'><div style='display:flex;align-items:center;gap:8px;margin-bottom:14px'><button type=button id=shStBack style='background:none;border:none;color:#ffd700;font-size:22px;font-weight:900'>→</button><b style='color:#ffd700;font-size:17px'>💬 الحالة (24 ساعة)</b></div><div style='display:flex;gap:7px;margin-bottom:14px'><input id=shStIn placeholder='اكتب حالتك الآن (تختفي بعد 24 ساعة)...' style='flex:1;padding:10px 12px;border-radius:12px;background:#120424;border:1.5px solid #ffd700;color:#fff;text-align:right'><button type=button id=shStAdd style='padding:10px 16px;border-radius:12px;border:none;background:#ffd700;color:#260f00;font-weight:900'>نشر</button></div><div id=shStList></div></div>";
+      md(h);document.getElementById("shStBack").onclick=function(){document.getElementById("shM").style.display="none";};
+      document.getElementById("shStAdd").onclick=function(){var v=(document.getElementById("shStIn").value||"").trim();if(!v)return;fetch("/api/social/stories",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body:v})}).then(function(){shNotify("✓ تم نشر حالتك لمدة 24 ساعة");openShStories(pin);});};
+      var bx=document.getElementById("shStList");
+      if(!d.stories||!d.stories.length){bx.innerHTML="<div style='text-align:center;color:#cbd5e1;padding:24px'>لا توجد حالات نشطة حالياً — انشر أول حالة!</div>";return;}
+      d.stories.forEach(function(st){var r=document.createElement("div");r.style.cssText="background:rgba(255,215,0,.1);border:1px solid #ffd700;border-radius:14px;padding:12px;margin-bottom:9px;text-align:right";r.innerHTML="<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px'><span style='font-size:11px;color:#ffd700'>"+st.time+"</span><div style='display:flex;align-items:center;gap:8px'><b>"+st.nickname+"</b>"+avHtml(st.avatar,30)+"</div></div><div style='font-size:14px;line-height:1.5'>"+st.body+"</div>";bx.appendChild(r);});
+    });
+  };
+  function hookNashraScreen(){
+    var pinVal="";
+    document.querySelectorAll("div,span,b").forEach(function(el){
+      if(el.children.length===0){
+        var t=(el.textContent||"").trim();
+        if(t==="رمز PIN"&&el.parentElement){
+          var m=(el.parentElement.textContent||"").match(/\d+/);
+          if(m)pinVal=m[0];
+        }
+      }
+    });
+    if(!pinVal)return;
+    if(window._lastNashraPin!==pinVal){
+      window._lastNashraPin=pinVal;
+      fetch("/api/social/nashra/"+encodeURIComponent(pinVal)).then(function(r){return r.json();}).then(function(d){
+        if(!d.ok)return;window._nashraData=d;
+        document.querySelectorAll("div,span,b").forEach(function(el){
+          if(el.children.length===0){
+            var tx=(el.textContent||"").trim();
+            if(tx==="بدون صورة"&&d.avatar){el.innerHTML="<img src='"+d.avatar+"' style='width:100%;height:100%;object-fit:cover;border-radius:14px'>";}
+            if(tx.indexOf("الأصدقاء (")===0)el.textContent="الأصدقاء ("+d.friends.length+")";
+            if(tx.indexOf("صور ومقاطع (")===0)el.textContent="صور ومقاطع ("+d.media.length+")";
+            if(tx.indexOf("أضف كصديق")===0){
+              if(d.fr_status==="accepted")el.textContent="✓ صديق معتمد";
+              else if(d.fr_status==="pending")el.textContent="⏳ بانتظار القبول";
+            }
+          }
+        });
+      });
+    }
+    document.querySelectorAll("div,button,a").forEach(function(r){
+      if(r.dataset.nhk)return;
+      var tx=(r.innerText||"").trim();
+      if(r.offsetHeight>=36&&r.offsetHeight<=85){
+        if(tx.indexOf("أضف كصديق")!==-1||tx.indexOf("بانتظار القبول")!==-1){
+          r.dataset.nhk="1";r.style.cursor="pointer";
+          r.onclick=function(e){e.stopPropagation();accShFr(pinVal);r.innerText="⏳ بانتظار القبول";};
+        }else if(tx.indexOf("إرسال رسالة")!==-1){
+          r.dataset.nhk="1";r.style.cursor="pointer";
+          r.onclick=function(e){e.stopPropagation();var nk=(window._nashraData&&window._nashraData.nickname)||("PIN "+pinVal);openChatRoom(pinVal,nk);};
+        }else if(tx.indexOf("الأصدقاء (")!==-1){
+          r.dataset.nhk="1";r.style.cursor="pointer";
+          r.onclick=function(e){e.stopPropagation();openShFriendsModal(pinVal,(window._nashraData&&window._nashraData.friends)||[]);};
+        }else if(tx.indexOf("صور ومقاطع (")!==-1){
+          r.dataset.nhk="1";r.style.cursor="pointer";
+          r.onclick=function(e){e.stopPropagation();openShMediaModal((window._nashraData&&window._nashraData.media)||[]);};
+        }else if(tx.indexOf("الحالة (24 ساعة)")!==-1){
+          r.dataset.nhk="1";r.style.cursor="pointer";
+          r.onclick=function(e){e.stopPropagation();openShStories(pinVal);};
+        }else if(tx==="القروبات"||tx.indexOf("القروبات")===0){
+          r.dataset.nhk="1";r.style.cursor="pointer";
+          r.onclick=function(e){e.stopPropagation();openChats();setTimeout(function(){setShTab("ch");},150);};
+        }
+      }
+    });
+  }
+  setInterval(hookNashraScreen,900);
+
   setTimeout(syncShBadges,900);setInterval(syncShBadges,4000);setInterval(cleanProfileUi,1000);
   setInterval(function(){
     var wr=null;document.querySelectorAll("div,button,a").forEach(function(r){var tx=r.innerText||"";if(tx.indexOf("محفظة وَهَج ش")!==-1&&tx.indexOf("ذكرياتي")===-1&&r.offsetHeight>38&&r.offsetHeight<95)wr=r;});
