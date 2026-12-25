@@ -61,7 +61,7 @@
     });
   };
   function hookPinCard(){
-    document.querySelectorAll("div,span").forEach(function(e){if(e.children.length===0&&(e.innerText||"").indexOf("1,000,000 وَهَج ش")!==-1)e.innerText="✦ بلغت القمة الإمبراطورية لـ ش (3,000,000) ✦";});
+    document.querySelectorAll("div,span").forEach(function(e){if(e.children.length===0&&(e.innerText||"").indexOf("1,000,000 وَهَج ش")!==-1)e.innerText="✦ الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش 💎 ✦";});
     document.querySelectorAll("input").forEach(function(inp){
       if(inp.dataset.shPinHook)return;
       var box=inp.closest("div");while(box&&box.parentNode&&(box.innerText||"").indexOf("إضافة صديق أو تصويت")===-1&&box!==document.body)box=box.parentNode;

@@ -4,7 +4,7 @@
     if(!m){
       m = document.createElement("div"); m.id = "pkM";
       m.style.cssText = "display:block;position:fixed;inset:0;background:rgba(10,2,22,0.92);backdrop-filter:blur(10px);z-index:99999;overflow-y:auto;padding:14px;";
-      m.innerHTML = "<div style=\"max-width:430px;margin:0 auto;background:radial-gradient(circle at 50% 0%,#3a1568,#120424);border:2px solid #ffd700;border-radius:24px;padding:16px 14px;color:#fff;\"><div style=\"text-align:center;border-bottom:1px solid rgba(255,215,0,0.3);padding-bottom:10px;margin-bottom:12px;\"><b style=\"font-size:17px;color:#ffd700;\">👑 قائمة الصدارة • نقاط القمة</b><div style=\"font-size:11px;color:#e9d5ff;margin-top:3px;\">المستوى 100 عند 3,000,000 نقطة قمة</div></div><div id=\"pkB\" style=\"display:flex;flex-direction:column;gap:8px;\"></div><button type=\"button\" onclick=\"document.getElementById('pkM').style.display='none'\" style=\"width:100%;margin-top:12px;padding:11px;border-radius:14px;border:1.5px solid #ffd700;background:rgba(255,215,0,0.15);color:#ffe875;font-weight:900;cursor:pointer;\">✕ رجوع</button></div>";
+      m.innerHTML = "<div style=\"max-width:430px;margin:0 auto;background:radial-gradient(circle at 50% 0%,#3a1568,#120424);border:2px solid #ffd700;border-radius:24px;padding:16px 14px;color:#fff;\"><div style=\"text-align:center;border-bottom:1px solid rgba(255,215,0,0.3);padding-bottom:10px;margin-bottom:12px;\"><b style=\"font-size:17px;color:#ffd700;\">👑 قائمة الصدارة • نقاط القمة</b><div style=\"font-size:11px;color:#e9d5ff;margin-top:3px;\">المستوى 200 عند 3,000,000 نقطة قمة</div></div><div id=\"pkB\" style=\"display:flex;flex-direction:column;gap:8px;\"></div><button type=\"button\" onclick=\"document.getElementById('pkM').style.display='none'\" style=\"width:100%;margin-top:12px;padding:11px;border-radius:14px;border:1.5px solid #ffd700;background:rgba(255,215,0,0.15);color:#ffe875;font-weight:900;cursor:pointer;\">✕ رجوع</button></div>";
       document.body.appendChild(m); b = document.getElementById("pkB");
     } else { m.style.display = "block"; }
     b.innerHTML = "<div style=\"text-align:center;padding:14px;color:#ffe875;\">جاري تحميل فرسان القمة... 👑</div>";
@@ -26,7 +26,7 @@
       if(e.children.length===0){
         var t=(e.innerText||"").trim();
         if(t.indexOf("المستوى ")===0 && t.indexOf("•")!==-1) e.innerText = "المستوى "+lv+" • "+rn;
-        if(t.indexOf("بلغت القمة الإمبراطورية")!==-1) e.innerText = "✦ بلغت القمة الإمبراطورية لـ ش (3,000,000) ✦";
+        if(t.indexOf("بلغت القمة الإمبراطورية")!==-1) e.innerText = "✦ الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش 💎 ✦";
       }
     });
     var wEl = document.getElementById("rpW"), pEl = document.getElementById("rpP");

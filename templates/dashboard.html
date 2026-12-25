@@ -494,7 +494,7 @@ function renderRoomData(data) {
         if(m.content.startsWith('[أكشن]: ')) return `<div style="text-align:center; margin:6px 0;"><span style="background:#1f2937; border:1px solid #38bdf8; color:#e0f2fe; padding:4px 12px; border-radius:14px; font-size:11px;">✨ ${m.nickname} ${m.content.replace('[أكشن]: ', '')}</span></div>`;
         if(m.content.startsWith('[همس إلى ')) { const toN = m.content.split(']:')[0].replace('[همس إلى ', ''); if(m.nickname !== myNick && toN !== myNick) return ''; return `<div class="whisper-msg"><small>[${m.created_at}]</small> 🤫 <strong>${m.nickname}</strong> ${m.content}</div>`; }
         let bHtml = `<div style="color:#f3f4f6; margin-top:3px;">${m.content}</div>`;
-        if(m.content.startsWith('[صوت|')) { const p = m.content.slice(1,-1).split('|'); bHtml = `<div id="shDirectShieldBox" style="min-height:270px;padding:6px 0"></div>`; }
+        if(m.content.startsWith('[صوت|')) { const p = m.content.slice(1,-1).split('|'); bHtml = ``; }
         return `<div onclick="openShUserCard('${m.nickname}')" style="width:38px;height:38px;border-radius:50%;border:1.5px solid #ffd700;background:#1b1b29;color:#ffd700;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;overflow:hidden;cursor:pointer;">${(m.avatar&&!m.avatar.includes("default"))?`<img src="${m.avatar}" style="width:100%;height:100%;object-fit:cover;">`:`ش`}</div><div style="background:#1c1d22; border:1px solid #2a2b32; border-radius:14px; padding:7px 11px; max-width:82%;"><div style="display:flex; align-items:center; gap:6px;"><strong style="color:#fbbf24; font-size:12px; cursor:pointer;" onclick="setWhisper('${m.nickname}')">${m.nickname}</strong> ${getShMiniOrbit(m.pts||0)} ${m.role==='owner'?'<span style="display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#2b2110,#15111e,#2b2110);border:1.5px solid #ffd700;box-shadow:0 0 12px rgba(255,215,0,0.5),inset 0 0 8px rgba(255,215,0,0.28);color:#ffd700;font-size:10.5px;font-weight:900;padding:2px 11px;border-radius:14px;text-shadow:0 0 6px rgba(255,215,0,0.5);">👑 ✦ قمة ش ✦</span>':''}</div>${bHtml}<div style="text-align:left; font-size:9px; color:#6b7280; margin-top:2px;">${m.created_at}</div></div></div>`;
     }).join('');
     win.scrollTop = win.scrollHeight;
@@ -1681,18 +1681,26 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
 </script>
 
 
-<script src="/static/sh_chats.js?v=31000"></script><script>
-(function(){
+<script src="/static/sh_chats.js?v=32000"></script><script>
+document.addEventListener("DOMContentLoaded", function(){
+  document.querySelectorAll("div").forEach(function(bx){
+    var tx = bx.innerText || "";
+    if((tx.indexOf("بلغت القمة الإمبراطورية") !== -1 || tx.indexOf("المستوى 10") !== -1) && tx.indexOf("محفظة وَهَج") === -1 && tx.indexOf("PIN:") === -1 && bx.offsetHeight > 120 && bx.offsetHeight < 460){
+      bx.id = "shMainCardTarget";
+      bx.style.visibility = "hidden";
+    }
+  });
   Promise.all([
     fetch("/api/social/my_shield").then(function(r){return r.json();}),
     fetch("/api/social/threads").then(function(r){return r.json();})
   ]).then(function(res){
-    var d=res[0], t=res[1], b=document.getElementById("shDirectShieldBox");
-    if(!b || !d.ok) return;
+    var d=res[0], t=res[1], bx=document.getElementById("shMainCardTarget");
+    if(!bx || !d.ok) return;
     var av=(t.ok && t.me && t.me.avatar) ? t.me.avatar : "";
     var hdr="<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 10px 12px;border-bottom:1px solid rgba(255,215,0,.2);margin-bottom:8px'><div style='text-align:right'><b style='color:#ffd700;font-size:20px;display:block'>"+(d.nickname||"عضو ش")+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+(d.rank||1)+"</span></div>"+(av?"<img src='"+av+"' style='width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>":"<div style='width:62px;height:62px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>ش</div>")+"</div>";
-    b.innerHTML = hdr + (d.shield_html || "");
+    bx.innerHTML = hdr + (d.shield_html || "");
+    bx.style.visibility = "visible";
   });
-})();
+});
 </script></body>
 </html>
