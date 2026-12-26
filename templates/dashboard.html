@@ -1664,34 +1664,46 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
 })();
 </script><script>
 (function(){
-  function fillTopProfileCard(){
-    var target = null;
-    document.querySelectorAll("div").forEach(function(bx){
-      if(bx.dataset.shBox) return;
-      var tx = (bx.innerText || "").trim();
-      if(tx === "ش" && bx.offsetWidth > 220 && bx.offsetHeight >= 45 && bx.offsetHeight <= 240){
-        target = bx;
-      }
-    });
-    if(!target) return;
-    target.dataset.shBox = "1";
-    Promise.all([
+  var cachedPayload = null;
+  function getPayload(){
+    if(cachedPayload) return Promise.resolve(cachedPayload);
+    return Promise.all([
       fetch("/api/social/my_shield").then(function(r){return r.json();}),
       fetch("/api/social/threads").then(function(r){return r.json();})
     ]).then(function(res){
       var d=res[0], t=res[1];
-      if(!d.ok || !d.shield_html) return;
+      if(!d.ok || !d.shield_html) return null;
       var av=(t.ok && t.me && t.me.avatar) ? t.me.avatar : "";
-      var hdr="<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 10px 12px;border-bottom:1px solid rgba(255,215,0,.2);margin-bottom:8px;width:100%;box-sizing:border-box'><div style='text-align:right'><b style='color:#ffd700;font-size:20px;display:block'>"+(d.nickname||"عضو ش")+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+(d.rank||1)+"</span></div>"+(av?"<img src='"+av+"' style='width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>":"<div style='width:62px;height:62px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>ش</div>")+"</div>";
-      target.style.height = "auto";
-      target.style.minHeight = "auto";
-      target.style.display = "block";
-      target.style.padding = "10px";
-      target.innerHTML = hdr + d.shield_html;
+      var hdr="<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 10px 12px;border-bottom:1px solid rgba(255,215,0,.25);margin-bottom:10px;width:100%;box-sizing:border-box'><div style='text-align:right'><b style='color:#ffd700;font-size:20px;display:block'>"+(d.nickname||"عضو ش")+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+(d.rank||1)+"</span></div>"+(av?"<img src='"+av+"' style='width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>":"<div style='width:62px;height:62px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>ش</div>")+"</div>";
+      cachedPayload = hdr + d.shield_html;
+      return cachedPayload;
     });
   }
-  setTimeout(fillTopProfileCard, 120);
-  setInterval(fillTopProfileCard, 700);
+  function injectIntoTopCard(){
+    var target = null;
+    // البحث عن البطاقة المستطيلة ذات الإطار الذهبي الواقعة فوق زر "إرسال رسالة" مباشرة
+    document.querySelectorAll("button").forEach(function(btn){
+      if((btn.innerText||"").indexOf("إرسال رسالة") !== -1){
+        var row = btn.parentElement;
+        if(row && row.previousElementSibling && row.previousElementSibling.tagName === "DIV"){
+          target = row.previousElementSibling;
+        }
+      }
+    });
+    if(!target || target.dataset.shFilled) return;
+    getPayload().then(function(html){
+      if(html && target && !target.dataset.shFilled){
+        target.dataset.shFilled = "1";
+        target.style.height = "auto";
+        target.style.minHeight = "auto";
+        target.style.display = "block";
+        target.style.padding = "12px";
+        target.innerHTML = html;
+      }
+    });
+  }
+  setTimeout(injectIntoTopCard, 100);
+  setInterval(injectIntoTopCard, 500);
 })();
 </script></body>
 </html>
