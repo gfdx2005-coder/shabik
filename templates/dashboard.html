@@ -1644,5 +1644,23 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
 
 
 
-<script src="/static/sh_chats.js?v=40000"></script></body>
+<script src="/static/sh_chats.js?v=40000"></script><script>
+(function(){
+  function cleanLast(){
+    document.querySelectorAll("div").forEach(function(bx){
+      var tx = bx.innerText || "";
+      if((tx.indexOf("بلغت القمة الإمبراطورية") !== -1 || tx.indexOf("المستوى 10 • قمة ش") !== -1) && tx.indexOf("PIN:") === -1 && tx.indexOf("محفظة") === -1 && bx.offsetHeight > 60 && bx.offsetHeight < 340){
+        bx.remove();
+      }
+    });
+    document.querySelectorAll("img").forEach(function(im){
+      if(im.complete && im.naturalWidth === 0){
+        var p = im.parentElement; im.style.display = "none";
+        if(p && !p.dataset.ok){ p.dataset.ok="1"; p.style.display="flex"; p.style.alignItems="center"; p.style.justifyContent="center"; p.innerHTML="<b style=color:#ffd700;font-size:28px>ش</b>"; }
+      }
+    });
+  }
+  setTimeout(cleanLast, 100); setInterval(cleanLast, 700);
+})();
+</script></body>
 </html>

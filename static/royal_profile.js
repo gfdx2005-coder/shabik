@@ -26,7 +26,7 @@
       if(e.children.length===0){
         var t=(e.innerText||"").trim();
         if(t.indexOf("المستوى ")===0 && t.indexOf("•")!==-1) e.innerText = "المستوى "+lv+" • "+rn;
-        if(t.indexOf("بلغت القمة الإمبراطورية")!==-1) e.innerText = "✦ الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش 💎 ✦";
+
       }
     });
     var wEl = document.getElementById("rpW"), pEl = document.getElementById("rpP");
