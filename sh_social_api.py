@@ -1256,43 +1256,61 @@ def s_admin_ranks_page():
         ("6", "الرتبة 6: عميد ش — الياقوتة الحمراء (المستوى 100 - 199)"),
         ("7", "الرتبة 7: قمة ش — التاج الملكي 200 (3,000,000)"),
     ]
-    cards = "".join([f"""<div style='background:rgba(255,255,255,.06);border:1.5px solid #ffd700;border-radius:16px;padding:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px'><div style='text-align:right'><b style='color:#ffe875;font-size:14px;display:block;margin-bottom:8px'>{lb}</b><label style='display:inline-block;padding:8px 16px;border-radius:10px;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;font-size:13px;cursor:pointer'>📷 اختر الصورة<input type='file' accept='image/*' onchange='upRank("{i}", this)' style='display:none'></label><div id='st_{i}' style='font-size:11px;color:#4ade80;margin-top:6px'></div></div><img id='pv_{i}' src='/api/social/rank_img/{i}?t=1' style='width:84px;height:84px;object-fit:contain;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(255,215,0,.35)'></div>""" for i, lb in items])
+    cards = "".join([f"""<div style='background:rgba(255,255,255,.06);border:1.5px solid #ffd700;border-radius:16px;padding:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px'><div style='text-align:right'><b style='color:#ffe875;font-size:14px;display:block;margin-bottom:8px'>{lb}</b><label style='display:inline-block;padding:8px 16px;border-radius:10px;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;font-size:13px;cursor:pointer'>📷 اختر الصورة<input type='file' accept='image/*' onchange='upRank("{i}", this)' style='display:none'></label><div id='st_{i}' style='font-size:11px;color:#4ade80;margin-top:6px'></div></div><img id='pv_{i}' src='/api/social/rank_img/{i}?t=2' style='width:92px;height:92px;object-fit:contain;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,215,0,.35)'></div>""" for i, lb in items])
     return f"""<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>إدارة صور الدروع السبعة</title></head>
     <body style='margin:0;background:linear-gradient(180deg,#1a0633,#0b0217);color:#fff;font-family:sans-serif;padding:16px'>
       <div style='max-width:480px;margin:0 auto'>
-        <div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:16px'>
+        <div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:12px'>
           <b style='color:#ffd700;font-size:18px'>👑 صور الدروع السبعة</b>
           <button onclick='location.href="/dashboard"' style='padding:7px 14px;border-radius:10px;border:1px solid #ffd700;background:none;color:#ffd700;font-weight:900'>رجوع للمنصة</button>
         </div>
+        <button onclick='cropAllExisting()' id='cropAllBtn' style='width:100%;padding:12px;margin-bottom:14px;border-radius:12px;border:2px solid #ffd700;background:linear-gradient(90deg,#991b1b,#dc2626,#991b1b);color:#ffe875;font-weight:900;font-size:14px;cursor:pointer'>✂️ قص الدرع الفاخر فقط من جميع الصور المرفوعة الآن</button>
         {cards}
       </div>
       <script>
+        function sendCropped(idx, img){{
+          var st=document.getElementById("st_"+idx);
+          var cv=document.createElement("canvas");
+          cv.width=380;cv.height=380;
+          var ctx=cv.getContext("2d");
+          var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+          if(h>w*1.3){{
+            ctx.drawImage(img, w*0.26, h*0.18, w*0.48, h*0.24, 0, 0, 380, 380);
+          }}else if(w>h*1.3){{
+            ctx.drawImage(img, w*0.14, h*0.05, w*0.72, h*0.90, 0, 0, 380, 380);
+          }}else{{
+            ctx.drawImage(img, 0, 0, w, h, 0, 0, 380, 380);
+          }}
+          var idata=ctx.getImageData(0,0,380,380),d=idata.data;
+          var br=d[0],bg=d[1],bb=d[2];
+          for(var k=0;k<d.length;k+=4){{
+            if(Math.abs(d[k]-br)<30&&Math.abs(d[k+1]-bg)<30&&Math.abs(d[k+2]-bb)<30){{d[k+3]=0;}}
+          }}
+          ctx.putImageData(idata,0,0);
+          cv.toBlob(function(blob){{
+            var fd=new FormData();fd.append("idx",idx);fd.append("file",blob,"r"+idx+".png");
+            fetch("/api/social/upload_rank_img",{{method:"POST",body:fd}}).then(r=>r.json()).then(res=>{{
+              if(res.ok){{st.innerText="✓ تم قص الدرع وحفظه بنجاح!";document.getElementById("pv_"+idx).src="/api/social/rank_img/"+idx+"?t="+Date.now();}}
+            }});
+          }},"image/png");
+        }}
         function upRank(idx,inp){{
           if(!inp.files||!inp.files[0])return;
-          var st=document.getElementById("st_"+idx);
-          st.innerText="⏳ جاري القص والحفظ...";
+          document.getElementById("st_"+idx).innerText="⏳ جاري القص والحفظ...";
           var img=new Image();
-          img.onload=function(){{
-            var cv=document.createElement("canvas");
-            cv.width=360;cv.height=360;
-            var ctx=cv.getContext("2d");
-            var w=img.width,h=img.height;
-            if(h>w*1.35){{ctx.drawImage(img,w*0.20,h*0.16,w*0.60,h*0.38,0,0,360,360);}}
-            else{{ctx.drawImage(img,0,0,w,h,0,0,360,360);}}
-            var idata=ctx.getImageData(0,0,360,360),d=idata.data;
-            var br=d[0],bg=d[1],bb=d[2];
-            for(var k=0;k<d.length;k+=4){{
-              if(Math.abs(d[k]-br)<28&&Math.abs(d[k+1]-bg)<28&&Math.abs(d[k+2]-bb)<28){{d[k+3]=0;}}
-            }}
-            ctx.putImageData(idata,0,0);
-            cv.toBlob(function(blob){{
-              var fd=new FormData();fd.append("idx",idx);fd.append("file",blob,"r"+idx+".png");
-              fetch("/api/social/upload_rank_img",{{method:"POST",body:fd}}).then(r=>r.json()).then(res=>{{
-                if(res.ok){{st.innerText="✓ تم الحفظ بنجاح!";document.getElementById("pv_"+idx).src="/api/social/rank_img/"+idx+"?t="+Date.now();}}
-              }});
-            }},"image/png");
-          }};
+          img.onload=function(){{ sendCropped(idx, img); }};
           img.src=URL.createObjectURL(inp.files[0]);
+        }}
+        function cropAllExisting(){{
+          var btn=document.getElementById("cropAllBtn");
+          btn.innerText="⏳ جاري قص جميع الدروع السبعة بدقة...";
+          ["1","2","3","4","5","6","7"].forEach(function(idx){{
+            var im=new Image();
+            im.crossOrigin="anonymous";
+            im.onload=function(){{ sendCropped(idx, im); }};
+            im.src="/api/social/rank_img/"+idx+"?raw="+Date.now();
+          }});
+          setTimeout(function(){{ btn.innerText="✓ تم قص جميع الدروع السبعة بنجاح!"; }}, 2500);
         }}
       </script>
     </body></html>"""
