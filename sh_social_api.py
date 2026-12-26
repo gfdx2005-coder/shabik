@@ -199,15 +199,9 @@ def s_threads():
 def _sa_now(fmt="%H:%M"):
     return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=3)).strftime(fmt)
 
-def _medal(lv):
-    lv = int(lv or 1)
-    if lv >= 200: return "👑 قمة ش"
-    if lv >= 100: return "♦️ عميد ش"
-    if lv >= 60: return "💎 نخبة ش"
-    if lv >= 30: return "✨ متألق ش"
-    if lv >= 10: return "⭐ نجم ش"
-    if lv >= 5: return "👑 بداية ش"
-    return "✨ عضو ش"
+def _medal(*a, **kw):
+    return ""
+
 
 def _user_rank_pos(c, pin, pts_col=""):
     try:
@@ -237,15 +231,9 @@ def _royal_shield_html(lv, pts, rank_pos=1):
     return ""
 
 
-def _medal(lv):
-    lv = int(lv or 1)
-    if lv >= 200: return "👑 قمة ش"
-    if lv >= 100: return "♦️ عميد ش"
-    if lv >= 60: return "💎 نخبة ش"
-    if lv >= 30: return "✨ متألق ش"
-    if lv >= 10: return "⭐ نجم ش"
-    if lv >= 5: return "👑 بداية ش"
-    return "✨ عضو ش"
+def _medal(*a, **kw):
+    return ""
+
 
 def _user_rank_pos(c, pin, pts_col=""):
     try:
@@ -276,15 +264,9 @@ def _royal_shield_html(lv, pts, rank_pos=1):
     return ""
 
 
-def _medal(lv):
-    lv = int(lv or 1)
-    if lv >= 200: return "👑 قمة ش"
-    if lv >= 100: return "♦️ عميد ش"
-    if lv >= 60: return "💎 نخبة ش"
-    if lv >= 30: return "✨ متألق ش"
-    if lv >= 10: return "⭐ نجم ش"
-    if lv >= 5: return "👑 بداية ش"
-    return "✨ عضو ش"
+def _medal(*a, **kw):
+    return ""
+
 
 def _user_rank_pos(c, pin, pts_col=""):
     try:
@@ -326,15 +308,9 @@ def _royal_shield_html(lv, pts, rank_pos=1):
     return ""
 
 
-def _medal(lv):
-    lv = int(lv or 1)
-    if lv >= 200: return "👑 قمة ش"
-    if lv >= 100: return "♦️ عميد ش"
-    if lv >= 60: return "💎 نخبة ش"
-    if lv >= 30: return "✨ متألق ش"
-    if lv >= 10: return "⭐ نجم ش"
-    if lv >= 5: return "👑 بداية ش"
-    return "✨ عضو ش"
+def _medal(*a, **kw):
+    return ""
+
 
 def _user_rank_pos(c, pin, pts_col=""):
     try:
@@ -545,15 +521,9 @@ def _build_svg_shield(tier):
     </svg>"""
 
 
-def _medal(lv):
-    lv = int(lv or 1)
-    if lv >= 200: return "👑 قمة ش"
-    if lv >= 100: return "♦️ عميد ش"
-    if lv >= 60: return "💎 نخبة ش"
-    if lv >= 30: return "✨ متألق ش"
-    if lv >= 10: return "⭐ نجم ش"
-    if lv >= 5: return "👑 بداية ش"
-    return "✨ عضو ش"
+def _medal(*a, **kw):
+    return ""
+
 
 def _user_rank_pos(c, pin, pts_col=""):
     try:
@@ -660,15 +630,9 @@ def _build_svg_shield(tier):
     </svg>"""
 
 
-def _medal(lv):
-    lv = int(lv or 1)
-    if lv >= 200: return "👑 قمة ش"
-    if lv >= 100: return "♦️ عميد ش"
-    if lv >= 60: return "💎 نخبة ش"
-    if lv >= 30: return "✨ متألق ش"
-    if lv >= 10: return "⭐ نجم ش"
-    if lv >= 5: return "👑 بداية ش"
-    return "✨ عضو ش"
+def _medal(*a, **kw):
+    return ""
+
 
 def _user_rank_pos(c, pin, pts_col=""):
     try:
@@ -696,15 +660,9 @@ def _calc_level(lv, pts):
     return max(1, lv)
 
 
-def _medal(lv):
-    lv = int(lv or 1)
-    if lv >= 200: return "👑 قمة ش"
-    if lv >= 100: return "♦️ عميد ش"
-    if lv >= 60: return "💎 نخبة ش"
-    if lv >= 30: return "✨ متألق ش"
-    if lv >= 10: return "⭐ نجم ش"
-    if lv >= 5: return "👑 بداية ش"
-    return "✨ عضو ش"
+def _medal(*a, **kw):
+    return ""
+
 
 def _user_rank_pos(c, pin, pts_col=""):
     try:
@@ -726,15 +684,9 @@ def _calc_level(lv, pts):
     return max(1, lv)
 
 
-def _medal(lv):
-    lv = int(lv or 1)
-    if lv >= 200: return "👑 قمة ش"
-    if lv >= 100: return "♦️ عميد ش"
-    if lv >= 60: return "💎 نخبة ش"
-    if lv >= 30: return "✨ متألق ش"
-    if lv >= 10: return "⭐ نجم ش"
-    if lv >= 5: return "👑 بداية ش"
-    return "✨ عضو ش"
+def _medal(*a, **kw):
+    return ""
+
 
 def _user_rank_pos(c, pin, pts_col=""):
     try:
