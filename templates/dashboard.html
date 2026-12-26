@@ -1663,24 +1663,35 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
   setTimeout(cleanLast, 100); setInterval(cleanLast, 700);
 })();
 </script><script>
-window.addEventListener("load", function(){
-  Promise.all([
-    fetch("/api/social/my_shield").then(function(r){return r.json();}),
-    fetch("/api/social/threads").then(function(r){return r.json();})
-  ]).then(function(res){
-    var d=res[0], t=res[1];
-    if(!d.ok || !d.shield_html) return;
-    var av=(t.ok && t.me && t.me.avatar) ? t.me.avatar : "";
-    var hdr="<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 10px 12px;border-bottom:1px solid rgba(255,215,0,.2);margin-bottom:8px'><div style='text-align:right'><b style='color:#ffd700;font-size:20px;display:block'>"+(d.nickname||"عضو ش")+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+(d.rank||1)+"</span></div>"+(av?"<img src='"+av+"' style='width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>":"<div style='width:62px;height:62px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>ش</div>")+"</div>";
+(function(){
+  function fillTopProfileCard(){
+    var target = null;
     document.querySelectorAll("div").forEach(function(bx){
-      var tx=bx.innerText||"";
-      if(tx.trim()==="ش" && bx.offsetHeight>80 && bx.offsetHeight<220 && !bx.dataset.shBox){
-        bx.dataset.shBox="1";
-        bx.style.height="auto";
-        bx.innerHTML = hdr + d.shield_html;
+      if(bx.dataset.shBox) return;
+      var tx = (bx.innerText || "").trim();
+      if(tx === "ش" && bx.offsetWidth > 220 && bx.offsetHeight >= 45 && bx.offsetHeight <= 240){
+        target = bx;
       }
     });
-  });
-});
+    if(!target) return;
+    target.dataset.shBox = "1";
+    Promise.all([
+      fetch("/api/social/my_shield").then(function(r){return r.json();}),
+      fetch("/api/social/threads").then(function(r){return r.json();})
+    ]).then(function(res){
+      var d=res[0], t=res[1];
+      if(!d.ok || !d.shield_html) return;
+      var av=(t.ok && t.me && t.me.avatar) ? t.me.avatar : "";
+      var hdr="<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 10px 12px;border-bottom:1px solid rgba(255,215,0,.2);margin-bottom:8px;width:100%;box-sizing:border-box'><div style='text-align:right'><b style='color:#ffd700;font-size:20px;display:block'>"+(d.nickname||"عضو ش")+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+(d.rank||1)+"</span></div>"+(av?"<img src='"+av+"' style='width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>":"<div style='width:62px;height:62px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>ش</div>")+"</div>";
+      target.style.height = "auto";
+      target.style.minHeight = "auto";
+      target.style.display = "block";
+      target.style.padding = "10px";
+      target.innerHTML = hdr + d.shield_html;
+    });
+  }
+  setTimeout(fillTopProfileCard, 120);
+  setInterval(fillTopProfileCard, 700);
+})();
 </script></body>
 </html>
