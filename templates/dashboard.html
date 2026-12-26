@@ -1681,29 +1681,43 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
 </script>
 
 
-<script src="/static/sh_chats.js?v=33000"></script><script>
+<script src="/static/sh_chats.js?v=34000"></script><script>
 (function(){
-  function loadMainCard(){
-    var target=null;
-    document.querySelectorAll("div").forEach(function(bx){
-      var tx=bx.innerText||"";
-      if((tx.indexOf("القمة الملكية")!==-1||tx.indexOf("بلغت القمة")!==-1||tx.indexOf("قمة ش")!==-1)&&tx.indexOf("محفظة وَهَج")===-1&&tx.indexOf("PIN:")===-1&&bx.offsetHeight>120&&bx.offsetHeight<460){
-        target=bx;
-      }
-    });
-    if(!target) return;
-    Promise.all([
+  var cacheHtml = null;
+  function fetchShieldData(){
+    if(cacheHtml) return Promise.resolve(cacheHtml);
+    return Promise.all([
       fetch("/api/social/my_shield").then(function(r){return r.json();}),
       fetch("/api/social/threads").then(function(r){return r.json();})
     ]).then(function(res){
       var d=res[0], t=res[1];
-      if(!d.ok || !d.shield_html) return;
+      if(!d.ok || !d.shield_html) return null;
       var av=(t.ok && t.me && t.me.avatar) ? t.me.avatar : "";
       var hdr="<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 10px 12px;border-bottom:1px solid rgba(255,215,0,.2);margin-bottom:8px'><div style='text-align:right'><b style='color:#ffd700;font-size:20px;display:block'>"+(d.nickname||"عضو ش")+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+(d.rank||1)+"</span></div>"+(av?"<img src='"+av+"' style='width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>":"<div style='width:62px;height:62px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>ش</div>")+"</div>";
-      target.innerHTML = hdr + d.shield_html;
+      cacheHtml = hdr + d.shield_html;
+      return cacheHtml;
     });
   }
-  if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",loadMainCard);}else{loadMainCard();}
+  function tryReplace(){
+    var target=null;
+    document.querySelectorAll("div").forEach(function(bx){
+      if(bx.dataset.shReplaced) return;
+      var tx=bx.innerText||"";
+      if((tx.indexOf("بلغت القمة الإمبراطورية")!==-1 || tx.indexOf("المستوى 10")!==-1) && tx.indexOf("محفظة وَهَج")===-1 && tx.indexOf("PIN:")===-1 && bx.offsetHeight>130 && bx.offsetHeight<470){
+        target=bx;
+      }
+    });
+    if(!target) return;
+    fetchShieldData().then(function(html){
+      if(html && target && !target.dataset.shReplaced){
+        target.dataset.shReplaced="1";
+        target.innerHTML=html;
+      }
+    });
+  }
+  var obs = new MutationObserver(tryReplace);
+  obs.observe(document.documentElement, {childList:true, subtree:true, characterData:true});
+  setInterval(tryReplace, 500);
 })();
 </script></body>
 </html>
