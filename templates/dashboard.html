@@ -1681,43 +1681,33 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
 </script>
 
 
-<script src="/static/sh_chats.js?v=35000"></script><script>
+<script src="/static/sh_chats.js?v=36000"></script><script>
 (function(){
-  var cacheHtml = null;
-  function fetchShieldData(){
-    if(cacheHtml) return Promise.resolve(cacheHtml);
-    return Promise.all([
+  function injectHost(){
+    var host = document.getElementById("shMainRankHost");
+    if(!host){
+      document.querySelectorAll("div").forEach(function(bx){
+        var tx = bx.innerText || "";
+        if((tx.indexOf("بلغت القمة الإمبراطورية") !== -1 || tx.indexOf("المستوى 10") !== -1) && tx.indexOf("محفظة وَهَج") === -1 && tx.indexOf("PIN:") === -1 && bx.offsetHeight > 130 && bx.offsetHeight < 470){
+          host = bx;
+        }
+      });
+    }
+    if(!host || host.dataset.done) return;
+    Promise.all([
       fetch("/api/social/my_shield").then(function(r){return r.json();}),
       fetch("/api/social/threads").then(function(r){return r.json();})
     ]).then(function(res){
       var d=res[0], t=res[1];
-      if(!d.ok || !d.shield_html) return null;
+      if(!d.ok || !d.shield_html) return;
+      host.dataset.done = "1";
       var av=(t.ok && t.me && t.me.avatar) ? t.me.avatar : "";
-      var hdr="<div id="shCleanRankCard" style="min-height:260px;padding:6px 0"></div>";
-      cacheHtml = hdr + d.shield_html;
-      return cacheHtml;
+      var hdr="<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 10px 12px;border-bottom:1px solid rgba(255,215,0,.2);margin-bottom:8px'><div style='text-align:right'><b style='color:#ffd700;font-size:20px;display:block'>"+(d.nickname||"عضو ش")+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+(d.rank||1)+"</span></div>"+(av?"<img src='"+av+"' style='width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>":"<div style='width:62px;height:62px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>ش</div>")+"</div>";
+      host.innerHTML = hdr + d.shield_html;
     });
   }
-  function tryReplace(){
-    var target=null;
-    document.querySelectorAll("div").forEach(function(bx){
-      if(bx.dataset.shReplaced) return;
-      var tx=bx.innerText||"";
-
-        target=document.getElementById('shCleanRankCard')||bx;
-      }
-    });
-    if(!target) return;
-    fetchShieldData().then(function(html){
-      if(html && target && !target.dataset.shReplaced){
-        target.dataset.shReplaced="1";
-        target.innerHTML=html;
-      }
-    });
-  }
-  var obs = new MutationObserver(tryReplace);
-  obs.observe(document.documentElement, {childList:true, subtree:true, characterData:true});
-  setInterval(tryReplace, 500);
+  setTimeout(injectHost, 150);
+  setInterval(injectHost, 800);
 })();
 </script></body>
 </html>
