@@ -1681,7 +1681,7 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
 </script>
 
 
-<script src="/static/sh_chats.js?v=34000"></script><script>
+<script src="/static/sh_chats.js?v=35000"></script><script>
 (function(){
   var cacheHtml = null;
   function fetchShieldData(){
@@ -1693,7 +1693,7 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
       var d=res[0], t=res[1];
       if(!d.ok || !d.shield_html) return null;
       var av=(t.ok && t.me && t.me.avatar) ? t.me.avatar : "";
-      var hdr="<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 10px 12px;border-bottom:1px solid rgba(255,215,0,.2);margin-bottom:8px'><div style='text-align:right'><b style='color:#ffd700;font-size:20px;display:block'>"+(d.nickname||"عضو ش")+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+(d.rank||1)+"</span></div>"+(av?"<img src='"+av+"' style='width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>":"<div style='width:62px;height:62px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>ش</div>")+"</div>";
+      var hdr="<div id="shCleanRankCard" style="min-height:260px;padding:6px 0"></div>";
       cacheHtml = hdr + d.shield_html;
       return cacheHtml;
     });
@@ -1703,8 +1703,8 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
     document.querySelectorAll("div").forEach(function(bx){
       if(bx.dataset.shReplaced) return;
       var tx=bx.innerText||"";
-      if((tx.indexOf("بلغت القمة الإمبراطورية")!==-1 || tx.indexOf("المستوى 10")!==-1) && tx.indexOf("محفظة وَهَج")===-1 && tx.indexOf("PIN:")===-1 && bx.offsetHeight>130 && bx.offsetHeight<470){
-        target=bx;
+
+        target=document.getElementById('shCleanRankCard')||bx;
       }
     });
     if(!target) return;
