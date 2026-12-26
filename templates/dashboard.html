@@ -84,18 +84,16 @@ function toggleLikePost(pid, el) {
 <script>
 (function(){
   function stripChatOldBadges(){
-    document.querySelectorAll("span, div, svg").forEach(function(el){
-      var tx = (el.textContent || "").trim();
-      if((tx === "✦ 👑 قمة ش ✦" || tx === "✦ قمة ش ✦" || tx.indexOf("✦ 👑") === 0) && el.offsetWidth < 220){
+    document.querySelectorAll("span, div").forEach(function(el){
+      var tx = (el.textContent || "").replace(/\s+/g," ").trim();
+      if(tx.indexOf("✦") !== -1 && tx.indexOf("قمة ش") !== -1 && tx.length < 30 && el.offsetWidth < 240){
         if(el.previousElementSibling) el.previousElementSibling.style.display = "none";
-        if(el.nextElementSibling && el.nextElementSibling.tagName === "SVG") el.nextElementSibling.style.display = "none";
+        if(el.nextElementSibling) el.nextElementSibling.style.display = "none";
         el.style.display = "none";
       }
     });
   }
-  var obs = new MutationObserver(stripChatOldBadges);
-  obs.observe(document.documentElement, {childList: true, subtree: true});
-  setInterval(stripChatOldBadges, 400);
+  setInterval(stripChatOldBadges, 250);
 })();
 </script></head>
 <body>
