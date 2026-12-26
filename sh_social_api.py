@@ -1278,3 +1278,89 @@ def s_trim_all_ranks():
             c.execute("UPDATE sh_rank_imgs SET b64=? WHERE idx=?", (base64.b64encode(out.getvalue()).decode("ascii"), idx))
         c.commit()
     return jsonify({"ok": True, "trimmed": len(rows)})
+
+@social_bp.route("/api/social/upload_rank_img", methods=["POST"])
+def s_upload_rank_img():
+    import base64
+    idx = str(request.form.get("idx") or "").strip()
+    f = request.files.get("file")
+    if idx not in ("1","2","3","4","5","6","7") or not f:
+        return jsonify({"ok": False})
+    raw = f.read()
+    os.makedirs("static/ranks", exist_ok=True)
+    open(f"static/ranks/r{idx}.png", "wb").write(raw)
+    b64 = base64.b64encode(raw).decode("ascii")
+    with sqlite3.connect(DB) as c:
+        c.execute("CREATE TABLE IF NOT EXISTS sh_rank_imgs (idx TEXT PRIMARY KEY, b64 TEXT)")
+        c.execute("INSERT OR REPLACE INTO sh_rank_imgs (idx, b64) VALUES (?, ?)", (idx, b64))
+        c.commit()
+    return jsonify({"ok": True})
+
+@social_bp.route("/api/social/rank_img/<idx>")
+def s_get_rank_img(idx):
+    import base64
+    from flask import Response
+    idx = str(idx or "").strip()
+    if idx not in ("1","2","3","4","5","6","7"):
+        return "", 404
+    with sqlite3.connect(DB) as c:
+        c.execute("CREATE TABLE IF NOT EXISTS sh_rank_imgs (idx TEXT PRIMARY KEY, b64 TEXT)")
+        row = c.execute("SELECT b64 FROM sh_rank_imgs WHERE idx=?", (idx,)).fetchone()
+        if row and row[0]:
+            return Response(base64.b64decode(row[0]), mimetype="image/png", headers={"Cache-Control": "no-cache"})
+    fp = f"static/ranks/r{idx}.png"
+    if os.path.exists(fp):
+        return Response(open(fp, "rb").read(), mimetype="image/png", headers={"Cache-Control": "no-cache"})
+    return "", 404
+
+@social_bp.route("/admin_ranks")
+def s_admin_ranks_page():
+    items = [
+        ("1", "الرتبة 1: عضو ش (المستوى 1 - 4)"),
+        ("2", "الرتبة 2: بداية ش (المستوى 5 - 9)"),
+        ("3", "الرتبة 3: نجم ش — ماسة واحدة (المستوى 10 - 29)"),
+        ("4", "الرتبة 4: متألق ش — ماستان (المستوى 30 - 59)"),
+        ("5", "الرتبة 5: نخبة ش — 3 ماسات (المستوى 60 - 99)"),
+        ("6", "الرتبة 6: عميد ش — الياقوتة الحمراء (المستوى 100 - 199)"),
+        ("7", "الرتبة 7: قمة ش — التاج الملكي 200 (3,000,000)"),
+    ]
+    cards = "".join([f"""<div style='background:rgba(255,255,255,.06);border:1.5px solid #ffd700;border-radius:16px;padding:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px'><div style='text-align:right'><b style='color:#ffe875;font-size:14px;display:block;margin-bottom:8px'>{lb}</b><label style='display:inline-block;padding:8px 16px;border-radius:10px;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;font-size:13px;cursor:pointer'>📷 اختر الصورة<input type='file' accept='image/*' onchange='upRank("{i}", this)' style='display:none'></label><div id='st_{i}' style='font-size:11px;color:#4ade80;margin-top:6px'></div></div><img id='pv_{i}' src='/api/social/rank_img/{i}?t=1' style='width:84px;height:84px;object-fit:contain;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(255,215,0,.35)'></div>""" for i, lb in items])
+    return f"""<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>إدارة صور الدروع السبعة</title></head>
+    <body style='margin:0;background:linear-gradient(180deg,#1a0633,#0b0217);color:#fff;font-family:sans-serif;padding:16px'>
+      <div style='max-width:480px;margin:0 auto'>
+        <div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:16px'>
+          <b style='color:#ffd700;font-size:18px'>👑 صور الدروع السبعة</b>
+          <button onclick='location.href="/dashboard"' style='padding:7px 14px;border-radius:10px;border:1px solid #ffd700;background:none;color:#ffd700;font-weight:900'>رجوع للمنصة</button>
+        </div>
+        {cards}
+      </div>
+      <script>
+        function upRank(idx,inp){{
+          if(!inp.files||!inp.files[0])return;
+          var st=document.getElementById("st_"+idx);
+          st.innerText="⏳ جاري القص والحفظ...";
+          var img=new Image();
+          img.onload=function(){{
+            var cv=document.createElement("canvas");
+            cv.width=360;cv.height=360;
+            var ctx=cv.getContext("2d");
+            var w=img.width,h=img.height;
+            if(h>w*1.35){{ctx.drawImage(img,w*0.20,h*0.16,w*0.60,h*0.38,0,0,360,360);}}
+            else{{ctx.drawImage(img,0,0,w,h,0,0,360,360);}}
+            var idata=ctx.getImageData(0,0,360,360),d=idata.data;
+            var br=d[0],bg=d[1],bb=d[2];
+            for(var k=0;k<d.length;k+=4){{
+              if(Math.abs(d[k]-br)<28&&Math.abs(d[k+1]-bg)<28&&Math.abs(d[k+2]-bb)<28){{d[k+3]=0;}}
+            }}
+            ctx.putImageData(idata,0,0);
+            cv.toBlob(function(blob){{
+              var fd=new FormData();fd.append("idx",idx);fd.append("file",blob,"r"+idx+".png");
+              fetch("/api/social/upload_rank_img",{{method:"POST",body:fd}}).then(r=>r.json()).then(res=>{{
+                if(res.ok){{st.innerText="✓ تم الحفظ بنجاح!";document.getElementById("pv_"+idx).src="/api/social/rank_img/"+idx+"?t="+Date.now();}}
+              }});
+            }},"image/png");
+          }};
+          img.src=URL.createObjectURL(inp.files[0]);
+        }}
+      </script>
+    </body></html>"""
