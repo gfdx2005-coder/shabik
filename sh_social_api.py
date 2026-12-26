@@ -1256,8 +1256,8 @@ def s_admin_ranks_page():
         ("6", "الرتبة 6: عميد ش — الياقوتة الحمراء (المستوى 100 - 199)"),
         ("7", "الرتبة 7: قمة ش — التاج الملكي 200 (3,000,000)"),
     ]
-    cards = "".join([f"""<div style='background:rgba(255,255,255,.06);border:1.5px solid #ffd700;border-radius:16px;padding:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px'><div style='text-align:right'><b style='color:#ffe875;font-size:14px;display:block;margin-bottom:8px'>{lb}</b><label style='display:inline-block;padding:8px 16px;border-radius:10px;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;font-size:13px;cursor:pointer'>📷 اختر الصورة<input type='file' accept='image/*' onchange='upRank("{i}", this)' style='display:none'></label><div id='st_{i}' style='font-size:11px;color:#4ade80;margin-top:6px'></div></div><img id='pv_{i}' src='/api/social/rank_img/{i}?t=4' style='width:96px;height:96px;object-fit:contain;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,215,0,.35)'></div>""" for i, lb in items])
-    return f"""<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>إدارة صور الدروع السبعة</title></head>
+    cards = "".join([f"""<div style='background:rgba(255,255,255,.06);border:1.5px solid #ffd700;border-radius:16px;padding:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px'><div style='text-align:right'><b style='color:#ffe875;font-size:14px;display:block;margin-bottom:8px'>{lb}</b><label style='display:inline-block;padding:8px 16px;border-radius:10px;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;font-size:13px;cursor:pointer'>📷 اختر الصورة<input type='file' accept='image/*' onchange='openCropper("{i}", this)' style='display:none'></label><div id='st_{i}' style='font-size:11px;color:#4ade80;margin-top:6px'></div></div><img id='pv_{i}' src='/api/social/rank_img/{i}?t=5' style='width:96px;height:96px;object-fit:contain;border-radius:50%;background:rgba(0,0,0,.35);border:1.5px solid rgba(255,215,0,.45)'></div>""" for i, lb in items])
+    return f"""<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta name='viewport' content='width=device-width,initial-scale=1,user-scalable=no'><title>إدارة صور الدروع السبعة</title></head>
     <body style='margin:0;background:linear-gradient(180deg,#1a0633,#0b0217);color:#fff;font-family:sans-serif;padding:16px'>
       <div style='max-width:480px;margin:0 auto'>
         <div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:14px'>
@@ -1266,68 +1266,80 @@ def s_admin_ranks_page():
         </div>
         {cards}
       </div>
+
+      <!-- نافذة المقصّ الدائري التفاعلي باللمس -->
+      <div id='cropModal' style='display:none;position:fixed;inset:0;background:rgba(6,2,14,.96);z-index:9999;flex-direction:column;align-items:center;justify-content:center;padding:16px'>
+        <b style='color:#ffd700;font-size:16px;margin-bottom:10px'>اسحب الدرع بإصبعك وضعه داخل الدائرة الذهبية</b>
+        <div style='position:relative;width:300px;height:300px;border-radius:20px;overflow:hidden;border:2px solid #ffd700;background:#120524;touch-action:none'>
+          <canvas id='cropCanvas' width='300' height='300' style='width:300px;height:300px;display:block'></canvas>
+          <div style='pointer-events:none;position:absolute;inset:12px;border-radius:50%;border:3px dashed #ffd700;box-shadow:0 0 0 999px rgba(0,0,0,.55)'></div>
+        </div>
+        <div style='width:300px;margin:14px 0;display:flex;align-items:center;gap:10px'>
+          <span style='font-size:13px;color:#ffe875'>تصغير</span>
+          <input type='range' id='zoomSlider' min='0.3' max='4.5' step='0.05' value='1' oninput='drawCrop()' style='flex:1;accent-color:#ffd700'>
+          <span style='font-size:13px;color:#ffe875'>تكبير</span>
+        </div>
+        <div style='display:flex;gap:10px;width:300px'>
+          <button onclick='saveCroppedCircle()' style='flex:2;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;font-size:15px'>✓ اعتماد وحفظ الدرع</button>
+          <button onclick='closeCropper()' style='flex:1;padding:12px;border-radius:12px;border:1px solid #ffd700;background:none;color:#ffd700;font-weight:800'>إلغاء</button>
+        </div>
+      </div>
+
       <script>
-        function upRank(idx,inp){{
+        var curIdx="", curImg=null, offX=0, offY=0, dragging=false, lastX=0, lastY=0;
+        var cv=document.getElementById("cropCanvas"), ctx=cv.getContext("2d");
+
+        function openCropper(idx, inp){{
           if(!inp.files||!inp.files[0])return;
-          var st=document.getElementById("st_"+idx);
-          st.innerText="⏳ جاري قص الدرع الدائري فقط...";
-          var img=new Image();
-          img.onload=function(){{
-            var w=img.naturalWidth, h=img.naturalHeight;
-            var tmp=document.createElement("canvas");
-            tmp.width=w; tmp.height=h;
-            var tctx=tmp.getContext("2d");
-            tctx.drawImage(img,0,0);
-            // حصر البحث في العمود الأوسط فقط (w*0.26 إلى w*0.74) لتجاهل إطار البطاقة و"بدون صورة" واللافتة السفلية تماماً
-            var isTall = (h > w*1.3);
-            var xStart = isTall ? Math.floor(w*0.26) : 0;
-            var xEnd   = isTall ? Math.floor(w*0.74) : w;
-            var yStart = isTall ? Math.floor(h*0.16) : 0;
-            var yEnd   = isTall ? Math.floor(h*0.43) : h;
-            var bw=xEnd-xStart, bh=yEnd-yStart;
-            var id=tctx.getImageData(xStart, yStart, bw, bh), d=id.data;
-            var minX=bw, minY=bh, maxX=0, maxY=0, found=false;
-            for(var y=0;y<bh;y++){{
-              for(var x=0;x<bw;x++){{
-                var p=(y*bw+x)*4;
-                var lum=d[p]+d[p+1]+d[p+2];
-                if(d[p+3]>50 && (lum > 175 || Math.abs(d[p]-d[p+2]) > 55)){{
-                  if(x<minX)minX=x; if(x>maxX)maxX=x;
-                  if(y<minY)minY=y; if(y>maxY)maxY=y;
-                  found=true;
-                }}
-              }}
-            }}
-            var sx=xStart, sy=yStart, sw=bw, sh=bh;
-            if(found && (maxX-minX)>30 && (maxY-minY)>30){{
-              var cx=xStart+(minX+maxX)/2, cy=yStart+(minY+maxY)/2;
-              var side=Math.max(maxX-minX, maxY-minY)*1.04;
-              sx=Math.max(0, cx-side/2); sy=Math.max(0, cy-side/2);
-              sw=Math.min(w-sx, side); sh=Math.min(h-sy, side);
-            }}
-            var cv=document.createElement("canvas");
-            cv.width=380; cv.height=380;
-            var ctx=cv.getContext("2d");
-            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 380, 380);
-            // تفريغ الخلفية الداكنة خارج دائرة الدرع لتكون شفافة 100%
-            var outId=ctx.getImageData(0,0,380,380), od=outId.data;
-            var br=od[0], bg=od[1], bb=od[2];
-            for(var k=0;k<od.length;k+=4){{
-              var pxIdx=k/4, pxX=pxIdx%380, pxY=Math.floor(pxIdx/380);
-              var dist=Math.hypot(pxX-190, pxY-190);
-              if(dist > 184 || (Math.abs(od[k]-br)<30 && Math.abs(od[k+1]-bg)<30 && Math.abs(od[k+2]-bb)<30)){{
-                od[k+3]=0;
-              }}
-            }}
-            ctx.putImageData(outId,0,0);
-            cv.toBlob(function(blob){{
-              var fd=new FormData();fd.append("idx",idx);fd.append("file",blob,"r"+idx+".png");
-              fetch("/api/social/upload_rank_img",{{method:"POST",body:fd}}).then(r=>r.json()).then(res=>{{
-                if(res.ok){{st.innerText="✓ تم قص الدرع الدائري وحفظه 100%!";document.getElementById("pv_"+idx).src="/api/social/rank_img/"+idx+"?t="+Date.now();}}
-              }});
-            }},"image/png");
+          curIdx=idx;
+          var im=new Image();
+          im.onload=function(){{
+            curImg=im;
+            var baseScale = 276 / Math.min(im.width, im.height);
+            document.getElementById("zoomSlider").value = (im.height > im.width*1.3) ? (baseScale*1.95).toFixed(2) : baseScale.toFixed(2);
+            offX = 0;
+            offY = (im.height > im.width*1.3) ? 45 : 0;
+            document.getElementById("cropModal").style.display="flex";
+            drawCrop();
+            inp.value="";
           }};
-          img.src=URL.createObjectURL(inp.files[0]);
+          im.src=URL.createObjectURL(inp.files[0]);
+        }}
+
+        function closeCropper(){{ document.getElementById("cropModal").style.display="none"; }}
+
+        function drawCrop(){{
+          if(!curImg)return;
+          var z=parseFloat(document.getElementById("zoomSlider").value)||1;
+          ctx.clearRect(0,0,300,300);
+          var dw=curImg.width*z, dh=curImg.height*z;
+          ctx.drawImage(curImg, 150 - dw/2 + offX, 150 - dh/2 + offY, dw, dh);
+        }}
+
+        cv.addEventListener("pointerdown", function(e){{ dragging=true; lastX=e.clientX; lastY=e.clientY; cv.setPointerCapture(e.pointerId); }});
+        cv.addEventListener("pointermove", function(e){{ if(!dragging)return; offX+=(e.clientX-lastX); offY+=(e.clientY-lastY); lastX=e.clientX; lastY=e.clientY; drawCrop(); }});
+        cv.addEventListener("pointerup", function(){{ dragging=false; }});
+
+        function saveCroppedCircle(){{
+          if(!curImg)return;
+          var st=document.getElementById("st_"+curIdx);
+          st.innerText="⏳ جاري الحفظ...";
+          closeCropper();
+          var out=document.createElement("canvas");
+          out.width=380; out.height=380;
+          var octx=out.getContext("2d");
+          octx.beginPath();
+          octx.arc(190,190,188,0,Math.PI*2);
+          octx.closePath();
+          octx.clip();
+          // رسم المنطقة داخل الدائرة الذهبية (من 12 إلى 288 في الكانفاس 300x300)
+          octx.drawImage(cv, 12, 12, 276, 276, 0, 0, 380, 380);
+          out.toBlob(function(blob){{
+            var fd=new FormData();fd.append("idx",curIdx);fd.append("file",blob,"r"+curIdx+".png");
+            fetch("/api/social/upload_rank_img",{{method:"POST",body:fd}}).then(r=>r.json()).then(res=>{{
+              if(res.ok){{st.innerText="✓ تم قص الدرع الدائري وحفظه بدقة 100%!";document.getElementById("pv_"+curIdx).src="/api/social/rank_img/"+curIdx+"?t="+Date.now();}}
+            }});
+          }},"image/png");
         }}
       </script>
     </body></html>"""
