@@ -21,7 +21,7 @@
   function run(){
     var isF = me.pin==="111" || (document.body.innerText||"").indexOf("PIN: 111")!==-1;
     var pts = isF ? 3000000 : me.pts, wj = isF ? 3000000 : me.wj, lv = isF ? 100 : me.lv;
-    var rn = lv>=100?"قمة ش":(lv>=80?"💎 نخبة القمة":(lv>=50?"🔥 أسطورة ش":(lv>=20?"⭐ نجم ش":"🌱 بداية ش")));
+    var rn = lv>=100?"":(lv>=80?"💎 نخبة القمة":(lv>=50?"🔥 أسطورة ش":(lv>=20?"⭐ ":"🌱 ")));
     document.querySelectorAll("div,span").forEach(function(e){
       if(e.children.length===0){
         var t=(e.innerText||"").trim();

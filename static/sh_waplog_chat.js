@@ -36,7 +36,7 @@
       if(!list.length){box.innerHTML="<div style='text-align:center;color:#cbd5e1;font-size:12px;padding:18px'>لا توجد محادثات بعد — اضغط 👤+ بالأعلى لإضافة صديق ومراسلته!</div>";return;}
       list.forEach(function(it){
         var bd=it.unread?"<span style='background:linear-gradient(135deg,#ffd700,#b88214);color:#260f00;font-weight:900;font-size:11px;padding:2px 7px;border-radius:999px'>"+it.unread+"</span>":"";
-        var lvTag=it.level>=100?"قمة ش 👑":(it.level>=80?"نخبة 💎":"المستوى "+it.level);
+        var lvTag=it.level>=100?" 👑":(it.level>=80?"نخبة 💎":"المستوى "+it.level);
         h+="<div onclick='openWpChat(\""+it.pin+"\",\""+it.nickname+"\")' style='cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:10px 8px;border-bottom:1px solid rgba(255,215,0,.15)'>" +
            "<div style='display:flex;align-items:center;gap:10px;text-align:right'><div style='position:relative;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#3b1768,#160829);border:1.8px solid #ffd700;display:flex;align-items:center;justify-content:center;font-weight:900;color:#ffd700;font-size:18px'>ش<span style='position:absolute;bottom:0;right:0;width:10px;height:10px;border-radius:50%;background:#22c55e;border:1.5px solid #0f031f'></span></div>" +
            "<div><div style='display:flex;align-items:center;gap:5px'><b style='color:#fff;font-size:14px'>"+it.nickname+"</b><span style='background:rgba(255,215,0,.18);border:1px solid rgba(255,215,0,.5);color:#ffe875;font-size:10px;padding:1px 6px;border-radius:999px'>"+lvTag+"</span></div><div style='font-size:12px;color:#cbd5e1;max-width:195px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px'>"+it.last+"</div></div></div>" +
@@ -52,7 +52,7 @@
     fetch("/vip/user/card/"+encodeURIComponent(pin)).then(r=>r.json()).then(u=>{
       if(!u.ok)return;
       var av=u.avatar?"<img src='"+u.avatar+"' style='width:74px;height:74px;border-radius:50%;object-fit:cover;border:2.5px solid #ffd700'>":"<div style='width:74px;height:74px;border-radius:50%;background:radial-gradient(circle,#3b1768,#160829);border:2.5px solid #ffd700;display:flex;align-items:center;justify-content:center;font-weight:900;color:#ffd700;font-size:32px;margin:0 auto'>ش</div>";
-      var rk=u.level>=100?"قمة ش 👑":(u.level>=80?"نخبة القمة 💎":"المستوى "+u.level);
+      var rk=u.level>=100?" 👑":(u.level>=80?"نخبة القمة 💎":"المستوى "+u.level);
       var btnFr=u.friend_status==="accepted"?"<span style='background:rgba(34,197,94,.2);border:1px solid #22c55e;color:#4ade80;padding:8px 12px;border-radius:11px;font-weight:900;font-size:12px'>✓ صديق معتمد</span>":"<button type='button' onclick='accFr(\""+u.pin+"\");visitShProfile(\""+u.pin+"\")' style='background:rgba(255,215,0,.18);border:1.5px solid #ffd700;color:#ffe875;padding:8px 13px;border-radius:11px;font-weight:900;font-size:12px;cursor:pointer'>➕ إضافة صديق</button>";
       var h="<div style='text-align:center;padding:8px 4px'>"+av+"<h3 style='color:#fff;margin:8px 0 3px;font-size:19px'>"+u.nickname+"</h3><div style='color:#ffd700;font-size:12px;font-weight:900;margin-bottom:10px'>"+rk+" • PIN: "+u.pin+"</div>" +
         "<div style='background:rgba(255,255,255,.06);border:1px solid rgba(255,215,0,.35);border-radius:14px;padding:10px;margin-bottom:12px'><div style='font-size:11px;color:#d8b4fe'>👑 نقاط القمة</div><b style='font-size:18px;color:#ffd700'>"+Number(u.points).toLocaleString()+"</b></div>" +
