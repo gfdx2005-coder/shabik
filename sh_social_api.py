@@ -1256,7 +1256,7 @@ def s_admin_ranks_page():
         ("6", "الرتبة 6: عميد ش — الياقوتة الحمراء (المستوى 100 - 199)"),
         ("7", "الرتبة 7: قمة ش — التاج الملكي 200 (3,000,000)"),
     ]
-    cards = "".join([f"""<div style='background:rgba(255,255,255,.06);border:1.5px solid #ffd700;border-radius:16px;padding:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px'><div style='text-align:right'><b style='color:#ffe875;font-size:14px;display:block;margin-bottom:8px'>{lb}</b><label style='display:inline-block;padding:8px 16px;border-radius:10px;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;font-size:13px;cursor:pointer'>📷 اختر الصورة<input type='file' accept='image/*' onchange='upRank("{i}", this)' style='display:none'></label><div id='st_{i}' style='font-size:11px;color:#4ade80;margin-top:6px'></div></div><img id='pv_{i}' src='/api/social/rank_img/{i}?t=3' style='width:96px;height:96px;object-fit:contain;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,215,0,.35)'></div>""" for i, lb in items])
+    cards = "".join([f"""<div style='background:rgba(255,255,255,.06);border:1.5px solid #ffd700;border-radius:16px;padding:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px'><div style='text-align:right'><b style='color:#ffe875;font-size:14px;display:block;margin-bottom:8px'>{lb}</b><label style='display:inline-block;padding:8px 16px;border-radius:10px;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;font-size:13px;cursor:pointer'>📷 اختر الصورة<input type='file' accept='image/*' onchange='upRank("{i}", this)' style='display:none'></label><div id='st_{i}' style='font-size:11px;color:#4ade80;margin-top:6px'></div></div><img id='pv_{i}' src='/api/social/rank_img/{i}?t=4' style='width:96px;height:96px;object-fit:contain;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,215,0,.35)'></div>""" for i, lb in items])
     return f"""<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>إدارة صور الدروع السبعة</title></head>
     <body style='margin:0;background:linear-gradient(180deg,#1a0633,#0b0217);color:#fff;font-family:sans-serif;padding:16px'>
       <div style='max-width:480px;margin:0 auto'>
@@ -1270,7 +1270,7 @@ def s_admin_ranks_page():
         function upRank(idx,inp){{
           if(!inp.files||!inp.files[0])return;
           var st=document.getElementById("st_"+idx);
-          st.innerText="⏳ جاري التمركز والقص الدقيق...";
+          st.innerText="⏳ جاري قص الدرع الدائري فقط...";
           var img=new Image();
           img.onload=function(){{
             var w=img.naturalWidth, h=img.naturalHeight;
@@ -1278,20 +1278,20 @@ def s_admin_ranks_page():
             tmp.width=w; tmp.height=h;
             var tctx=tmp.getContext("2d");
             tctx.drawImage(img,0,0);
-            // إذا كانت لقطة شاشة طويلة، نأخذ منطقة الوسط العلوية ونبحث عن حدود الدرع المضيء تلقائياً
-            var yStart = (h > w*1.3) ? Math.floor(h*0.14) : 0;
-            var yEnd   = (h > w*1.3) ? Math.floor(h*0.52) : h;
-            var xStart = (h > w*1.3) ? Math.floor(w*0.15) : 0;
-            var xEnd   = (h > w*1.3) ? Math.floor(w*0.85) : w;
-            var id=tctx.getImageData(xStart, yStart, xEnd-xStart, yEnd-yStart), d=id.data;
+            // حصر البحث في العمود الأوسط فقط (w*0.26 إلى w*0.74) لتجاهل إطار البطاقة و"بدون صورة" واللافتة السفلية تماماً
+            var isTall = (h > w*1.3);
+            var xStart = isTall ? Math.floor(w*0.26) : 0;
+            var xEnd   = isTall ? Math.floor(w*0.74) : w;
+            var yStart = isTall ? Math.floor(h*0.16) : 0;
+            var yEnd   = isTall ? Math.floor(h*0.43) : h;
             var bw=xEnd-xStart, bh=yEnd-yStart;
+            var id=tctx.getImageData(xStart, yStart, bw, bh), d=id.data;
             var minX=bw, minY=bh, maxX=0, maxY=0, found=false;
             for(var y=0;y<bh;y++){{
               for(var x=0;x<bw;x++){{
                 var p=(y*bw+x)*4;
                 var lum=d[p]+d[p+1]+d[p+2];
-                // التقاط البكسلات المضيئة أو الذهبية/الزرقاء/الحمراء الخاصة بالدرع
-                if(d[p+3]>40 && (lum > 155 || Math.abs(d[p]-d[p+2]) > 45)){{
+                if(d[p+3]>50 && (lum > 175 || Math.abs(d[p]-d[p+2]) > 55)){{
                   if(x<minX)minX=x; if(x>maxX)maxX=x;
                   if(y<minY)minY=y; if(y>maxY)maxY=y;
                   found=true;
@@ -1299,9 +1299,9 @@ def s_admin_ranks_page():
               }}
             }}
             var sx=xStart, sy=yStart, sw=bw, sh=bh;
-            if(found && (maxX-minX)>40 && (maxY-minY)>40){{
+            if(found && (maxX-minX)>30 && (maxY-minY)>30){{
               var cx=xStart+(minX+maxX)/2, cy=yStart+(minY+maxY)/2;
-              var side=Math.max(maxX-minX, maxY-minY)*1.08;
+              var side=Math.max(maxX-minX, maxY-minY)*1.04;
               sx=Math.max(0, cx-side/2); sy=Math.max(0, cy-side/2);
               sw=Math.min(w-sx, side); sh=Math.min(h-sy, side);
             }}
@@ -1309,16 +1309,21 @@ def s_admin_ranks_page():
             cv.width=380; cv.height=380;
             var ctx=cv.getContext("2d");
             ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 380, 380);
+            // تفريغ الخلفية الداكنة خارج دائرة الدرع لتكون شفافة 100%
             var outId=ctx.getImageData(0,0,380,380), od=outId.data;
             var br=od[0], bg=od[1], bb=od[2];
             for(var k=0;k<od.length;k+=4){{
-              if(Math.abs(od[k]-br)<28 && Math.abs(od[k+1]-bg)<28 && Math.abs(od[k+2]-bb)<28){{ od[k+3]=0; }}
+              var pxIdx=k/4, pxX=pxIdx%380, pxY=Math.floor(pxIdx/380);
+              var dist=Math.hypot(pxX-190, pxY-190);
+              if(dist > 184 || (Math.abs(od[k]-br)<30 && Math.abs(od[k+1]-bg)<30 && Math.abs(od[k+2]-bb)<30)){{
+                od[k+3]=0;
+              }}
             }}
             ctx.putImageData(outId,0,0);
             cv.toBlob(function(blob){{
               var fd=new FormData();fd.append("idx",idx);fd.append("file",blob,"r"+idx+".png");
               fetch("/api/social/upload_rank_img",{{method:"POST",body:fd}}).then(r=>r.json()).then(res=>{{
-                if(res.ok){{st.innerText="✓ تم تمركز الدرع وقصه بدقة 100%!";document.getElementById("pv_"+idx).src="/api/social/rank_img/"+idx+"?t="+Date.now();}}
+                if(res.ok){{st.innerText="✓ تم قص الدرع الدائري وحفظه 100%!";document.getElementById("pv_"+idx).src="/api/social/rank_img/"+idx+"?t="+Date.now();}}
               }});
             }},"image/png");
           }};
