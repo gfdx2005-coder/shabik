@@ -1688,9 +1688,14 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
     }
     if(card.dataset.loading) return;
     card.dataset.loading = "1";
-    fetch("/api/social/my_shield").then(function(r){return r.json();}).then(function(d){
+    Promise.all([fetch("/api/social/my_shield").then(function(r){return r.json();}), fetch("/api/social/threads").then(function(r){return r.json();}).catch(function(){return {};})]).then(function(res){
+      var d = res[0]||{}, tr = res[1]||{};
       if(d && d.ok && d.shield_html){
-        card.innerHTML = d.shield_html;
+        var nk = d.nickname || (tr.me && tr.me.nickname) || "مغلق س";
+        var av = (tr.me && tr.me.avatar) ? tr.me.avatar : "";
+        var avTag = av ? "<img src='"+av+"' onerror=\"this.style.display='none'\" style='width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>" : "<div style='width:58px;height:58px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:24px'>"+nk.charAt(0)+"</div>";
+        var hdr = "<div style='display:flex;justify-content:space-between;align-items:center;padding:2px 6px 10px;border-bottom:1px solid rgba(255,215,0,.22);margin-bottom:8px'><div style='text-align:right'><b style='color:#ffd700;font-size:20px;display:block'>"+nk+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن</span></div>"+avTag+"</div>";
+        card.innerHTML = hdr + d.shield_html;
         shieldDone = true;
       } else {
         card.dataset.loading = "";
