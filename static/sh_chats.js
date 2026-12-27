@@ -213,7 +213,33 @@
   setTimeout(syncShBadges,900);setInterval(syncShBadges,4000);setInterval(cleanProfileUi,1000);
   setInterval(function(){
     var wr=null;document.querySelectorAll("div,button,a").forEach(function(r){var tx=r.innerText||"";if(tx.indexOf("محفظة وَهَج ش")!==-1&&tx.indexOf("ذكرياتي")===-1&&r.offsetHeight>38&&r.offsetHeight<95)wr=r;});
-    if(wr&&wr.parentNode&&!document.getElementById("pmRow")){var pr=document.createElement("div");pr.id="pmRow";pr.style.cssText="display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid rgba(255,215,0,.16);cursor:pointer";pr.onclick=openChats;pr.innerHTML="<span style='color:#cbd5e1;font-size:18px;font-weight:900'>‹</span><div style='display:flex;align-items:center;gap:12px'><b style='color:#fff;font-size:15px'>المحادثات</b>"+avHtml("",36)+"</div>";wr.parentNode.insertBefore(pr,wr);}
+    if(wr&&wr.parentNode&&!document.getElementById("pmRow")){var pr=document.createElement("div");pr.id="pmRow";
+  (function(){
+    if(window._shTopShieldLoaded) return;
+    var topCard = null;
+    document.querySelectorAll("div").forEach(function(d){
+      if(!topCard && (d.innerText||"").trim() === "ش" && d.offsetWidth > 200 && d.offsetHeight >= 40 && d.offsetHeight <= 250){
+        topCard = d;
+      }
+    });
+    if(!topCard) return;
+    window._shTopShieldLoaded = true;
+    Promise.all([
+      fetch("/api/social/my_shield").then(function(r){return r.json();}),
+      fetch("/api/social/threads").then(function(r){return r.json();})
+    ]).then(function(res){
+      var d=res[0], tr=res[1];
+      if(!d.ok || !d.shield_html){ window._shTopShieldLoaded = false; return; }
+      var av=(tr.ok && tr.me && tr.me.avatar) ? tr.me.avatar : "";
+      var hdr="<div style='display:flex;justify-content:space-between;align-items:center;padding:4px 8px 12px;border-bottom:1px solid rgba(255,215,0,.22);margin-bottom:8px;width:100%;box-sizing:border-box'><div style='text-align:right'><b style='color:#ffd700;font-size:20px;display:block'>"+(d.nickname||"عضو ش")+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+(d.rank||1)+"</span></div>"+(av?"<img src='"+av+"' style='width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>":"<div style='width:62px;height:62px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>ش</div>")+"</div>";
+      topCard.style.height = "auto";
+      topCard.style.minHeight = "auto";
+      topCard.style.display = "block";
+      topCard.style.padding = "12px";
+      topCard.innerHTML = hdr + d.shield_html;
+    });
+  })();
+pr.style.cssText="display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid rgba(255,215,0,.16);cursor:pointer";pr.onclick=openChats;pr.innerHTML="<span style='color:#cbd5e1;font-size:18px;font-weight:900'>‹</span><div style='display:flex;align-items:center;gap:12px'><b style='color:#fff;font-size:15px'>المحادثات</b>"+avHtml("",36)+"</div>";wr.parentNode.insertBefore(pr,wr);}
 
     document.querySelectorAll("div,button,a").forEach(function(r){if(r.dataset.hk)return;var tx=(r.innerText||"").trim();if(r.offsetHeight>=38&&r.offsetHeight<=95){if(tx==="إرسال رسالة"){r.dataset.hk="1";r.onclick=function(e){e.stopPropagation();openChats();};}else if(tx.indexOf("التنبيهات وآخر الزوار")!==-1){r.dataset.hk="1";r.addEventListener("click",openShNotifs);}else if(tx.indexOf("إضافة صديق والأصدقاء")!==-1||tx.indexOf("بحث عن أصدقاء")!==-1){r.dataset.hk="1";r.addEventListener("click",function(){openFindUser(tx);});}else if(tx.indexOf("إعدادات الخصوصية")!==-1){r.dataset.hk="1";r.addEventListener("click",openShPrivacy);}}});
   },800);
