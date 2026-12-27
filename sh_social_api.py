@@ -310,7 +310,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=700' style='width:235px;height:235px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=800' style='width:235px;height:235px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -455,7 +455,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=700' style='width:235px;height:235px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=800' style='width:235px;height:235px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -592,7 +592,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=700' style='width:235px;height:235px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=800' style='width:235px;height:235px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -795,7 +795,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=700' style='width:235px;height:235px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=800' style='width:235px;height:235px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
