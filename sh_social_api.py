@@ -320,6 +320,25 @@ def _royal_shield_html(lv, pts, rank_pos=1):
         </div>
         <div style='font-size:12px;color:#f3e8ff;font-weight:800;margin-top:8px'>{sub} | 🏆 الترتيب #{rank_pos}</div>
       </div>
+      <div style='margin-top:8px'><button onclick='document.getElementById("shRanksGuideModal").style.display="flex"' style='padding:5px 14px;border-radius:999px;border:1px solid {brd};background:rgba(255,215,0,.12);color:#ffe875;font-size:11px;font-weight:900;cursor:pointer'>؟ دليل الرتب والمستويات الثمانية</button></div>
+    <div id='shRanksGuideModal' onclick='if(event.target===this)this.style.display="none"' style='display:none;position:fixed;inset:0;background:rgba(5,2,14,.92);z-index:99999;align-items:center;justify-content:center;padding:16px'>
+      <div style='width:100%;max-width:430px;max-height:82vh;overflow-y:auto;background:linear-gradient(180deg,#1f093d,#0d031c);border:2px solid #ffd700;border-radius:20px;padding:16px;text-align:right;color:#fff'>
+        <div style='display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,215,0,.25);padding-bottom:10px;margin-bottom:12px'>
+          <b style='color:#ffd700;font-size:17px'>👑 دليل الرتب والمستويات في ش</b>
+          <button onclick='document.getElementById("shRanksGuideModal").style.display="none"' style='background:none;border:1px solid #ffd700;color:#ffd700;border-radius:8px;padding:3px 10px;font-weight:900'>✕</button>
+        </div>
+        <div style='display:grid;gap:8px;font-size:12px'>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #d9770666'><img src='/static/ranks/r1.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fcd34d'>1. 👑 بداية ش (برونزي)</b><div style='color:#cbd5e1'>0 — 1,499 نقطة وَهَج</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #cbd5e166'><img src='/static/ranks/r2.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#f8fafc'>2. ✨ فضي ش (فضي لؤلؤي)</b><div style='color:#cbd5e1'>1,500 — 9,999 نقطة وَهَج</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #38bdf866'><img src='/static/ranks/r3.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#7dd3fc'>3. 💎 نجم ش (الماسة الأولى)</b><div style='color:#cbd5e1'>10,000 — 49,999 نقطة وَهَج</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #eab30866'><img src='/static/ranks/r4.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fef08a'>4. ✨ متألق ش (ماستان)</b><div style='color:#cbd5e1'>50,000 — 149,999 نقطة وَهَج</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #ffd70066'><img src='/static/ranks/r5.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fde047'>5. 🏆 نخبة ش (3 ماسات)</b><div style='color:#cbd5e1'>150,000 — 399,999 نقطة وَهَج</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #fbbf2466'><img src='/static/ranks/r6.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fde68a'>6. 🔥 زعيم ش (4 ماسات)</b><div style='color:#cbd5e1'>400,000 — 1,499,999 نقطة وَهَج</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #f59e0b66'><img src='/static/ranks/r7.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fca5a5'>7. ♦️ عميد ش (الياقوتة الحمراء)</b><div style='color:#cbd5e1'>1,500,000 — 3,999,999 نقطة وَهَج</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,215,0,.12);padding:8px;border-radius:12px;border:1.5px solid #ffd700'><img src='/static/ranks/r8.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#ffd700'>8. 👑 قمة ش • المستوى 200</b><div style='color:#fef08a'>4,000,000 نقطة وَهَج (القمة الملكية)</div></div></div>
+        </div>
+      </div>
+    </div>
     </div>"""
 
 
