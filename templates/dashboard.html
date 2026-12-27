@@ -1727,7 +1727,7 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
     document.querySelectorAll("button, a, div").forEach(function(el){
       if(!target && (el.innerText || "").trim() === "إرسال رسالة"){
         var row = el.parentElement;
-        if(row && row.previousElementSibling && row.previousElementSibling.tagName === "DIV"){
+        var box = row ? (row.previousElementSibling || (row.parentElement && row.parentElement.previousElementSibling)) : null; if(box && box.tagName === "DIV"){ target = box; } if(false){
           target = row.previousElementSibling;
         }
       }
