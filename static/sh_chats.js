@@ -211,20 +211,5 @@
   
 
   setTimeout(syncShBadges,900);setInterval(syncShBadges,4000);setInterval(cleanProfileUi,1000);
-  setInterval(function(){
-    var wr=null;document.querySelectorAll("div,button,a").forEach(function(r){var tx=r.innerText||"";if(tx.indexOf("محفظة وَهَج ش")!==-1&&tx.indexOf("ذكرياتي")===-1&&r.offsetHeight>38&&r.offsetHeight<95)wr=r;});
-    if(wr&&wr.parentNode&&!document.getElementById("pmRow")){var pr=document.createElement("div");pr.id="pmRow";
-  (function(){
-    if(window._shTopShieldLoaded) return;
-    var topCard = null;
-    document.querySelectorAll("div").forEach(function(d){
-      if(!topCard && (d.innerText||"").trim() === "ش" && d.offsetWidth > 200 && d.offsetHeight >= 40 && d.offsetHeight <= 250){
-        topCard = d;
-      }
-    });
-    if(!topCard) return;
-    window._shTopShieldLoaded = true;
-    Promise.all([
-      fetch("/api/social/my_shield").then(function(r){return r.json();}),
-      fetch("/api/social/threads").then(function(r){return r.json();})
-    ]).then
+  
+})();
