@@ -1681,10 +1681,10 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
   }
   function injectIntoTopCard(){
     var target = null;
-    // البحث عن البطاقة المستطيلة ذات الإطار الذهبي الواقعة فوق زر "إرسال رسالة" مباشرة
-    document.querySelectorAll("button").forEach(function(btn){
-      if((btn.innerText||"").indexOf("إرسال رسالة") !== -1){
-        var row = btn.parentElement;
+    document.querySelectorAll("button, a, div").forEach(function(el){
+      var tx = (el.innerText || "").trim();
+      if(tx === "إرسال رسالة" && el.offsetHeight > 25 && el.offsetHeight < 75){
+        var row = el.parentElement;
         if(row && row.previousElementSibling && row.previousElementSibling.tagName === "DIV"){
           target = row.previousElementSibling;
         }
@@ -1702,7 +1702,7 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
       }
     });
   }
-  setTimeout(injectIntoTopCard, 100);
+  setTimeout(injectIntoTopCard, 150);
   setInterval(injectIntoTopCard, 500);
 })();
 </script></body>
