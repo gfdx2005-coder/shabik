@@ -1652,28 +1652,36 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
 
 <script>
 (function(){
-  var shHtmlCache = null;
-  function getShHtml(){
-    if(shHtmlCache) return Promise.resolve(shHtmlCache);
-    return fetch("/api/social/my_shield").then(function(r){return r.json();}).then(function(d){
-      if(d && d.ok && d.shield_html){ shHtmlCache = d.shield_html; return shHtmlCache; }
-      return null;
+  var unifiedCache = null;
+  function buildUnified(){
+    if(unifiedCache) return Promise.resolve(unifiedCache);
+    return Promise.all([
+      fetch("/api/social/my_shield").then(function(r){return r.json();}),
+      fetch("/api/social/threads").then(function(r){return r.json();})
+    ]).then(function(res){
+      var d = res[0] || {}, tr = res[1] || {};
+      if(!d.ok || !d.shield_html) return null;
+      var nick = d.nickname || (tr.me && tr.me.nickname) || "مغلق س";
+      var rk = d.rank || 1;
+      var av = (tr.me && tr.me.avatar) ? tr.me.avatar : "";
+      var avEl = av
+        ? "<img src='"+av+"' onerror=\"this.style.display='none';this.nextElementSibling.style.display='flex'\" style='width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #ffd700;box-shadow:0 0 12px rgba(255,215,0,.45)'><div style='display:none;width:64px;height:64px;border-radius:50%;background:#260d42;border:2px solid #ffd700;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>"+nick.charAt(0)+"</div>"
+        : "<div style='width:64px;height:64px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>"+nick.charAt(0)+"</div>";
+      var topRow = "<div style='display:flex;justify-content:space-between;align-items:center;padding:4px 8px 12px;border-bottom:1px solid rgba(255,215,0,.22);margin-bottom:8px;width:100%;box-sizing:border-box'><div style='text-align:right'><b style='color:#ffd700;font-size:21px;display:block'>"+nick+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+rk+"</span></div>"+avEl+"</div>";
+      unifiedCache = topRow + d.shield_html;
+      return unifiedCache;
     });
   }
   setInterval(function(){
-    // 1. إزالة أيقونة الصورة المكسورة في دائرة البروفايل ووضع حرف ش الذهبي
-    document.querySelectorAll("img").forEach(function(im){
-      if(im.complete && im.naturalWidth === 0 && im.offsetWidth >= 45){
-        var p = im.parentElement;
-        im.style.display = "none";
-        if(p && !p.dataset.avDone){
-          p.dataset.avDone = "1";
-          p.style.display = "flex"; p.style.alignItems = "center"; p.style.justifyContent = "center";
-          p.innerHTML = "<b style=color:#ffd700;font-size:30px>ش</b>";
-        }
+    // 1. إخفاء مربع "ش" العلوي الفارغ نهائيا
+    document.querySelectorAll("div").forEach(function(el){
+      var tx = (el.innerText || "").trim();
+      var r = el.getBoundingClientRect();
+      if(tx === "ش" && r.width > 240 && r.top > 30 && r.top < 240 && r.height >= 55 && r.height <= 200){
+        el.style.display = "none";
       }
     });
-    // 2. إدراج بطاقة الدرع الملكي مباشرة فوق صف زري (إرسال رسالة / شات)
+    // 2. تعبئة البطاقة الموحدة بالاسم والصورة الشخصية والدرع الصافي فوق الأزرار
     if(document.getElementById("shProfileShieldCard")) return;
     var msgBtn = null;
     document.querySelectorAll("button, a, div").forEach(function(el){
@@ -1685,10 +1693,10 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
     var btnRow = msgBtn.parentElement;
     var card = document.createElement("div");
     card.id = "shProfileShieldCard";
-    card.style.cssText = "margin:10px 0;padding:12px;border-radius:18px;background:rgba(20,8,38,.78);border:1.5px solid rgba(255,215,0,.38);box-shadow:0 6px 24px rgba(0,0,0,.45);text-align:center";
+    card.style.cssText = "margin:8px 0 10px;padding:12px;border-radius:18px;background:rgba(20,8,38,.82);border:1.5px solid #ffd700;box-shadow:0 6px 24px rgba(0,0,0,.45);text-align:center";
     btnRow.parentElement.insertBefore(card, btnRow);
-    getShHtml().then(function(h){ if(h) card.innerHTML = h; });
-  }, 350);
+    buildUnified().then(function(h){ if(h) card.innerHTML = h; });
+  }, 300);
 })();
 </script>
 </body>
