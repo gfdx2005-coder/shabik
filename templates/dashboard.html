@@ -1724,14 +1724,7 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
   }
   setInterval(function(){
     var target = null;
-    document.querySelectorAll("button, a, div").forEach(function(el){
-      if(!target && (el.innerText || "").trim() === "إرسال رسالة"){
-        var row = el.parentElement;
-        var box = row ? (row.previousElementSibling || (row.parentElement && row.parentElement.previousElementSibling)) : null; if(box && box.tagName === "DIV"){ target = box; } if(false){
-          target = row.previousElementSibling;
-        }
-      }
-    });
+    document.querySelectorAll("div").forEach(function(el){ var tx=(el.innerText||"").trim(); if(!target && tx==="ش" && el.offsetWidth>220 && el.offsetHeight>=45 && el.offsetHeight<=180){ target=el; } });
     if(!target || target.dataset.realDone) return;
     loadTopProfile().then(function(html){
       if(html && target && !target.dataset.realDone){
