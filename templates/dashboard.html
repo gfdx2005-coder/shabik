@@ -1646,39 +1646,48 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
 
 <script src="/static/sh_chats.js?v=88000"></script><script>
 (function(){
+  var payloadReady = null;
+  function buildFullCard(){
+    if(payloadReady) return Promise.resolve(payloadReady);
+    return Promise.all([
+      fetch("/api/social/my_shield").then(function(r){return r.json();}),
+      fetch("/api/social/threads").then(function(r){return r.json();})
+    ]).then(function(res){
+      var d = res[0] || {}, tr = res[1] || {};
+      var nick = d.nickname || (tr.me && tr.me.nickname) || "مغلق س";
+      var rk = d.rank || 1;
+      var pts = parseInt(d.pts || 0, 10) || 0;
+      var av = (tr.me && tr.me.avatar) ? tr.me.avatar : "";
+      var shield = d.shield_html || "";
+      if(!shield && typeof getShTier === "function"){
+        var t = getShTier(pts);
+        shield = "<div style='text-align:center;padding:6px 0 8px'><img src='/api/social/rank_img/"+t.idx+"?v=90' onerror=\"this.src='/static/ranks/r"+t.idx+".png'\" style='width:225px;height:225px;object-fit:contain;filter:drop-shadow(0 0 18px "+t.brd+"66)'><div style='margin-top:-2px'><div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid "+t.brd+";background:"+t.pill+";color:#ffe875;font-weight:900;font-size:15px'>"+t.title+"</div></div><div style='margin:14px 6px 4px'><div style='width:100%;height:11px;border-radius:999px;background:rgba(255,255,255,.08);border:1.5px solid "+t.brd+"99;overflow:hidden;padding:1px'><div style='width:"+t.pct+"%;height:100%;border-radius:999px;background:"+t.bar+"'></div></div><div style='font-size:12px;color:#f3e8ff;font-weight:800;margin-top:8px'>"+t.sub+"</div></div></div>";
+      }
+      var hdr = "<div style='display:flex;justify-content:space-between;align-items:center;padding:4px 8px 12px;border-bottom:1px solid rgba(255,215,0,.22);margin-bottom:8px;width:100%;box-sizing:border-box'><div style='text-align:right'><b style='color:#ffd700;font-size:20px;display:block'>"+nick+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+rk+"</span></div>"+(av?"<img src='"+av+"' style='width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>":"<div style='width:62px;height:62px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>ش</div>")+"</div>";
+      payloadReady = hdr + shield;
+      return payloadReady;
+    });
+  }
   setInterval(function(){
-    // 1. إصلاح أيقونة الصورة المكسورة في دائرة البروفايل
-    document.querySelectorAll("img").forEach(function(im){
-      if(im.complete && im.naturalWidth === 0 && im.offsetWidth >= 45 && im.offsetWidth <= 90){
-        var p = im.parentElement;
-        im.style.display = "none";
-        if(p && !p.dataset.avFixed){
-          p.dataset.avFixed = "1";
-          p.style.display = "flex"; p.style.alignItems = "center"; p.style.justifyContent = "center";
-          p.innerHTML = "<b style=color:#ffd700;font-size:28px>ش</b>";
-        }
-      }
-    });
-    // 2. إدراج الدرع واللافتة وشريط الوَهَج أسفل اسم العضو داخل البطاقة الذهبية العلوية
-    var card = null;
+    var topBox = null;
     document.querySelectorAll("div").forEach(function(el){
-      var tx = el.innerText || "";
-      if(!card && tx.indexOf("متصل") !== -1 && el.offsetWidth > 260 && el.offsetHeight >= 75 && el.offsetHeight <= 190 && tx.indexOf("PIN:") === -1 && tx.indexOf("إرسال رسالة") === -1){
-        card = el;
+      var tx = (el.innerText || "").trim();
+      if(!topBox && el.offsetWidth > 260 && el.offsetHeight >= 60 && el.offsetHeight <= 190 && (tx === "ش" || tx.indexOf("متصل") !== -1) && tx.indexOf("PIN:") === -1 && tx.indexOf("إرسال رسالة") === -1){
+        topBox = el;
       }
     });
-    if(!card || card.dataset.shieldAdded) return;
-    card.dataset.shieldAdded = "1";
-    fetch("/api/social/my_shield").then(function(r){return r.json();}).then(function(d){
-      if(!d.ok || !d.shield_html) return;
-      var slot = document.createElement("div");
-      slot.style.cssText = "width:100%;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,215,0,.22)";
-      slot.innerHTML = d.shield_html;
-      card.style.height = "auto";
-      card.style.minHeight = "auto";
-      card.appendChild(slot);
+    if(!topBox || topBox.dataset.fullOk) return;
+    buildFullCard().then(function(html){
+      if(html && topBox && !topBox.dataset.fullOk){
+        topBox.dataset.fullOk = "1";
+        topBox.style.height = "auto";
+        topBox.style.minHeight = "auto";
+        topBox.style.display = "block";
+        topBox.style.padding = "12px";
+        topBox.innerHTML = html;
+      }
     });
-  }, 400);
+  }, 350);
 })();
 </script><script>
 (function(){
