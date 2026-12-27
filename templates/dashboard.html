@@ -1646,46 +1646,39 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
 
 <script src="/static/sh_chats.js?v=88000"></script><script>
 (function(){
-  var cachedPayload = null;
-  function getPayload(){
-    if(cachedPayload) return Promise.resolve(cachedPayload);
-    return Promise.all([
-      fetch("/api/social/my_shield").then(function(r){return r.json();}),
-      fetch("/api/social/threads").then(function(r){return r.json();})
-    ]).then(function(res){
-      var d=res[0], t=res[1];
-      if(!d.ok || !d.shield_html) return null;
-      var av=(t.ok && t.me && t.me.avatar) ? t.me.avatar : "";
-      var hdr="<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 10px 12px;border-bottom:1px solid rgba(255,215,0,.25);margin-bottom:10px;width:100%;box-sizing:border-box'><div style='text-align:right'><b style='color:#ffd700;font-size:20px;display:block'>"+(d.nickname||"عضو ش")+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+(d.rank||1)+"</span></div>"+(av?"<img src='"+av+"' style='width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>":"<div style='width:62px;height:62px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>ش</div>")+"</div>";
-      cachedPayload = hdr + d.shield_html;
-      return cachedPayload;
-    });
-  }
-  function injectIntoTopCard(){
-    var target = null;
-    document.querySelectorAll("button, a, div").forEach(function(el){
-      var tx = (el.innerText || "").trim();
-      if(tx === "إرسال رسالة" && el.offsetHeight > 25 && el.offsetHeight < 75){
-        var row = el.parentElement;
-        if(row && row.previousElementSibling && row.previousElementSibling.tagName === "DIV"){
-          target = row.previousElementSibling;
+  setInterval(function(){
+    // 1. إصلاح أيقونة الصورة المكسورة في دائرة البروفايل
+    document.querySelectorAll("img").forEach(function(im){
+      if(im.complete && im.naturalWidth === 0 && im.offsetWidth >= 45 && im.offsetWidth <= 90){
+        var p = im.parentElement;
+        im.style.display = "none";
+        if(p && !p.dataset.avFixed){
+          p.dataset.avFixed = "1";
+          p.style.display = "flex"; p.style.alignItems = "center"; p.style.justifyContent = "center";
+          p.innerHTML = "<b style=color:#ffd700;font-size:28px>ش</b>";
         }
       }
     });
-    if(!target || target.dataset.shFilled) return;
-    getPayload().then(function(html){
-      if(html && target && !target.dataset.shFilled){
-        target.dataset.shFilled = "1";
-        target.style.height = "auto";
-        target.style.minHeight = "auto";
-        target.style.display = "block";
-        target.style.padding = "12px";
-        target.innerHTML = html;
+    // 2. إدراج الدرع واللافتة وشريط الوَهَج أسفل اسم العضو داخل البطاقة الذهبية العلوية
+    var card = null;
+    document.querySelectorAll("div").forEach(function(el){
+      var tx = el.innerText || "";
+      if(!card && tx.indexOf("متصل") !== -1 && el.offsetWidth > 260 && el.offsetHeight >= 75 && el.offsetHeight <= 190 && tx.indexOf("PIN:") === -1 && tx.indexOf("إرسال رسالة") === -1){
+        card = el;
       }
     });
-  }
-  setTimeout(injectIntoTopCard, 150);
-  setInterval(injectIntoTopCard, 500);
+    if(!card || card.dataset.shieldAdded) return;
+    card.dataset.shieldAdded = "1";
+    fetch("/api/social/my_shield").then(function(r){return r.json();}).then(function(d){
+      if(!d.ok || !d.shield_html) return;
+      var slot = document.createElement("div");
+      slot.style.cssText = "width:100%;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,215,0,.22)";
+      slot.innerHTML = d.shield_html;
+      card.style.height = "auto";
+      card.style.minHeight = "auto";
+      card.appendChild(slot);
+    });
+  }, 400);
 })();
 </script><script>
 (function(){
