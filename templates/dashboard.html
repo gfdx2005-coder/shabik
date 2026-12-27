@@ -1705,5 +1705,42 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
   setTimeout(injectIntoTopCard, 150);
   setInterval(injectIntoTopCard, 500);
 })();
+</script><script>
+(function(){
+  var cacheHtml = null;
+  function loadHtml(){
+    if(cacheHtml) return Promise.resolve(cacheHtml);
+    return Promise.all([
+      fetch("/api/social/my_shield").then(function(r){return r.json();}),
+      fetch("/api/social/threads").then(function(r){return r.json();})
+    ]).then(function(res){
+      var d=res[0], tr=res[1];
+      if(!d.ok || !d.shield_html) return null;
+      var av=(tr.ok && tr.me && tr.me.avatar) ? tr.me.avatar : "";
+      var hdr="<div style='display:flex;justify-content:space-between;align-items:center;padding:4px 8px 12px;border-bottom:1px solid rgba(255,215,0,.22);margin-bottom:8px;width:100%;box-sizing:border-box'><div style='text-align:right'><b style='color:#ffd700;font-size:20px;display:block'>"+(d.nickname||"عضو ش")+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+(d.rank||1)+"</span></div>"+(av?"<img src='"+av+"' style='width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #ffd700'>":"<div style='width:62px;height:62px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>ش</div>")+"</div>";
+      cacheHtml = hdr + d.shield_html;
+      return cacheHtml;
+    });
+  }
+  setInterval(function(){
+    var box = null;
+    document.querySelectorAll("div").forEach(function(el){
+      if(!box && el.offsetWidth > 260 && el.offsetHeight >= 60 && el.offsetHeight <= 150 && (el.innerText||"").trim() === "ش"){
+        box = el;
+      }
+    });
+    if(!box || box.dataset.ok) return;
+    loadHtml().then(function(h){
+      if(h && box && !box.dataset.ok){
+        box.dataset.ok = "1";
+        box.style.height = "auto";
+        box.style.minHeight = "auto";
+        box.style.display = "block";
+        box.style.padding = "12px";
+        box.innerHTML = h;
+      }
+    });
+  }, 400);
+})();
 </script></body>
 </html>
