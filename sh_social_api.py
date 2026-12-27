@@ -300,7 +300,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       @keyframes shGlow {{ 0%,100%{{filter:drop-shadow(0 0 14px #38bdf877)}} 50%{{filter:drop-shadow(0 0 28px #38bdf8ee)}} }}
       @keyframes shSway {{ 0%,100%{{transform:rotate(-6deg)}} 50%{{transform:rotate(6deg)}} }}
       @keyframes shHalf {{ 0%,100%{{transform:rotate(-25deg)}} 50%{{transform:rotate(25deg)}} }}
-      @keyframes shSpin360 {{ 0%{{transform:rotate(0deg)}} 100%{{transform:rotate(360deg)}} }}
+      @keyframes shSpin360 {{ 0%,100%{{transform:rotate(-8deg) scale(1);filter:drop-shadow(0 0 16px #f59e0b88)}} 50%{{transform:rotate(8deg) scale(1.04);filter:drop-shadow(0 0 30px #ef4444dd)}} }}
       @keyframes shKing {{ 0%,100%{{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 18px #ffd70099)}} 50%{{transform:scale(1.05) rotate(3deg);filter:drop-shadow(0 0 34px #ef4444dd)}} }}
       .sh-anim-pulse {{ animation: shPulse 3.2s ease-in-out infinite; }}
       .sh-anim-glow {{ animation: shGlow 2.4s ease-in-out infinite; }}
@@ -310,7 +310,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=130' style='width:220px;height:220px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}66)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=140' style='width:220px;height:220px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}66)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -426,7 +426,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       @keyframes shGlow {{ 0%,100%{{filter:drop-shadow(0 0 14px #38bdf877)}} 50%{{filter:drop-shadow(0 0 28px #38bdf8ee)}} }}
       @keyframes shSway {{ 0%,100%{{transform:rotate(-6deg)}} 50%{{transform:rotate(6deg)}} }}
       @keyframes shHalf {{ 0%,100%{{transform:rotate(-25deg)}} 50%{{transform:rotate(25deg)}} }}
-      @keyframes shSpin360 {{ 0%{{transform:rotate(0deg)}} 100%{{transform:rotate(360deg)}} }}
+      @keyframes shSpin360 {{ 0%,100%{{transform:rotate(-8deg) scale(1);filter:drop-shadow(0 0 16px #f59e0b88)}} 50%{{transform:rotate(8deg) scale(1.04);filter:drop-shadow(0 0 30px #ef4444dd)}} }}
       @keyframes shKing {{ 0%,100%{{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 18px #ffd70099)}} 50%{{transform:scale(1.05) rotate(3deg);filter:drop-shadow(0 0 34px #ef4444dd)}} }}
       .sh-anim-pulse {{ animation: shPulse 3.2s ease-in-out infinite; }}
       .sh-anim-glow {{ animation: shGlow 2.4s ease-in-out infinite; }}
@@ -436,7 +436,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=130' style='width:220px;height:220px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}66)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=140' style='width:220px;height:220px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}66)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -563,7 +563,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       @keyframes shGlow {{ 0%,100%{{filter:drop-shadow(0 0 14px #38bdf877)}} 50%{{filter:drop-shadow(0 0 28px #38bdf8ee)}} }}
       @keyframes shSway {{ 0%,100%{{transform:rotate(-6deg)}} 50%{{transform:rotate(6deg)}} }}
       @keyframes shHalf {{ 0%,100%{{transform:rotate(-25deg)}} 50%{{transform:rotate(25deg)}} }}
-      @keyframes shSpin360 {{ 0%{{transform:rotate(0deg)}} 100%{{transform:rotate(360deg)}} }}
+      @keyframes shSpin360 {{ 0%,100%{{transform:rotate(-8deg) scale(1);filter:drop-shadow(0 0 16px #f59e0b88)}} 50%{{transform:rotate(8deg) scale(1.04);filter:drop-shadow(0 0 30px #ef4444dd)}} }}
       @keyframes shKing {{ 0%,100%{{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 18px #ffd70099)}} 50%{{transform:scale(1.05) rotate(3deg);filter:drop-shadow(0 0 34px #ef4444dd)}} }}
       .sh-anim-pulse {{ animation: shPulse 3.2s ease-in-out infinite; }}
       .sh-anim-glow {{ animation: shGlow 2.4s ease-in-out infinite; }}
@@ -573,7 +573,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=130' style='width:220px;height:220px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}66)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=140' style='width:220px;height:220px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}66)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -766,7 +766,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       @keyframes shGlow {{ 0%,100%{{filter:drop-shadow(0 0 14px #38bdf877)}} 50%{{filter:drop-shadow(0 0 28px #38bdf8ee)}} }}
       @keyframes shSway {{ 0%,100%{{transform:rotate(-6deg)}} 50%{{transform:rotate(6deg)}} }}
       @keyframes shHalf {{ 0%,100%{{transform:rotate(-25deg)}} 50%{{transform:rotate(25deg)}} }}
-      @keyframes shSpin360 {{ 0%{{transform:rotate(0deg)}} 100%{{transform:rotate(360deg)}} }}
+      @keyframes shSpin360 {{ 0%,100%{{transform:rotate(-8deg) scale(1);filter:drop-shadow(0 0 16px #f59e0b88)}} 50%{{transform:rotate(8deg) scale(1.04);filter:drop-shadow(0 0 30px #ef4444dd)}} }}
       @keyframes shKing {{ 0%,100%{{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 18px #ffd70099)}} 50%{{transform:scale(1.05) rotate(3deg);filter:drop-shadow(0 0 34px #ef4444dd)}} }}
       .sh-anim-pulse {{ animation: shPulse 3.2s ease-in-out infinite; }}
       .sh-anim-glow {{ animation: shGlow 2.4s ease-in-out infinite; }}
@@ -776,7 +776,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=130' style='width:220px;height:220px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}66)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=140' style='width:220px;height:220px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}66)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
