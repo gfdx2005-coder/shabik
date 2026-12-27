@@ -1648,48 +1648,51 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
 
 
 
+
 <script>
 (function(){
-  var shieldCache = null;
-  function fetchShield(){
-    if(shieldCache) return Promise.resolve(shieldCache);
-    return fetch("/api/social/my_shield").then(function(r){return r.json();}).then(function(d){
-      if(d && d.ok && d.shield_html){ shieldCache = d.shield_html; return shieldCache; }
-      return null;
+  var fullTopCache = null;
+  function getFullTop(){
+    if(fullTopCache) return Promise.resolve(fullTopCache);
+    return Promise.all([
+      fetch("/api/social/my_shield").then(function(r){return r.json();}),
+      fetch("/api/social/threads").then(function(r){return r.json();})
+    ]).then(function(res){
+      var d = res[0] || {}, tr = res[1] || {};
+      if(!d.ok || !d.shield_html) return null;
+      var nick = d.nickname || (tr.me && tr.me.nickname) || "مغلق س";
+      var rk = d.rank || 1;
+      var av = (tr.me && tr.me.avatar) ? tr.me.avatar : "";
+      var avBox = av
+        ? "<img src='"+av+"' onerror=\"this.style.display='none';this.nextElementSibling.style.display='flex'\" style='width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #ffd700;box-shadow:0 0 12px rgba(255,215,0,.45)'><div style='display:none;width:62px;height:62px;border-radius:50%;background:#260d42;border:2px solid #ffd700;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>ش</div>"
+        : "<div style='width:62px;height:62px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:26px'>ش</div>";
+      var hdr = "<div style='display:flex;justify-content:space-between;align-items:center;padding:4px 8px 12px;border-bottom:1px solid rgba(255,215,0,.22);margin-bottom:8px;width:100%;box-sizing:border-box'><div style='text-align:right'><b style='color:#ffd700;font-size:20px;display:block'>"+nick+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+rk+"</span></div>"+avBox+"</div>";
+      fullTopCache = hdr + d.shield_html;
+      return fullTopCache;
     });
   }
   setInterval(function(){
-    // إصلاح دائرة الصورة الشخصية إذا كانت بدون صورة
-    document.querySelectorAll("img").forEach(function(im){
-      if(im.complete && im.naturalWidth === 0 && im.offsetWidth >= 45){
-        var p = im.parentElement;
-        im.style.display = "none";
-        if(p && !p.dataset.avSet){
-          p.dataset.avSet = "1";
-          p.style.display = "flex"; p.style.alignItems = "center"; p.style.justifyContent = "center";
-          p.innerHTML = "<b style=color:#ffd700;font-size:28px>ش</b>";
-        }
-      }
-    });
-    // العثور على البطاقة الذهبية العلوية التي تحتوي على (متصل) وإضافة الدرع أسفل الاسم مباشرة
     var goldCard = null;
     document.querySelectorAll("div").forEach(function(el){
       if(goldCard) return;
-      var tx = el.innerText || "";
+      var tx = (el.innerText || "").trim();
       var r = el.getBoundingClientRect();
-      if(tx.indexOf("متصل") !== -1 && tx.indexOf("PIN:") === -1 && tx.indexOf("إرسال رسالة") === -1 && r.width > 240 && r.top > 30 && r.top < 250){
+      if(r.width > 240 && r.top > 30 && r.top < 250 && r.height >= 60 && r.height <= 230 && tx.indexOf("PIN:") === -1 && tx.indexOf("إرسال رسالة") === -1 && (tx === "ش" || tx.indexOf("متصل") !== -1)){
         goldCard = el;
       }
     });
-    if(!goldCard || goldCard.querySelector("#shGoldShieldSlot")) return;
-    var slot = document.createElement("div");
-    slot.id = "shGoldShieldSlot";
-    slot.style.cssText = "width:100%;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,215,0,.22);text-align:center";
-    goldCard.style.height = "auto";
-    goldCard.style.minHeight = "auto";
-    goldCard.appendChild(slot);
-    fetchShield().then(function(h){ if(h) slot.innerHTML = h; });
-  }, 350);
+    if(!goldCard || goldCard.dataset.topComplete) return;
+    getFullTop().then(function(h){
+      if(h && goldCard && !goldCard.dataset.topComplete){
+        goldCard.dataset.topComplete = "1";
+        goldCard.style.height = "auto";
+        goldCard.style.minHeight = "auto";
+        goldCard.style.display = "block";
+        goldCard.style.padding = "12px";
+        goldCard.innerHTML = h;
+      }
+    });
+  }, 300);
 })();
 </script>
 </body>
