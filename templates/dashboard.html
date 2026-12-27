@@ -1739,5 +1739,51 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
   }, 350);
 })();
 </script>
+<script>
+(function(){
+  var htmlCache = null;
+  function getCardHtml(){
+    if(htmlCache) return Promise.resolve(htmlCache);
+    return Promise.all([
+      fetch("/api/social/my_shield").then(function(r){return r.json();}),
+      fetch("/api/social/threads").then(function(r){return r.json();})
+    ]).then(function(res){
+      var d = res[0] || {}, tr = res[1] || {};
+      if(!d.ok || !d.shield_html) return null;
+      var nick = d.nickname || (tr.me && tr.me.nickname) || "مغلق س";
+      var rk = d.rank || 1;
+      var av = (tr.me && tr.me.avatar) ? tr.me.avatar : "";
+      var avBox = av
+        ? "<img src='"+av+"' onerror=\"this.style.display='none';this.nextElementSibling.style.display='flex'\" style='width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #ffd700;box-shadow:0 0 12px rgba(255,215,0,.45)'><div style='display:none;width:64px;height:64px;border-radius:50%;background:#260d42;border:2px solid #ffd700;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:28px'>ش</div>"
+        : "<div style='width:64px;height:64px;border-radius:50%;background:#260d42;border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;color:#ffd700;font-weight:900;font-size:28px'>ش</div>";
+      var hdr = "<div style='display:flex;justify-content:space-between;align-items:center;padding:4px 8px 12px;border-bottom:1px solid rgba(255,215,0,.22);margin-bottom:8px;width:100%;box-sizing:border-box'><div style='text-align:right'><b style='color:#ffd700;font-size:20px;display:block'>"+nick+"</b><span style='color:#4ade80;font-size:12px;font-weight:800'>● متصل الآن • 🏆 الترتيب #"+rk+"</span></div>"+avBox+"</div>";
+      htmlCache = hdr + d.shield_html;
+      return htmlCache;
+    });
+  }
+  setInterval(function(){
+    var box = null;
+    document.querySelectorAll("div").forEach(function(el){
+      if(box) return;
+      var r = el.getBoundingClientRect();
+      var tx = (el.innerText || "").trim();
+      if(tx === "ش" && r.width > 240 && r.height >= 60 && r.height <= 220 && r.top > 30 && r.top < 260){
+        box = el;
+      }
+    });
+    if(!box || box.dataset.topFilled) return;
+    getCardHtml().then(function(h){
+      if(h && box && !box.dataset.topFilled){
+        box.dataset.topFilled = "1";
+        box.style.height = "auto";
+        box.style.minHeight = "auto";
+        box.style.display = "block";
+        box.style.padding = "12px";
+        box.innerHTML = h;
+      }
+    });
+  }, 300);
+})();
+</script>
 </body>
 </html>
