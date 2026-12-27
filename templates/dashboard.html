@@ -1699,6 +1699,7 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
   }, 500);
 })();
 </script>
+
 <script>
 (function(){
   var cacheHtml = null;
@@ -1722,22 +1723,24 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
     });
   }
   setInterval(function(){
-    var topBox = null;
-    document.querySelectorAll("div").forEach(function(el){
-      var tx = (el.innerText || "").trim();
-      if(!topBox && tx === "ش" && el.offsetWidth > 240 && el.offsetHeight >= 55 && el.offsetHeight <= 190){
-        topBox = el;
+    var target = null;
+    document.querySelectorAll("button, a, div").forEach(function(el){
+      if(!target && (el.innerText || "").trim() === "إرسال رسالة"){
+        var row = el.parentElement;
+        if(row && row.previousElementSibling && row.previousElementSibling.tagName === "DIV"){
+          target = row.previousElementSibling;
+        }
       }
     });
-    if(!topBox || topBox.dataset.v2Done) return;
+    if(!target || target.dataset.realDone) return;
     loadTopProfile().then(function(html){
-      if(html && topBox && !topBox.dataset.v2Done){
-        topBox.dataset.v2Done = "1";
-        topBox.style.height = "auto";
-        topBox.style.minHeight = "auto";
-        topBox.style.display = "block";
-        topBox.style.padding = "12px";
-        topBox.innerHTML = html;
+      if(html && target && !target.dataset.realDone){
+        target.dataset.realDone = "1";
+        target.style.height = "auto";
+        target.style.minHeight = "auto";
+        target.style.display = "block";
+        target.style.padding = "12px";
+        target.innerHTML = html;
       }
     });
   }, 350);
