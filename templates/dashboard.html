@@ -1646,42 +1646,6 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
 
 <script src="/static/sh_chats.js?v=88000"></script><script>
 (function(){
-  setInterval(function(){
-    // 1. إصلاح أيقونة الصورة المكسورة داخل دائرة البروفايل الأصلية
-    document.querySelectorAll("img").forEach(function(im){
-      if(im.complete && im.naturalWidth === 0 && im.offsetWidth >= 50){
-        var p = im.parentElement;
-        im.style.display = "none";
-        if(p && !p.dataset.avOk){
-          p.dataset.avOk = "1";
-          p.style.display = "flex"; p.style.alignItems = "center"; p.style.justifyContent = "center";
-          p.innerHTML = "<b style=color:#ffd700;font-size:30px>ش</b>";
-        }
-      }
-    });
-    // 2. إدراج الدرع واللافتة وشريط الوَهَج مباشرةً داخل البطاقة الذهبية العلوية تحت (مغلق س / متصل)
-    if(document.getElementById("shMainShieldBox")) return;
-    var topCard = null;
-    document.querySelectorAll("div").forEach(function(el){
-      var tx = el.innerText || "";
-      if(!topCard && tx.indexOf("متصل") !== -1 && el.offsetWidth > 260 && el.offsetHeight >= 90 && el.offsetHeight <= 240 && tx.indexOf("PIN:") === -1 && tx.indexOf("إرسال رسالة") === -1){
-        topCard = el;
-      }
-    });
-    if(!topCard) return;
-    var box = document.createElement("div");
-    box.id = "shMainShieldBox";
-    box.style.cssText = "width:100%;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,215,0,.25);text-align:center";
-    topCard.style.height = "auto";
-    topCard.style.minHeight = "auto";
-    topCard.appendChild(box);
-    fetch("/api/social/my_shield").then(function(r){return r.json();}).then(function(d){
-      if(d.ok && d.shield_html){ box.innerHTML = d.shield_html; }
-    });
-  }, 400);
-})();
-</script><script>
-(function(){
   var cacheHtml = null;
   function loadHtml(){
     if(cacheHtml) return Promise.resolve(cacheHtml);
@@ -1717,5 +1681,23 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
     });
   }, 400);
 })();
-</script></body>
+</script><script>
+(function(){
+  setInterval(function(){
+    // إزالة أي أيقونة صورة مكسورة داخل دائرة البروفايل الأصلية ووضع حرف ش الذهبي
+    document.querySelectorAll("img").forEach(function(im){
+      if(im.complete && im.naturalWidth === 0 && im.offsetWidth >= 45 && im.offsetWidth <= 95){
+        var p = im.parentElement;
+        im.style.display = "none";
+        if(p && !p.dataset.avClean){
+          p.dataset.avClean = "1";
+          p.style.display = "flex"; p.style.alignItems = "center"; p.style.justifyContent = "center";
+          p.innerHTML = "<b style=color:#ffd700;font-size:28px>ش</b>";
+        }
+      }
+    });
+  }, 500);
+})();
+</script>
+</body>
 </html>
