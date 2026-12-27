@@ -227,49 +227,186 @@ def _calc_level(lv, pts):
     if pts >= 10000: return min(9, 5 + int(((pts - 10000) / 40000) * 5))
     return max(1, min(4, 1 + int((pts / 10000) * 4)))
 
+def _build_sh_svg_shield(tier_idx, main_c, sub_c, bg_c, diamonds_mode, has_crown):
+    # رسم حلقة الـ 10 دوائر الصغيرة بحرف ش حول الدائرة الرئيسية مطابق للصور الثمانية
+    ring_circles = []
+    for k in range(10):
+        ang = (k * 36 - 90) * 3.14159265 / 180.0
+        import math
+        cx = 130 + 96 * math.cos(ang)
+        cy = 138 + 96 * math.sin(ang)
+        ring_circles.append(
+            f"<circle cx='{cx:.1f}' cy='{cy:.1f}' r='13.5' fill='#1a0b2e' stroke='{main_c}' stroke-width='2.2'/>"
+            f"<text x='{cx:.1f}' y='{cy+4.5:.1f}' text-anchor='middle' fill='{main_c}' font-size='13' font-weight='900' font-family='sans-serif'>ش</text>"
+        )
+    ring_svg = "".join(ring_circles)
+
+    # رسم التاج الملكي الكبير في القمة للرتبتين 6 و 7 و 8
+    crown_svg = ""
+    if has_crown == "king":
+        crown_svg = """
+        <g transform='translate(130, 24)'>
+          <path d='M-36,16 L-44,-14 L-18,2 L0,-24 L18,2 L44,-14 L36,16 Z' fill='url(#goldGrad)' stroke='#fff3b0' stroke-width='2'/>
+          <rect x='-38' y='14' width='76' height='9' rx='4' fill='url(#goldGrad)' stroke='#fff3b0' stroke-width='1.5'/>
+          <circle cx='0' cy='-26' r='4.5' fill='#ef4444' stroke='#ffd700' stroke-width='1.5'/>
+          <circle cx='-45' cy='-16' r='3.5' fill='#38bdf8'/>
+          <circle cx='45' cy='-16' r='3.5' fill='#38bdf8'/>
+          <circle cx='0' cy='5' r='4.5' fill='#ef4444'/>
+        </g>"""
+    elif has_crown == "small":
+        crown_svg = """
+        <g transform='translate(130, 30)'>
+          <path d='M-24,10 L-28,-8 L-10,2 L0,-14 L10,2 L28,-8 L24,10 Z' fill='url(#goldGrad)' stroke='#fff3b0' stroke-width='1.5'/>
+        </g>"""
+
+    # رسم الماسات في القوس العلوي فوق حرف ش
+    gems_svg = ""
+    if diamonds_mode == "4blue":
+        pts_list = [(96, 98), (118, 86), (142, 86), (164, 98)]
+        gems_svg = "".join([f"<polygon points='{x},{y-10} {x+9},{y} {x},{y+10} {x-9},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.4'/>" for x, y in pts_list])
+    elif diamonds_mode == "5blue":
+        pts_list = [(90, 102), (109, 90), (130, 84), (151, 90), (170, 102)]
+        gems_svg = "".join([f"<polygon points='{x},{y-10} {x+8.5},{y} {x},{y+10} {x-8.5},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.4'/>" for x, y in pts_list])
+    elif diamonds_mode == "6blue":
+        pts_list = [(86, 106), (103, 93), (121, 85), (139, 85), (157, 93), (174, 106)]
+        gems_svg = "".join([f"<polygon points='{x},{y-9.5} {x+8},{y} {x},{y+9.5} {x-8},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.3'/>" for x, y in pts_list])
+    elif diamonds_mode == "ruby4":
+        pts_list = [(94, 102), (113, 90), (147, 90), (166, 102)]
+        blue_part = "".join([f"<polygon points='{x},{y-9.5} {x+8.5},{y} {x},{y+9.5} {x-8.5},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.3'/>" for x, y in pts_list])
+        ruby_part = "<polygon points='130,74 143,88 130,104 117,88' fill='url(#rubyGem)' stroke='#fecaca' stroke-width='1.6'/>"
+        gems_svg = blue_part + ruby_part
+
+    ornament = ""
+    if tier_idx >= 6:
+        ornament = f"<circle cx='130' cy='138' r='81' fill='none' stroke='{main_c}' stroke-width='5' stroke-dasharray='10 5' opacity='0.85'/>"
+
+    return f"""
+    <svg viewBox='0 0 260 265' width='225' height='230' style='overflow:visible;display:block;margin:0 auto'>
+      <defs>
+        <radialGradient id='coreBg_{tier_idx}' cx='50%' cy='42%' r='58%'>
+          <stop offset='0%' stop-color='{bg_c}'/>
+          <stop offset='100%' stop-color='#0d051a'/>
+        </radialGradient>
+        <linearGradient id='goldGrad' x1='0%' y1='0%' x2='100%' y2='100%'>
+          <stop offset='0%' stop-color='#fff3b0'/>
+          <stop offset='45%' stop-color='#ffd700'/>
+          <stop offset='100%' stop-color='#b88214'/>
+        </linearGradient>
+        <linearGradient id='blueGem' x1='0%' y1='0%' x2='100%' y2='100%'>
+          <stop offset='0%' stop-color='#ffffff'/>
+          <stop offset='40%' stop-color='#38bdf8'/>
+          <stop offset='100%' stop-color='#1d4ed8'/>
+        </linearGradient>
+        <linearGradient id='rubyGem' x1='0%' y1='0%' x2='100%' y2='100%'>
+          <stop offset='0%' stop-color='#fecaca'/>
+          <stop offset='45%' stop-color='#ef4444'/>
+          <stop offset='100%' stop-color='#7f1d1d'/>
+        </linearGradient>
+      </defs>
+      <circle cx='130' cy='138' r='112' fill='none' stroke='{main_c}' stroke-width='2.5' opacity='0.55'/>
+      {ornament}
+      {ring_svg}
+      <circle cx='130' cy='138' r='74' fill='url(#coreBg_{tier_idx})' stroke='{main_c}' stroke-width='5.5'/>
+      <circle cx='130' cy='138' r='67' fill='none' stroke='{sub_c}' stroke-width='1.8' opacity='0.8'/>
+      {gems_svg}
+      <text x='130' y='168' text-anchor='middle' fill='{main_c}' font-size='86' font-weight='900' font-family='sans-serif' style='filter:drop-shadow(0 4px 8px rgba(0,0,0,.85))'>ش</text>
+      {crown_svg}
+    </svg>"""
+
 def _royal_shield_html(lv, pts, rank_pos=1):
     pts = max(0, int(pts or 0))
     lv = _calc_level(lv, pts)
-    if lv >= 200:
-        idx, title, pct = "7", f"👑 قمة ش • المستوى {lv} 👑", 100
-        sub = "الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش 💎"
-        brd, pill_bg, bar_bg = "#ffd700", "linear-gradient(180deg,rgba(153,27,27,.6),rgba(32,10,44,.96))", "linear-gradient(90deg,#7f1d1d,#dc2626,#ffd700,#dc2626,#7f1d1d)"
-    elif lv >= 100:
-        idx, title = "6", f"♦️ عميد ش • المستوى {lv} ♦️"
-        pct = min(99, max(5, int((pts / 3000000) * 100)))
-        sub = "تم فتح الماسة الحمراء ♦️ • خطوة أخيرة نحو قمة المستوى 200 👑"
-        brd, pill_bg, bar_bg = "#f59e0b", "linear-gradient(180deg,rgba(180,83,9,.45),rgba(24,10,40,.96))", "linear-gradient(90deg,#991b1b,#f59e0b,#fde047)"
-    elif lv >= 60:
-        idx, title = "5", f"💎 نخبة ش • المستوى {lv} 💎"
-        pct = min(99, max(5, int((pts / 1000000) * 100)))
-        sub = "تم فتح 3 ماسات 💎 • الطريق نحو الماسة الحمراء الملكية 🔥"
-        brd, pill_bg, bar_bg = "#ffd700", "linear-gradient(180deg,rgba(202,138,4,.4),rgba(24,10,40,.96))", "linear-gradient(90deg,#b88214,#ffd700,#fef08a)"
-    elif lv >= 30:
-        idx, title = "4", f"✨ متألق ش • المستوى {lv} ✨"
-        pct = min(99, max(5, int((pts / 500000) * 100)))
-        sub = "باقي نصف الطريق للمستوى 60 وفتح الماسة الثالثة 💎"
-        brd, pill_bg, bar_bg = "#eab308", "linear-gradient(180deg,rgba(161,98,7,.38),rgba(24,10,40,.96))", "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
-    elif lv >= 10:
-        idx, title = "3", f"⭐ نجم ش • المستوى {lv} ⭐"
-        pct = min(99, max(5, int((pts / 150000) * 100)))
-        sub = "تم فتح الماسة الأولى 💎 • الطريق نحو الماسة الثانية"
-        brd, pill_bg, bar_bg = "#60a5fa", "linear-gradient(180deg,rgba(30,58,138,.5),rgba(18,12,38,.96))", "linear-gradient(90deg,#2563eb,#60a5fa,#e0f2fe)"
-    elif lv >= 5:
-        idx, title = "2", f"👑 بداية ش • المستوى {lv} 👑"
-        pct = min(99, max(5, int((pts / 50000) * 100)))
-        sub = "اقتربت من المستوى 10 وفتح الماسة الأولى 💎"
-        brd, pill_bg, bar_bg = "#d97706", "linear-gradient(180deg,rgba(120,53,15,.45),rgba(24,12,36,.96))", "linear-gradient(90deg,#92400e,#d97706,#fcd34d)"
+    if pts >= 4000000 or lv >= 200:
+        t_idx, title = 8, "👑 قمة ش • المستوى 200 👑"
+        pct, sub = 100, "الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش (4,000,000) 💎"
+        brd, sub_c, bg_c = "#ffd700", "#fef08a", "#3b0d28"
+        pill_bg = "linear-gradient(180deg,rgba(153,27,27,.65),rgba(32,10,44,.96))"
+        bar_bg = "linear-gradient(90deg,#7f1d1d,#dc2626,#ffd700,#dc2626,#7f1d1d)"
+        anim_cls, gems, crown = "sh-anim-king", "ruby4", "king"
+    elif pts >= 1500000:
+        t_idx, title = 7, f"♦️ عميد ش • المستوى {lv} ♦️"
+        pct = min(99, max(8, int((pts / 4000000) * 100)))
+        rem = f"{4000000 - pts:,}"
+        sub = f"متبقي {rem} نقطة للوصول إلى 👑 قمة ش • المستوى 200"
+        brd, sub_c, bg_c = "#f59e0b", "#fde68a", "#2a1238"
+        pill_bg = "linear-gradient(180deg,rgba(180,83,9,.48),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#991b1b,#f59e0b,#fde047)"
+        anim_cls, gems, crown = "sh-anim-spin360", "ruby4", "small"
+    elif pts >= 400000:
+        t_idx, title = 6, f"🔥 زعيم ش • المستوى {lv} 🔥"
+        pct = min(99, max(8, int((pts / 1500000) * 100)))
+        rem = f"{1500000 - pts:,}"
+        sub = f"متبقي {rem} نقطة للوصول إلى ♦️ عميد ش والياقوتة الحمراء"
+        brd, sub_c, bg_c = "#fbbf24", "#fef08a", "#261538"
+        pill_bg = "linear-gradient(180deg,rgba(202,138,4,.42),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#b88214,#ffd700,#fef08a)"
+        anim_cls, gems, crown = "sh-anim-sway", "4blue", "small"
+    elif pts >= 150000:
+        t_idx, title = 5, f"🏆 نخبة ش • المستوى {lv} 🏆"
+        pct = min(99, max(8, int((pts / 400000) * 100)))
+        rem = f"{400000 - pts:,}"
+        sub = f"تم فتح 6 ماسات 💎 • متبقي {rem} نقطة للوصول إلى 🔥 زعيم ش"
+        brd, sub_c, bg_c = "#ffd700", "#fde047", "#231438"
+        pill_bg = "linear-gradient(180deg,rgba(161,98,7,.4),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
+        anim_cls, gems, crown = "sh-anim-half", "6blue", "none"
+    elif pts >= 50000:
+        t_idx, title = 4, f"✨ متألق ش • المستوى {lv} ✨"
+        pct = min(99, max(8, int((pts / 150000) * 100)))
+        rem = f"{150000 - pts:,}"
+        sub = f"تم فتح 5 ماسات 💎 • متبقي {rem} نقطة للوصول إلى 🏆 نخبة ش"
+        brd, sub_c, bg_c = "#eab308", "#fef08a", "#1e1638"
+        pill_bg = "linear-gradient(180deg,rgba(161,98,7,.35),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
+        anim_cls, gems, crown = "sh-anim-sway", "5blue", "none"
+    elif pts >= 10000:
+        t_idx, title = 3, f"💎 نجم ش • المستوى {lv} 💎"
+        pct = min(99, max(8, int((pts / 50000) * 100)))
+        rem = f"{50000 - pts:,}"
+        sub = f"تم فتح 4 ماسات 💎 • متبقي {rem} نقطة للوصول إلى ✨ متألق ش"
+        brd, sub_c, bg_c = "#38bdf8", "#bae6fd", "#0f2547"
+        pill_bg = "linear-gradient(180deg,rgba(30,58,138,.52),rgba(18,12,38,.96))"
+        bar_bg = "linear-gradient(90deg,#2563eb,#38bdf8,#e0f2fe)"
+        anim_cls, gems, crown = "sh-anim-glow", "4blue", "none"
+    elif pts >= 1500:
+        t_idx, title = 2, f"✨ فضي ش • المستوى {lv} ✨"
+        pct = min(99, max(8, int((pts / 10000) * 100)))
+        rem = f"{10000 - pts:,}"
+        sub = f"متبقي {rem} نقطة للوصول إلى 💎 نجم ش وفتح 4 ماسات"
+        brd, sub_c, bg_c = "#cbd5e1", "#f8fafc", "#1c2236"
+        pill_bg = "linear-gradient(180deg,rgba(71,85,105,.48),rgba(20,12,36,.96))"
+        bar_bg = "linear-gradient(90deg,#64748b,#cbd5e1,#f8fafc)"
+        anim_cls, gems, crown = "sh-anim-pulse", "none", "none"
     else:
-        idx, title = "1", f"✨ عضو ش • المستوى {lv} ✨"
-        pct = min(99, max(5, int((pts / 10000) * 100)))
-        sub = "الانطلاقة الأولى نحو بداية ش 👑"
-        brd, pill_bg, bar_bg = "#cbd5e1", "linear-gradient(180deg,rgba(71,85,105,.45),rgba(20,12,36,.96))", "linear-gradient(90deg,#64748b,#cbd5e1,#f8fafc)"
+        t_idx, title = 1, f"👑 بداية ش • المستوى {lv} 👑"
+        pct = min(99, max(6, int((pts / 1500) * 100)))
+        rem = f"{1500 - pts:,}"
+        sub = f"الرتبة البرونزية • متبقي {rem} نقطة للوصول إلى ✨ فضي ش"
+        brd, sub_c, bg_c = "#d97706", "#fcd34d", "#261510"
+        pill_bg = "linear-gradient(180deg,rgba(120,53,15,.48),rgba(24,12,36,.96))"
+        bar_bg = "linear-gradient(90deg,#92400e,#d97706,#fcd34d)"
+        anim_cls, gems, crown = "sh-anim-pulse", "none", "none"
+
+    svg_code = _build_sh_svg_shield(t_idx, brd, sub_c, bg_c, gems, crown)
     return f"""
-    <div style='text-align:center;padding:4px 0 10px;background:transparent'>
-      <div style='display:flex;justify-content:center;align-items:center'>
-        <img src='/api/social/rank_img/{idx}?v=50' onerror="this.src='/static/ranks/r{idx}.png'" style='width:225px;height:225px;object-fit:contain;mix-blend-mode:lighten;filter:drop-shadow(0 0 16px {brd}55)'>
-      </div>
-      <div style='margin-top:-2px'>
+    <style>
+      @keyframes shPulse {{ 0%,100%{{transform:scale(1);filter:drop-shadow(0 0 12px {brd}55)}} 50%{{transform:scale(1.03);filter:drop-shadow(0 0 22px {brd}99)}} }}
+      @keyframes shGlow {{ 0%,100%{{filter:drop-shadow(0 0 14px #38bdf877)}} 50%{{filter:drop-shadow(0 0 28px #38bdf8ee)}} }}
+      @keyframes shSway {{ 0%,100%{{transform:rotate(-7deg)}} 50%{{transform:rotate(7deg)}} }}
+
+      @keyframes shHalf {{ 0%,100%{{transform:rotate(-85deg)}} 50%{{transform:rotate(85deg)}} }}
+      @keyframes shSpin360 {{ 0%{{transform:rotate(0deg)}} 100%{{transform:rotate(360deg)}} }}
+      @keyframes shKing {{ 0%{{transform:rotate(0deg) scale(1);filter:drop-shadow(0 0 18px #ffd70088)}} 50%{{transform:rotate(180deg) scale(1.05);filter:drop-shadow(0 0 32px #ef4444cc)}} 100%{{transform:rotate(360deg) scale(1);filter:drop-shadow(0 0 18px #ffd70088)}} }}
+      .sh-anim-pulse {{ animation: shPulse 3.2s ease-in-out infinite; }}
+      .sh-anim-glow {{ animation: shGlow 2.4s ease-in-out infinite; }}
+      .sh-anim-sway {{ animation: shSway 3.6s ease-in-out infinite; }}
+      .sh-anim-half {{ animation: shHalf 5.5s ease-in-out infinite; }}
+      .sh-anim-spin360 {{ animation: shSpin360 9s linear infinite; }}
+      .sh-anim-king {{ animation: shKing 10s linear infinite; }}
+    </style>
+    <div style='text-align:center;padding:4px 0 10px'>
+      <div class='{anim_cls}' style='display:inline-block'>{svg_code}</div>
+      <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
       <div style='margin:14px 6px 4px'>
@@ -311,49 +448,186 @@ def _calc_level(lv, pts):
     return max(1, min(4, 1 + int((pts / 10000) * 4)))
 
 
+def _build_sh_svg_shield(tier_idx, main_c, sub_c, bg_c, diamonds_mode, has_crown):
+    # رسم حلقة الـ 10 دوائر الصغيرة بحرف ش حول الدائرة الرئيسية مطابق للصور الثمانية
+    ring_circles = []
+    for k in range(10):
+        ang = (k * 36 - 90) * 3.14159265 / 180.0
+        import math
+        cx = 130 + 96 * math.cos(ang)
+        cy = 138 + 96 * math.sin(ang)
+        ring_circles.append(
+            f"<circle cx='{cx:.1f}' cy='{cy:.1f}' r='13.5' fill='#1a0b2e' stroke='{main_c}' stroke-width='2.2'/>"
+            f"<text x='{cx:.1f}' y='{cy+4.5:.1f}' text-anchor='middle' fill='{main_c}' font-size='13' font-weight='900' font-family='sans-serif'>ش</text>"
+        )
+    ring_svg = "".join(ring_circles)
+
+    # رسم التاج الملكي الكبير في القمة للرتبتين 6 و 7 و 8
+    crown_svg = ""
+    if has_crown == "king":
+        crown_svg = """
+        <g transform='translate(130, 24)'>
+          <path d='M-36,16 L-44,-14 L-18,2 L0,-24 L18,2 L44,-14 L36,16 Z' fill='url(#goldGrad)' stroke='#fff3b0' stroke-width='2'/>
+          <rect x='-38' y='14' width='76' height='9' rx='4' fill='url(#goldGrad)' stroke='#fff3b0' stroke-width='1.5'/>
+          <circle cx='0' cy='-26' r='4.5' fill='#ef4444' stroke='#ffd700' stroke-width='1.5'/>
+          <circle cx='-45' cy='-16' r='3.5' fill='#38bdf8'/>
+          <circle cx='45' cy='-16' r='3.5' fill='#38bdf8'/>
+          <circle cx='0' cy='5' r='4.5' fill='#ef4444'/>
+        </g>"""
+    elif has_crown == "small":
+        crown_svg = """
+        <g transform='translate(130, 30)'>
+          <path d='M-24,10 L-28,-8 L-10,2 L0,-14 L10,2 L28,-8 L24,10 Z' fill='url(#goldGrad)' stroke='#fff3b0' stroke-width='1.5'/>
+        </g>"""
+
+    # رسم الماسات في القوس العلوي فوق حرف ش
+    gems_svg = ""
+    if diamonds_mode == "4blue":
+        pts_list = [(96, 98), (118, 86), (142, 86), (164, 98)]
+        gems_svg = "".join([f"<polygon points='{x},{y-10} {x+9},{y} {x},{y+10} {x-9},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.4'/>" for x, y in pts_list])
+    elif diamonds_mode == "5blue":
+        pts_list = [(90, 102), (109, 90), (130, 84), (151, 90), (170, 102)]
+        gems_svg = "".join([f"<polygon points='{x},{y-10} {x+8.5},{y} {x},{y+10} {x-8.5},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.4'/>" for x, y in pts_list])
+    elif diamonds_mode == "6blue":
+        pts_list = [(86, 106), (103, 93), (121, 85), (139, 85), (157, 93), (174, 106)]
+        gems_svg = "".join([f"<polygon points='{x},{y-9.5} {x+8},{y} {x},{y+9.5} {x-8},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.3'/>" for x, y in pts_list])
+    elif diamonds_mode == "ruby4":
+        pts_list = [(94, 102), (113, 90), (147, 90), (166, 102)]
+        blue_part = "".join([f"<polygon points='{x},{y-9.5} {x+8.5},{y} {x},{y+9.5} {x-8.5},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.3'/>" for x, y in pts_list])
+        ruby_part = "<polygon points='130,74 143,88 130,104 117,88' fill='url(#rubyGem)' stroke='#fecaca' stroke-width='1.6'/>"
+        gems_svg = blue_part + ruby_part
+
+    ornament = ""
+    if tier_idx >= 6:
+        ornament = f"<circle cx='130' cy='138' r='81' fill='none' stroke='{main_c}' stroke-width='5' stroke-dasharray='10 5' opacity='0.85'/>"
+
+    return f"""
+    <svg viewBox='0 0 260 265' width='225' height='230' style='overflow:visible;display:block;margin:0 auto'>
+      <defs>
+        <radialGradient id='coreBg_{tier_idx}' cx='50%' cy='42%' r='58%'>
+          <stop offset='0%' stop-color='{bg_c}'/>
+          <stop offset='100%' stop-color='#0d051a'/>
+        </radialGradient>
+        <linearGradient id='goldGrad' x1='0%' y1='0%' x2='100%' y2='100%'>
+          <stop offset='0%' stop-color='#fff3b0'/>
+          <stop offset='45%' stop-color='#ffd700'/>
+          <stop offset='100%' stop-color='#b88214'/>
+        </linearGradient>
+        <linearGradient id='blueGem' x1='0%' y1='0%' x2='100%' y2='100%'>
+          <stop offset='0%' stop-color='#ffffff'/>
+          <stop offset='40%' stop-color='#38bdf8'/>
+          <stop offset='100%' stop-color='#1d4ed8'/>
+        </linearGradient>
+        <linearGradient id='rubyGem' x1='0%' y1='0%' x2='100%' y2='100%'>
+          <stop offset='0%' stop-color='#fecaca'/>
+          <stop offset='45%' stop-color='#ef4444'/>
+          <stop offset='100%' stop-color='#7f1d1d'/>
+        </linearGradient>
+      </defs>
+      <circle cx='130' cy='138' r='112' fill='none' stroke='{main_c}' stroke-width='2.5' opacity='0.55'/>
+      {ornament}
+      {ring_svg}
+      <circle cx='130' cy='138' r='74' fill='url(#coreBg_{tier_idx})' stroke='{main_c}' stroke-width='5.5'/>
+      <circle cx='130' cy='138' r='67' fill='none' stroke='{sub_c}' stroke-width='1.8' opacity='0.8'/>
+      {gems_svg}
+      <text x='130' y='168' text-anchor='middle' fill='{main_c}' font-size='86' font-weight='900' font-family='sans-serif' style='filter:drop-shadow(0 4px 8px rgba(0,0,0,.85))'>ش</text>
+      {crown_svg}
+    </svg>"""
+
 def _royal_shield_html(lv, pts, rank_pos=1):
     pts = max(0, int(pts or 0))
     lv = _calc_level(lv, pts)
-    if lv >= 200:
-        idx, title, pct = "7", f"👑 قمة ش • المستوى {lv} 👑", 100
-        sub = "الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش 💎"
-        brd, pill_bg, bar_bg = "#ffd700", "linear-gradient(180deg,rgba(153,27,27,.6),rgba(32,10,44,.96))", "linear-gradient(90deg,#7f1d1d,#dc2626,#ffd700,#dc2626,#7f1d1d)"
-    elif lv >= 100:
-        idx, title = "6", f"♦️ عميد ش • المستوى {lv} ♦️"
-        pct = min(99, max(5, int((pts / 3000000) * 100)))
-        sub = "تم فتح الماسة الحمراء ♦️ • خطوة أخيرة نحو قمة المستوى 200 👑"
-        brd, pill_bg, bar_bg = "#f59e0b", "linear-gradient(180deg,rgba(180,83,9,.45),rgba(24,10,40,.96))", "linear-gradient(90deg,#991b1b,#f59e0b,#fde047)"
-    elif lv >= 60:
-        idx, title = "5", f"💎 نخبة ش • المستوى {lv} 💎"
-        pct = min(99, max(5, int((pts / 1000000) * 100)))
-        sub = "تم فتح 3 ماسات 💎 • الطريق نحو الماسة الحمراء الملكية 🔥"
-        brd, pill_bg, bar_bg = "#ffd700", "linear-gradient(180deg,rgba(202,138,4,.4),rgba(24,10,40,.96))", "linear-gradient(90deg,#b88214,#ffd700,#fef08a)"
-    elif lv >= 30:
-        idx, title = "4", f"✨ متألق ش • المستوى {lv} ✨"
-        pct = min(99, max(5, int((pts / 500000) * 100)))
-        sub = "باقي نصف الطريق للمستوى 60 وفتح الماسة الثالثة 💎"
-        brd, pill_bg, bar_bg = "#eab308", "linear-gradient(180deg,rgba(161,98,7,.38),rgba(24,10,40,.96))", "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
-    elif lv >= 10:
-        idx, title = "3", f"⭐ نجم ش • المستوى {lv} ⭐"
-        pct = min(99, max(5, int((pts / 150000) * 100)))
-        sub = "تم فتح الماسة الأولى 💎 • الطريق نحو الماسة الثانية"
-        brd, pill_bg, bar_bg = "#60a5fa", "linear-gradient(180deg,rgba(30,58,138,.5),rgba(18,12,38,.96))", "linear-gradient(90deg,#2563eb,#60a5fa,#e0f2fe)"
-    elif lv >= 5:
-        idx, title = "2", f"👑 بداية ش • المستوى {lv} 👑"
-        pct = min(99, max(5, int((pts / 50000) * 100)))
-        sub = "اقتربت من المستوى 10 وفتح الماسة الأولى 💎"
-        brd, pill_bg, bar_bg = "#d97706", "linear-gradient(180deg,rgba(120,53,15,.45),rgba(24,12,36,.96))", "linear-gradient(90deg,#92400e,#d97706,#fcd34d)"
+    if pts >= 4000000 or lv >= 200:
+        t_idx, title = 8, "👑 قمة ش • المستوى 200 👑"
+        pct, sub = 100, "الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش (4,000,000) 💎"
+        brd, sub_c, bg_c = "#ffd700", "#fef08a", "#3b0d28"
+        pill_bg = "linear-gradient(180deg,rgba(153,27,27,.65),rgba(32,10,44,.96))"
+        bar_bg = "linear-gradient(90deg,#7f1d1d,#dc2626,#ffd700,#dc2626,#7f1d1d)"
+        anim_cls, gems, crown = "sh-anim-king", "ruby4", "king"
+    elif pts >= 1500000:
+        t_idx, title = 7, f"♦️ عميد ش • المستوى {lv} ♦️"
+        pct = min(99, max(8, int((pts / 4000000) * 100)))
+        rem = f"{4000000 - pts:,}"
+        sub = f"متبقي {rem} نقطة للوصول إلى 👑 قمة ش • المستوى 200"
+        brd, sub_c, bg_c = "#f59e0b", "#fde68a", "#2a1238"
+        pill_bg = "linear-gradient(180deg,rgba(180,83,9,.48),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#991b1b,#f59e0b,#fde047)"
+        anim_cls, gems, crown = "sh-anim-spin360", "ruby4", "small"
+    elif pts >= 400000:
+        t_idx, title = 6, f"🔥 زعيم ش • المستوى {lv} 🔥"
+        pct = min(99, max(8, int((pts / 1500000) * 100)))
+        rem = f"{1500000 - pts:,}"
+        sub = f"متبقي {rem} نقطة للوصول إلى ♦️ عميد ش والياقوتة الحمراء"
+        brd, sub_c, bg_c = "#fbbf24", "#fef08a", "#261538"
+        pill_bg = "linear-gradient(180deg,rgba(202,138,4,.42),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#b88214,#ffd700,#fef08a)"
+        anim_cls, gems, crown = "sh-anim-sway", "4blue", "small"
+    elif pts >= 150000:
+        t_idx, title = 5, f"🏆 نخبة ش • المستوى {lv} 🏆"
+        pct = min(99, max(8, int((pts / 400000) * 100)))
+        rem = f"{400000 - pts:,}"
+        sub = f"تم فتح 6 ماسات 💎 • متبقي {rem} نقطة للوصول إلى 🔥 زعيم ش"
+        brd, sub_c, bg_c = "#ffd700", "#fde047", "#231438"
+        pill_bg = "linear-gradient(180deg,rgba(161,98,7,.4),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
+        anim_cls, gems, crown = "sh-anim-half", "6blue", "none"
+    elif pts >= 50000:
+        t_idx, title = 4, f"✨ متألق ش • المستوى {lv} ✨"
+        pct = min(99, max(8, int((pts / 150000) * 100)))
+        rem = f"{150000 - pts:,}"
+        sub = f"تم فتح 5 ماسات 💎 • متبقي {rem} نقطة للوصول إلى 🏆 نخبة ش"
+        brd, sub_c, bg_c = "#eab308", "#fef08a", "#1e1638"
+        pill_bg = "linear-gradient(180deg,rgba(161,98,7,.35),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
+        anim_cls, gems, crown = "sh-anim-sway", "5blue", "none"
+    elif pts >= 10000:
+        t_idx, title = 3, f"💎 نجم ش • المستوى {lv} 💎"
+        pct = min(99, max(8, int((pts / 50000) * 100)))
+        rem = f"{50000 - pts:,}"
+        sub = f"تم فتح 4 ماسات 💎 • متبقي {rem} نقطة للوصول إلى ✨ متألق ش"
+        brd, sub_c, bg_c = "#38bdf8", "#bae6fd", "#0f2547"
+        pill_bg = "linear-gradient(180deg,rgba(30,58,138,.52),rgba(18,12,38,.96))"
+        bar_bg = "linear-gradient(90deg,#2563eb,#38bdf8,#e0f2fe)"
+        anim_cls, gems, crown = "sh-anim-glow", "4blue", "none"
+    elif pts >= 1500:
+        t_idx, title = 2, f"✨ فضي ش • المستوى {lv} ✨"
+        pct = min(99, max(8, int((pts / 10000) * 100)))
+        rem = f"{10000 - pts:,}"
+        sub = f"متبقي {rem} نقطة للوصول إلى 💎 نجم ش وفتح 4 ماسات"
+        brd, sub_c, bg_c = "#cbd5e1", "#f8fafc", "#1c2236"
+        pill_bg = "linear-gradient(180deg,rgba(71,85,105,.48),rgba(20,12,36,.96))"
+        bar_bg = "linear-gradient(90deg,#64748b,#cbd5e1,#f8fafc)"
+        anim_cls, gems, crown = "sh-anim-pulse", "none", "none"
     else:
-        idx, title = "1", f"✨ عضو ش • المستوى {lv} ✨"
-        pct = min(99, max(5, int((pts / 10000) * 100)))
-        sub = "الانطلاقة الأولى نحو بداية ش 👑"
-        brd, pill_bg, bar_bg = "#cbd5e1", "linear-gradient(180deg,rgba(71,85,105,.45),rgba(20,12,36,.96))", "linear-gradient(90deg,#64748b,#cbd5e1,#f8fafc)"
+        t_idx, title = 1, f"👑 بداية ش • المستوى {lv} 👑"
+        pct = min(99, max(6, int((pts / 1500) * 100)))
+        rem = f"{1500 - pts:,}"
+        sub = f"الرتبة البرونزية • متبقي {rem} نقطة للوصول إلى ✨ فضي ش"
+        brd, sub_c, bg_c = "#d97706", "#fcd34d", "#261510"
+        pill_bg = "linear-gradient(180deg,rgba(120,53,15,.48),rgba(24,12,36,.96))"
+        bar_bg = "linear-gradient(90deg,#92400e,#d97706,#fcd34d)"
+        anim_cls, gems, crown = "sh-anim-pulse", "none", "none"
+
+    svg_code = _build_sh_svg_shield(t_idx, brd, sub_c, bg_c, gems, crown)
     return f"""
-    <div style='text-align:center;padding:4px 0 10px;background:transparent'>
-      <div style='display:flex;justify-content:center;align-items:center'>
-        <img src='/api/social/rank_img/{idx}?v=50' onerror="this.src='/static/ranks/r{idx}.png'" style='width:225px;height:225px;object-fit:contain;mix-blend-mode:lighten;filter:drop-shadow(0 0 16px {brd}55)'>
-      </div>
-      <div style='margin-top:-2px'>
+    <style>
+      @keyframes shPulse {{ 0%,100%{{transform:scale(1);filter:drop-shadow(0 0 12px {brd}55)}} 50%{{transform:scale(1.03);filter:drop-shadow(0 0 22px {brd}99)}} }}
+      @keyframes shGlow {{ 0%,100%{{filter:drop-shadow(0 0 14px #38bdf877)}} 50%{{filter:drop-shadow(0 0 28px #38bdf8ee)}} }}
+      @keyframes shSway {{ 0%,100%{{transform:rotate(-7deg)}} 50%{{transform:rotate(7deg)}} }}
+
+      @keyframes shHalf {{ 0%,100%{{transform:rotate(-85deg)}} 50%{{transform:rotate(85deg)}} }}
+      @keyframes shSpin360 {{ 0%{{transform:rotate(0deg)}} 100%{{transform:rotate(360deg)}} }}
+      @keyframes shKing {{ 0%{{transform:rotate(0deg) scale(1);filter:drop-shadow(0 0 18px #ffd70088)}} 50%{{transform:rotate(180deg) scale(1.05);filter:drop-shadow(0 0 32px #ef4444cc)}} 100%{{transform:rotate(360deg) scale(1);filter:drop-shadow(0 0 18px #ffd70088)}} }}
+      .sh-anim-pulse {{ animation: shPulse 3.2s ease-in-out infinite; }}
+      .sh-anim-glow {{ animation: shGlow 2.4s ease-in-out infinite; }}
+      .sh-anim-sway {{ animation: shSway 3.6s ease-in-out infinite; }}
+      .sh-anim-half {{ animation: shHalf 5.5s ease-in-out infinite; }}
+      .sh-anim-spin360 {{ animation: shSpin360 9s linear infinite; }}
+      .sh-anim-king {{ animation: shKing 10s linear infinite; }}
+    </style>
+    <div style='text-align:center;padding:4px 0 10px'>
+      <div class='{anim_cls}' style='display:inline-block'>{svg_code}</div>
+      <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
       <div style='margin:14px 6px 4px'>
@@ -406,49 +680,186 @@ def _svg_diamond(cx, cy, sc=1.0, ruby=False):
     </g>"""
 
 
+def _build_sh_svg_shield(tier_idx, main_c, sub_c, bg_c, diamonds_mode, has_crown):
+    # رسم حلقة الـ 10 دوائر الصغيرة بحرف ش حول الدائرة الرئيسية مطابق للصور الثمانية
+    ring_circles = []
+    for k in range(10):
+        ang = (k * 36 - 90) * 3.14159265 / 180.0
+        import math
+        cx = 130 + 96 * math.cos(ang)
+        cy = 138 + 96 * math.sin(ang)
+        ring_circles.append(
+            f"<circle cx='{cx:.1f}' cy='{cy:.1f}' r='13.5' fill='#1a0b2e' stroke='{main_c}' stroke-width='2.2'/>"
+            f"<text x='{cx:.1f}' y='{cy+4.5:.1f}' text-anchor='middle' fill='{main_c}' font-size='13' font-weight='900' font-family='sans-serif'>ش</text>"
+        )
+    ring_svg = "".join(ring_circles)
+
+    # رسم التاج الملكي الكبير في القمة للرتبتين 6 و 7 و 8
+    crown_svg = ""
+    if has_crown == "king":
+        crown_svg = """
+        <g transform='translate(130, 24)'>
+          <path d='M-36,16 L-44,-14 L-18,2 L0,-24 L18,2 L44,-14 L36,16 Z' fill='url(#goldGrad)' stroke='#fff3b0' stroke-width='2'/>
+          <rect x='-38' y='14' width='76' height='9' rx='4' fill='url(#goldGrad)' stroke='#fff3b0' stroke-width='1.5'/>
+          <circle cx='0' cy='-26' r='4.5' fill='#ef4444' stroke='#ffd700' stroke-width='1.5'/>
+          <circle cx='-45' cy='-16' r='3.5' fill='#38bdf8'/>
+          <circle cx='45' cy='-16' r='3.5' fill='#38bdf8'/>
+          <circle cx='0' cy='5' r='4.5' fill='#ef4444'/>
+        </g>"""
+    elif has_crown == "small":
+        crown_svg = """
+        <g transform='translate(130, 30)'>
+          <path d='M-24,10 L-28,-8 L-10,2 L0,-14 L10,2 L28,-8 L24,10 Z' fill='url(#goldGrad)' stroke='#fff3b0' stroke-width='1.5'/>
+        </g>"""
+
+    # رسم الماسات في القوس العلوي فوق حرف ش
+    gems_svg = ""
+    if diamonds_mode == "4blue":
+        pts_list = [(96, 98), (118, 86), (142, 86), (164, 98)]
+        gems_svg = "".join([f"<polygon points='{x},{y-10} {x+9},{y} {x},{y+10} {x-9},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.4'/>" for x, y in pts_list])
+    elif diamonds_mode == "5blue":
+        pts_list = [(90, 102), (109, 90), (130, 84), (151, 90), (170, 102)]
+        gems_svg = "".join([f"<polygon points='{x},{y-10} {x+8.5},{y} {x},{y+10} {x-8.5},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.4'/>" for x, y in pts_list])
+    elif diamonds_mode == "6blue":
+        pts_list = [(86, 106), (103, 93), (121, 85), (139, 85), (157, 93), (174, 106)]
+        gems_svg = "".join([f"<polygon points='{x},{y-9.5} {x+8},{y} {x},{y+9.5} {x-8},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.3'/>" for x, y in pts_list])
+    elif diamonds_mode == "ruby4":
+        pts_list = [(94, 102), (113, 90), (147, 90), (166, 102)]
+        blue_part = "".join([f"<polygon points='{x},{y-9.5} {x+8.5},{y} {x},{y+9.5} {x-8.5},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.3'/>" for x, y in pts_list])
+        ruby_part = "<polygon points='130,74 143,88 130,104 117,88' fill='url(#rubyGem)' stroke='#fecaca' stroke-width='1.6'/>"
+        gems_svg = blue_part + ruby_part
+
+    ornament = ""
+    if tier_idx >= 6:
+        ornament = f"<circle cx='130' cy='138' r='81' fill='none' stroke='{main_c}' stroke-width='5' stroke-dasharray='10 5' opacity='0.85'/>"
+
+    return f"""
+    <svg viewBox='0 0 260 265' width='225' height='230' style='overflow:visible;display:block;margin:0 auto'>
+      <defs>
+        <radialGradient id='coreBg_{tier_idx}' cx='50%' cy='42%' r='58%'>
+          <stop offset='0%' stop-color='{bg_c}'/>
+          <stop offset='100%' stop-color='#0d051a'/>
+        </radialGradient>
+        <linearGradient id='goldGrad' x1='0%' y1='0%' x2='100%' y2='100%'>
+          <stop offset='0%' stop-color='#fff3b0'/>
+          <stop offset='45%' stop-color='#ffd700'/>
+          <stop offset='100%' stop-color='#b88214'/>
+        </linearGradient>
+        <linearGradient id='blueGem' x1='0%' y1='0%' x2='100%' y2='100%'>
+          <stop offset='0%' stop-color='#ffffff'/>
+          <stop offset='40%' stop-color='#38bdf8'/>
+          <stop offset='100%' stop-color='#1d4ed8'/>
+        </linearGradient>
+        <linearGradient id='rubyGem' x1='0%' y1='0%' x2='100%' y2='100%'>
+          <stop offset='0%' stop-color='#fecaca'/>
+          <stop offset='45%' stop-color='#ef4444'/>
+          <stop offset='100%' stop-color='#7f1d1d'/>
+        </linearGradient>
+      </defs>
+      <circle cx='130' cy='138' r='112' fill='none' stroke='{main_c}' stroke-width='2.5' opacity='0.55'/>
+      {ornament}
+      {ring_svg}
+      <circle cx='130' cy='138' r='74' fill='url(#coreBg_{tier_idx})' stroke='{main_c}' stroke-width='5.5'/>
+      <circle cx='130' cy='138' r='67' fill='none' stroke='{sub_c}' stroke-width='1.8' opacity='0.8'/>
+      {gems_svg}
+      <text x='130' y='168' text-anchor='middle' fill='{main_c}' font-size='86' font-weight='900' font-family='sans-serif' style='filter:drop-shadow(0 4px 8px rgba(0,0,0,.85))'>ش</text>
+      {crown_svg}
+    </svg>"""
+
 def _royal_shield_html(lv, pts, rank_pos=1):
     pts = max(0, int(pts or 0))
     lv = _calc_level(lv, pts)
-    if lv >= 200:
-        idx, title, pct = "7", f"👑 قمة ش • المستوى {lv} 👑", 100
-        sub = "الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش 💎"
-        brd, pill_bg, bar_bg = "#ffd700", "linear-gradient(180deg,rgba(153,27,27,.6),rgba(32,10,44,.96))", "linear-gradient(90deg,#7f1d1d,#dc2626,#ffd700,#dc2626,#7f1d1d)"
-    elif lv >= 100:
-        idx, title = "6", f"♦️ عميد ش • المستوى {lv} ♦️"
-        pct = min(99, max(5, int((pts / 3000000) * 100)))
-        sub = "تم فتح الماسة الحمراء ♦️ • خطوة أخيرة نحو قمة المستوى 200 👑"
-        brd, pill_bg, bar_bg = "#f59e0b", "linear-gradient(180deg,rgba(180,83,9,.45),rgba(24,10,40,.96))", "linear-gradient(90deg,#991b1b,#f59e0b,#fde047)"
-    elif lv >= 60:
-        idx, title = "5", f"💎 نخبة ش • المستوى {lv} 💎"
-        pct = min(99, max(5, int((pts / 1000000) * 100)))
-        sub = "تم فتح 3 ماسات 💎 • الطريق نحو الماسة الحمراء الملكية 🔥"
-        brd, pill_bg, bar_bg = "#ffd700", "linear-gradient(180deg,rgba(202,138,4,.4),rgba(24,10,40,.96))", "linear-gradient(90deg,#b88214,#ffd700,#fef08a)"
-    elif lv >= 30:
-        idx, title = "4", f"✨ متألق ش • المستوى {lv} ✨"
-        pct = min(99, max(5, int((pts / 500000) * 100)))
-        sub = "باقي نصف الطريق للمستوى 60 وفتح الماسة الثالثة 💎"
-        brd, pill_bg, bar_bg = "#eab308", "linear-gradient(180deg,rgba(161,98,7,.38),rgba(24,10,40,.96))", "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
-    elif lv >= 10:
-        idx, title = "3", f"⭐ نجم ش • المستوى {lv} ⭐"
-        pct = min(99, max(5, int((pts / 150000) * 100)))
-        sub = "تم فتح الماسة الأولى 💎 • الطريق نحو الماسة الثانية"
-        brd, pill_bg, bar_bg = "#60a5fa", "linear-gradient(180deg,rgba(30,58,138,.5),rgba(18,12,38,.96))", "linear-gradient(90deg,#2563eb,#60a5fa,#e0f2fe)"
-    elif lv >= 5:
-        idx, title = "2", f"👑 بداية ش • المستوى {lv} 👑"
-        pct = min(99, max(5, int((pts / 50000) * 100)))
-        sub = "اقتربت من المستوى 10 وفتح الماسة الأولى 💎"
-        brd, pill_bg, bar_bg = "#d97706", "linear-gradient(180deg,rgba(120,53,15,.45),rgba(24,12,36,.96))", "linear-gradient(90deg,#92400e,#d97706,#fcd34d)"
+    if pts >= 4000000 or lv >= 200:
+        t_idx, title = 8, "👑 قمة ش • المستوى 200 👑"
+        pct, sub = 100, "الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش (4,000,000) 💎"
+        brd, sub_c, bg_c = "#ffd700", "#fef08a", "#3b0d28"
+        pill_bg = "linear-gradient(180deg,rgba(153,27,27,.65),rgba(32,10,44,.96))"
+        bar_bg = "linear-gradient(90deg,#7f1d1d,#dc2626,#ffd700,#dc2626,#7f1d1d)"
+        anim_cls, gems, crown = "sh-anim-king", "ruby4", "king"
+    elif pts >= 1500000:
+        t_idx, title = 7, f"♦️ عميد ش • المستوى {lv} ♦️"
+        pct = min(99, max(8, int((pts / 4000000) * 100)))
+        rem = f"{4000000 - pts:,}"
+        sub = f"متبقي {rem} نقطة للوصول إلى 👑 قمة ش • المستوى 200"
+        brd, sub_c, bg_c = "#f59e0b", "#fde68a", "#2a1238"
+        pill_bg = "linear-gradient(180deg,rgba(180,83,9,.48),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#991b1b,#f59e0b,#fde047)"
+        anim_cls, gems, crown = "sh-anim-spin360", "ruby4", "small"
+    elif pts >= 400000:
+        t_idx, title = 6, f"🔥 زعيم ش • المستوى {lv} 🔥"
+        pct = min(99, max(8, int((pts / 1500000) * 100)))
+        rem = f"{1500000 - pts:,}"
+        sub = f"متبقي {rem} نقطة للوصول إلى ♦️ عميد ش والياقوتة الحمراء"
+        brd, sub_c, bg_c = "#fbbf24", "#fef08a", "#261538"
+        pill_bg = "linear-gradient(180deg,rgba(202,138,4,.42),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#b88214,#ffd700,#fef08a)"
+        anim_cls, gems, crown = "sh-anim-sway", "4blue", "small"
+    elif pts >= 150000:
+        t_idx, title = 5, f"🏆 نخبة ش • المستوى {lv} 🏆"
+        pct = min(99, max(8, int((pts / 400000) * 100)))
+        rem = f"{400000 - pts:,}"
+        sub = f"تم فتح 6 ماسات 💎 • متبقي {rem} نقطة للوصول إلى 🔥 زعيم ش"
+        brd, sub_c, bg_c = "#ffd700", "#fde047", "#231438"
+        pill_bg = "linear-gradient(180deg,rgba(161,98,7,.4),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
+        anim_cls, gems, crown = "sh-anim-half", "6blue", "none"
+    elif pts >= 50000:
+        t_idx, title = 4, f"✨ متألق ش • المستوى {lv} ✨"
+        pct = min(99, max(8, int((pts / 150000) * 100)))
+        rem = f"{150000 - pts:,}"
+        sub = f"تم فتح 5 ماسات 💎 • متبقي {rem} نقطة للوصول إلى 🏆 نخبة ش"
+        brd, sub_c, bg_c = "#eab308", "#fef08a", "#1e1638"
+        pill_bg = "linear-gradient(180deg,rgba(161,98,7,.35),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
+        anim_cls, gems, crown = "sh-anim-sway", "5blue", "none"
+    elif pts >= 10000:
+        t_idx, title = 3, f"💎 نجم ش • المستوى {lv} 💎"
+        pct = min(99, max(8, int((pts / 50000) * 100)))
+        rem = f"{50000 - pts:,}"
+        sub = f"تم فتح 4 ماسات 💎 • متبقي {rem} نقطة للوصول إلى ✨ متألق ش"
+        brd, sub_c, bg_c = "#38bdf8", "#bae6fd", "#0f2547"
+        pill_bg = "linear-gradient(180deg,rgba(30,58,138,.52),rgba(18,12,38,.96))"
+        bar_bg = "linear-gradient(90deg,#2563eb,#38bdf8,#e0f2fe)"
+        anim_cls, gems, crown = "sh-anim-glow", "4blue", "none"
+    elif pts >= 1500:
+        t_idx, title = 2, f"✨ فضي ش • المستوى {lv} ✨"
+        pct = min(99, max(8, int((pts / 10000) * 100)))
+        rem = f"{10000 - pts:,}"
+        sub = f"متبقي {rem} نقطة للوصول إلى 💎 نجم ش وفتح 4 ماسات"
+        brd, sub_c, bg_c = "#cbd5e1", "#f8fafc", "#1c2236"
+        pill_bg = "linear-gradient(180deg,rgba(71,85,105,.48),rgba(20,12,36,.96))"
+        bar_bg = "linear-gradient(90deg,#64748b,#cbd5e1,#f8fafc)"
+        anim_cls, gems, crown = "sh-anim-pulse", "none", "none"
     else:
-        idx, title = "1", f"✨ عضو ش • المستوى {lv} ✨"
-        pct = min(99, max(5, int((pts / 10000) * 100)))
-        sub = "الانطلاقة الأولى نحو بداية ش 👑"
-        brd, pill_bg, bar_bg = "#cbd5e1", "linear-gradient(180deg,rgba(71,85,105,.45),rgba(20,12,36,.96))", "linear-gradient(90deg,#64748b,#cbd5e1,#f8fafc)"
+        t_idx, title = 1, f"👑 بداية ش • المستوى {lv} 👑"
+        pct = min(99, max(6, int((pts / 1500) * 100)))
+        rem = f"{1500 - pts:,}"
+        sub = f"الرتبة البرونزية • متبقي {rem} نقطة للوصول إلى ✨ فضي ش"
+        brd, sub_c, bg_c = "#d97706", "#fcd34d", "#261510"
+        pill_bg = "linear-gradient(180deg,rgba(120,53,15,.48),rgba(24,12,36,.96))"
+        bar_bg = "linear-gradient(90deg,#92400e,#d97706,#fcd34d)"
+        anim_cls, gems, crown = "sh-anim-pulse", "none", "none"
+
+    svg_code = _build_sh_svg_shield(t_idx, brd, sub_c, bg_c, gems, crown)
     return f"""
-    <div style='text-align:center;padding:4px 0 10px;background:transparent'>
-      <div style='display:flex;justify-content:center;align-items:center'>
-        <img src='/api/social/rank_img/{idx}?v=50' onerror="this.src='/static/ranks/r{idx}.png'" style='width:225px;height:225px;object-fit:contain;mix-blend-mode:lighten;filter:drop-shadow(0 0 16px {brd}55)'>
-      </div>
-      <div style='margin-top:-2px'>
+    <style>
+      @keyframes shPulse {{ 0%,100%{{transform:scale(1);filter:drop-shadow(0 0 12px {brd}55)}} 50%{{transform:scale(1.03);filter:drop-shadow(0 0 22px {brd}99)}} }}
+      @keyframes shGlow {{ 0%,100%{{filter:drop-shadow(0 0 14px #38bdf877)}} 50%{{filter:drop-shadow(0 0 28px #38bdf8ee)}} }}
+      @keyframes shSway {{ 0%,100%{{transform:rotate(-7deg)}} 50%{{transform:rotate(7deg)}} }}
+
+      @keyframes shHalf {{ 0%,100%{{transform:rotate(-85deg)}} 50%{{transform:rotate(85deg)}} }}
+      @keyframes shSpin360 {{ 0%{{transform:rotate(0deg)}} 100%{{transform:rotate(360deg)}} }}
+      @keyframes shKing {{ 0%{{transform:rotate(0deg) scale(1);filter:drop-shadow(0 0 18px #ffd70088)}} 50%{{transform:rotate(180deg) scale(1.05);filter:drop-shadow(0 0 32px #ef4444cc)}} 100%{{transform:rotate(360deg) scale(1);filter:drop-shadow(0 0 18px #ffd70088)}} }}
+      .sh-anim-pulse {{ animation: shPulse 3.2s ease-in-out infinite; }}
+      .sh-anim-glow {{ animation: shGlow 2.4s ease-in-out infinite; }}
+      .sh-anim-sway {{ animation: shSway 3.6s ease-in-out infinite; }}
+      .sh-anim-half {{ animation: shHalf 5.5s ease-in-out infinite; }}
+      .sh-anim-spin360 {{ animation: shSpin360 9s linear infinite; }}
+      .sh-anim-king {{ animation: shKing 10s linear infinite; }}
+    </style>
+    <div style='text-align:center;padding:4px 0 10px'>
+      <div class='{anim_cls}' style='display:inline-block'>{svg_code}</div>
+      <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
       <div style='margin:14px 6px 4px'>
@@ -567,49 +978,186 @@ def _build_svg_shield(tier):
       <text x="130" y="{ty}" text-anchor="middle" fill="url(#gMet{tier})" stroke="#120624" stroke-width="2.2" paint-order="stroke" font-size="68" font-weight="900">ش</text>
     </svg>"""
 
+def _build_sh_svg_shield(tier_idx, main_c, sub_c, bg_c, diamonds_mode, has_crown):
+    # رسم حلقة الـ 10 دوائر الصغيرة بحرف ش حول الدائرة الرئيسية مطابق للصور الثمانية
+    ring_circles = []
+    for k in range(10):
+        ang = (k * 36 - 90) * 3.14159265 / 180.0
+        import math
+        cx = 130 + 96 * math.cos(ang)
+        cy = 138 + 96 * math.sin(ang)
+        ring_circles.append(
+            f"<circle cx='{cx:.1f}' cy='{cy:.1f}' r='13.5' fill='#1a0b2e' stroke='{main_c}' stroke-width='2.2'/>"
+            f"<text x='{cx:.1f}' y='{cy+4.5:.1f}' text-anchor='middle' fill='{main_c}' font-size='13' font-weight='900' font-family='sans-serif'>ش</text>"
+        )
+    ring_svg = "".join(ring_circles)
+
+    # رسم التاج الملكي الكبير في القمة للرتبتين 6 و 7 و 8
+    crown_svg = ""
+    if has_crown == "king":
+        crown_svg = """
+        <g transform='translate(130, 24)'>
+          <path d='M-36,16 L-44,-14 L-18,2 L0,-24 L18,2 L44,-14 L36,16 Z' fill='url(#goldGrad)' stroke='#fff3b0' stroke-width='2'/>
+          <rect x='-38' y='14' width='76' height='9' rx='4' fill='url(#goldGrad)' stroke='#fff3b0' stroke-width='1.5'/>
+          <circle cx='0' cy='-26' r='4.5' fill='#ef4444' stroke='#ffd700' stroke-width='1.5'/>
+          <circle cx='-45' cy='-16' r='3.5' fill='#38bdf8'/>
+          <circle cx='45' cy='-16' r='3.5' fill='#38bdf8'/>
+          <circle cx='0' cy='5' r='4.5' fill='#ef4444'/>
+        </g>"""
+    elif has_crown == "small":
+        crown_svg = """
+        <g transform='translate(130, 30)'>
+          <path d='M-24,10 L-28,-8 L-10,2 L0,-14 L10,2 L28,-8 L24,10 Z' fill='url(#goldGrad)' stroke='#fff3b0' stroke-width='1.5'/>
+        </g>"""
+
+    # رسم الماسات في القوس العلوي فوق حرف ش
+    gems_svg = ""
+    if diamonds_mode == "4blue":
+        pts_list = [(96, 98), (118, 86), (142, 86), (164, 98)]
+        gems_svg = "".join([f"<polygon points='{x},{y-10} {x+9},{y} {x},{y+10} {x-9},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.4'/>" for x, y in pts_list])
+    elif diamonds_mode == "5blue":
+        pts_list = [(90, 102), (109, 90), (130, 84), (151, 90), (170, 102)]
+        gems_svg = "".join([f"<polygon points='{x},{y-10} {x+8.5},{y} {x},{y+10} {x-8.5},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.4'/>" for x, y in pts_list])
+    elif diamonds_mode == "6blue":
+        pts_list = [(86, 106), (103, 93), (121, 85), (139, 85), (157, 93), (174, 106)]
+        gems_svg = "".join([f"<polygon points='{x},{y-9.5} {x+8},{y} {x},{y+9.5} {x-8},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.3'/>" for x, y in pts_list])
+    elif diamonds_mode == "ruby4":
+        pts_list = [(94, 102), (113, 90), (147, 90), (166, 102)]
+        blue_part = "".join([f"<polygon points='{x},{y-9.5} {x+8.5},{y} {x},{y+9.5} {x-8.5},{y}' fill='url(#blueGem)' stroke='#e0f2fe' stroke-width='1.3'/>" for x, y in pts_list])
+        ruby_part = "<polygon points='130,74 143,88 130,104 117,88' fill='url(#rubyGem)' stroke='#fecaca' stroke-width='1.6'/>"
+        gems_svg = blue_part + ruby_part
+
+    ornament = ""
+    if tier_idx >= 6:
+        ornament = f"<circle cx='130' cy='138' r='81' fill='none' stroke='{main_c}' stroke-width='5' stroke-dasharray='10 5' opacity='0.85'/>"
+
+    return f"""
+    <svg viewBox='0 0 260 265' width='225' height='230' style='overflow:visible;display:block;margin:0 auto'>
+      <defs>
+        <radialGradient id='coreBg_{tier_idx}' cx='50%' cy='42%' r='58%'>
+          <stop offset='0%' stop-color='{bg_c}'/>
+          <stop offset='100%' stop-color='#0d051a'/>
+        </radialGradient>
+        <linearGradient id='goldGrad' x1='0%' y1='0%' x2='100%' y2='100%'>
+          <stop offset='0%' stop-color='#fff3b0'/>
+          <stop offset='45%' stop-color='#ffd700'/>
+          <stop offset='100%' stop-color='#b88214'/>
+        </linearGradient>
+        <linearGradient id='blueGem' x1='0%' y1='0%' x2='100%' y2='100%'>
+          <stop offset='0%' stop-color='#ffffff'/>
+          <stop offset='40%' stop-color='#38bdf8'/>
+          <stop offset='100%' stop-color='#1d4ed8'/>
+        </linearGradient>
+        <linearGradient id='rubyGem' x1='0%' y1='0%' x2='100%' y2='100%'>
+          <stop offset='0%' stop-color='#fecaca'/>
+          <stop offset='45%' stop-color='#ef4444'/>
+          <stop offset='100%' stop-color='#7f1d1d'/>
+        </linearGradient>
+      </defs>
+      <circle cx='130' cy='138' r='112' fill='none' stroke='{main_c}' stroke-width='2.5' opacity='0.55'/>
+      {ornament}
+      {ring_svg}
+      <circle cx='130' cy='138' r='74' fill='url(#coreBg_{tier_idx})' stroke='{main_c}' stroke-width='5.5'/>
+      <circle cx='130' cy='138' r='67' fill='none' stroke='{sub_c}' stroke-width='1.8' opacity='0.8'/>
+      {gems_svg}
+      <text x='130' y='168' text-anchor='middle' fill='{main_c}' font-size='86' font-weight='900' font-family='sans-serif' style='filter:drop-shadow(0 4px 8px rgba(0,0,0,.85))'>ش</text>
+      {crown_svg}
+    </svg>"""
+
 def _royal_shield_html(lv, pts, rank_pos=1):
     pts = max(0, int(pts or 0))
     lv = _calc_level(lv, pts)
-    if lv >= 200:
-        idx, title, pct = "7", f"👑 قمة ش • المستوى {lv} 👑", 100
-        sub = "الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش 💎"
-        brd, pill_bg, bar_bg = "#ffd700", "linear-gradient(180deg,rgba(153,27,27,.6),rgba(32,10,44,.96))", "linear-gradient(90deg,#7f1d1d,#dc2626,#ffd700,#dc2626,#7f1d1d)"
-    elif lv >= 100:
-        idx, title = "6", f"♦️ عميد ش • المستوى {lv} ♦️"
-        pct = min(99, max(5, int((pts / 3000000) * 100)))
-        sub = "تم فتح الماسة الحمراء ♦️ • خطوة أخيرة نحو قمة المستوى 200 👑"
-        brd, pill_bg, bar_bg = "#f59e0b", "linear-gradient(180deg,rgba(180,83,9,.45),rgba(24,10,40,.96))", "linear-gradient(90deg,#991b1b,#f59e0b,#fde047)"
-    elif lv >= 60:
-        idx, title = "5", f"💎 نخبة ش • المستوى {lv} 💎"
-        pct = min(99, max(5, int((pts / 1000000) * 100)))
-        sub = "تم فتح 3 ماسات 💎 • الطريق نحو الماسة الحمراء الملكية 🔥"
-        brd, pill_bg, bar_bg = "#ffd700", "linear-gradient(180deg,rgba(202,138,4,.4),rgba(24,10,40,.96))", "linear-gradient(90deg,#b88214,#ffd700,#fef08a)"
-    elif lv >= 30:
-        idx, title = "4", f"✨ متألق ش • المستوى {lv} ✨"
-        pct = min(99, max(5, int((pts / 500000) * 100)))
-        sub = "باقي نصف الطريق للمستوى 60 وفتح الماسة الثالثة 💎"
-        brd, pill_bg, bar_bg = "#eab308", "linear-gradient(180deg,rgba(161,98,7,.38),rgba(24,10,40,.96))", "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
-    elif lv >= 10:
-        idx, title = "3", f"⭐ نجم ش • المستوى {lv} ⭐"
-        pct = min(99, max(5, int((pts / 150000) * 100)))
-        sub = "تم فتح الماسة الأولى 💎 • الطريق نحو الماسة الثانية"
-        brd, pill_bg, bar_bg = "#60a5fa", "linear-gradient(180deg,rgba(30,58,138,.5),rgba(18,12,38,.96))", "linear-gradient(90deg,#2563eb,#60a5fa,#e0f2fe)"
-    elif lv >= 5:
-        idx, title = "2", f"👑 بداية ش • المستوى {lv} 👑"
-        pct = min(99, max(5, int((pts / 50000) * 100)))
-        sub = "اقتربت من المستوى 10 وفتح الماسة الأولى 💎"
-        brd, pill_bg, bar_bg = "#d97706", "linear-gradient(180deg,rgba(120,53,15,.45),rgba(24,12,36,.96))", "linear-gradient(90deg,#92400e,#d97706,#fcd34d)"
+    if pts >= 4000000 or lv >= 200:
+        t_idx, title = 8, "👑 قمة ش • المستوى 200 👑"
+        pct, sub = 100, "الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش (4,000,000) 💎"
+        brd, sub_c, bg_c = "#ffd700", "#fef08a", "#3b0d28"
+        pill_bg = "linear-gradient(180deg,rgba(153,27,27,.65),rgba(32,10,44,.96))"
+        bar_bg = "linear-gradient(90deg,#7f1d1d,#dc2626,#ffd700,#dc2626,#7f1d1d)"
+        anim_cls, gems, crown = "sh-anim-king", "ruby4", "king"
+    elif pts >= 1500000:
+        t_idx, title = 7, f"♦️ عميد ش • المستوى {lv} ♦️"
+        pct = min(99, max(8, int((pts / 4000000) * 100)))
+        rem = f"{4000000 - pts:,}"
+        sub = f"متبقي {rem} نقطة للوصول إلى 👑 قمة ش • المستوى 200"
+        brd, sub_c, bg_c = "#f59e0b", "#fde68a", "#2a1238"
+        pill_bg = "linear-gradient(180deg,rgba(180,83,9,.48),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#991b1b,#f59e0b,#fde047)"
+        anim_cls, gems, crown = "sh-anim-spin360", "ruby4", "small"
+    elif pts >= 400000:
+        t_idx, title = 6, f"🔥 زعيم ش • المستوى {lv} 🔥"
+        pct = min(99, max(8, int((pts / 1500000) * 100)))
+        rem = f"{1500000 - pts:,}"
+        sub = f"متبقي {rem} نقطة للوصول إلى ♦️ عميد ش والياقوتة الحمراء"
+        brd, sub_c, bg_c = "#fbbf24", "#fef08a", "#261538"
+        pill_bg = "linear-gradient(180deg,rgba(202,138,4,.42),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#b88214,#ffd700,#fef08a)"
+        anim_cls, gems, crown = "sh-anim-sway", "4blue", "small"
+    elif pts >= 150000:
+        t_idx, title = 5, f"🏆 نخبة ش • المستوى {lv} 🏆"
+        pct = min(99, max(8, int((pts / 400000) * 100)))
+        rem = f"{400000 - pts:,}"
+        sub = f"تم فتح 6 ماسات 💎 • متبقي {rem} نقطة للوصول إلى 🔥 زعيم ش"
+        brd, sub_c, bg_c = "#ffd700", "#fde047", "#231438"
+        pill_bg = "linear-gradient(180deg,rgba(161,98,7,.4),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
+        anim_cls, gems, crown = "sh-anim-half", "6blue", "none"
+    elif pts >= 50000:
+        t_idx, title = 4, f"✨ متألق ش • المستوى {lv} ✨"
+        pct = min(99, max(8, int((pts / 150000) * 100)))
+        rem = f"{150000 - pts:,}"
+        sub = f"تم فتح 5 ماسات 💎 • متبقي {rem} نقطة للوصول إلى 🏆 نخبة ش"
+        brd, sub_c, bg_c = "#eab308", "#fef08a", "#1e1638"
+        pill_bg = "linear-gradient(180deg,rgba(161,98,7,.35),rgba(24,10,40,.96))"
+        bar_bg = "linear-gradient(90deg,#b88214,#fbbf24,#fde68a)"
+        anim_cls, gems, crown = "sh-anim-sway", "5blue", "none"
+    elif pts >= 10000:
+        t_idx, title = 3, f"💎 نجم ش • المستوى {lv} 💎"
+        pct = min(99, max(8, int((pts / 50000) * 100)))
+        rem = f"{50000 - pts:,}"
+        sub = f"تم فتح 4 ماسات 💎 • متبقي {rem} نقطة للوصول إلى ✨ متألق ش"
+        brd, sub_c, bg_c = "#38bdf8", "#bae6fd", "#0f2547"
+        pill_bg = "linear-gradient(180deg,rgba(30,58,138,.52),rgba(18,12,38,.96))"
+        bar_bg = "linear-gradient(90deg,#2563eb,#38bdf8,#e0f2fe)"
+        anim_cls, gems, crown = "sh-anim-glow", "4blue", "none"
+    elif pts >= 1500:
+        t_idx, title = 2, f"✨ فضي ش • المستوى {lv} ✨"
+        pct = min(99, max(8, int((pts / 10000) * 100)))
+        rem = f"{10000 - pts:,}"
+        sub = f"متبقي {rem} نقطة للوصول إلى 💎 نجم ش وفتح 4 ماسات"
+        brd, sub_c, bg_c = "#cbd5e1", "#f8fafc", "#1c2236"
+        pill_bg = "linear-gradient(180deg,rgba(71,85,105,.48),rgba(20,12,36,.96))"
+        bar_bg = "linear-gradient(90deg,#64748b,#cbd5e1,#f8fafc)"
+        anim_cls, gems, crown = "sh-anim-pulse", "none", "none"
     else:
-        idx, title = "1", f"✨ عضو ش • المستوى {lv} ✨"
-        pct = min(99, max(5, int((pts / 10000) * 100)))
-        sub = "الانطلاقة الأولى نحو بداية ش 👑"
-        brd, pill_bg, bar_bg = "#cbd5e1", "linear-gradient(180deg,rgba(71,85,105,.45),rgba(20,12,36,.96))", "linear-gradient(90deg,#64748b,#cbd5e1,#f8fafc)"
+        t_idx, title = 1, f"👑 بداية ش • المستوى {lv} 👑"
+        pct = min(99, max(6, int((pts / 1500) * 100)))
+        rem = f"{1500 - pts:,}"
+        sub = f"الرتبة البرونزية • متبقي {rem} نقطة للوصول إلى ✨ فضي ش"
+        brd, sub_c, bg_c = "#d97706", "#fcd34d", "#261510"
+        pill_bg = "linear-gradient(180deg,rgba(120,53,15,.48),rgba(24,12,36,.96))"
+        bar_bg = "linear-gradient(90deg,#92400e,#d97706,#fcd34d)"
+        anim_cls, gems, crown = "sh-anim-pulse", "none", "none"
+
+    svg_code = _build_sh_svg_shield(t_idx, brd, sub_c, bg_c, gems, crown)
     return f"""
-    <div style='text-align:center;padding:4px 0 10px;background:transparent'>
-      <div style='display:flex;justify-content:center;align-items:center'>
-        <img src='/api/social/rank_img/{idx}?v=50' onerror="this.src='/static/ranks/r{idx}.png'" style='width:225px;height:225px;object-fit:contain;mix-blend-mode:lighten;filter:drop-shadow(0 0 16px {brd}55)'>
-      </div>
-      <div style='margin-top:-2px'>
+    <style>
+      @keyframes shPulse {{ 0%,100%{{transform:scale(1);filter:drop-shadow(0 0 12px {brd}55)}} 50%{{transform:scale(1.03);filter:drop-shadow(0 0 22px {brd}99)}} }}
+      @keyframes shGlow {{ 0%,100%{{filter:drop-shadow(0 0 14px #38bdf877)}} 50%{{filter:drop-shadow(0 0 28px #38bdf8ee)}} }}
+      @keyframes shSway {{ 0%,100%{{transform:rotate(-7deg)}} 50%{{transform:rotate(7deg)}} }}
+
+      @keyframes shHalf {{ 0%,100%{{transform:rotate(-85deg)}} 50%{{transform:rotate(85deg)}} }}
+      @keyframes shSpin360 {{ 0%{{transform:rotate(0deg)}} 100%{{transform:rotate(360deg)}} }}
+      @keyframes shKing {{ 0%{{transform:rotate(0deg) scale(1);filter:drop-shadow(0 0 18px #ffd70088)}} 50%{{transform:rotate(180deg) scale(1.05);filter:drop-shadow(0 0 32px #ef4444cc)}} 100%{{transform:rotate(360deg) scale(1);filter:drop-shadow(0 0 18px #ffd70088)}} }}
+      .sh-anim-pulse {{ animation: shPulse 3.2s ease-in-out infinite; }}
+      .sh-anim-glow {{ animation: shGlow 2.4s ease-in-out infinite; }}
+      .sh-anim-sway {{ animation: shSway 3.6s ease-in-out infinite; }}
+      .sh-anim-half {{ animation: shHalf 5.5s ease-in-out infinite; }}
+      .sh-anim-spin360 {{ animation: shSpin360 9s linear infinite; }}
+      .sh-anim-king {{ animation: shKing 10s linear infinite; }}
+    </style>
+    <div style='text-align:center;padding:4px 0 10px'>
+      <div class='{anim_cls}' style='display:inline-block'>{svg_code}</div>
+      <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
       <div style='margin:14px 6px 4px'>
