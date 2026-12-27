@@ -229,7 +229,7 @@ def _calc_level(lv, pts):
 
 def _royal_shield_html(lv, pts, rank_pos=1):
     pts = max(0, int(pts or 0))
-    lv = _calc_level(lv, pts)
+    lv = 200 if pts >= 4000000 else min(199, max(1, int((pts / 4000000) * 199) + 1))
     if pts >= 4000000:
         idx, title = 8, "👑 قمة ش • المستوى 200 👑"
         pct, sub = 100, "الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش (4,000,000) 💎"
@@ -310,7 +310,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=200' style='width:225px;height:225px;object-fit:contain;background:transparent;display:block;margin:0 auto;-webkit-mask-image:radial-gradient(circle, #000 58%, transparent 70%);mask-image:radial-gradient(circle, #000 58%, transparent 70%);filter:drop-shadow(0 0 18px {brd}66)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=200' style='width:225px;height:225px;object-fit:contain;background:transparent;display:block;margin:0 auto;-webkit-mask-image:radial-gradient(circle at 46% 52%, #000 52%, transparent 65%);mask-image:radial-gradient(circle at 46% 52%, #000 52%, transparent 65%);filter:drop-shadow(0 0 18px {brd}66)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -355,7 +355,7 @@ def _calc_level(lv, pts):
 
 def _royal_shield_html(lv, pts, rank_pos=1):
     pts = max(0, int(pts or 0))
-    lv = _calc_level(lv, pts)
+    lv = 200 if pts >= 4000000 else min(199, max(1, int((pts / 4000000) * 199) + 1))
     if pts >= 4000000:
         idx, title = 8, "👑 قمة ش • المستوى 200 👑"
         pct, sub = 100, "الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش (4,000,000) 💎"
@@ -436,7 +436,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=200' style='width:225px;height:225px;object-fit:contain;background:transparent;display:block;margin:0 auto;-webkit-mask-image:radial-gradient(circle, #000 58%, transparent 70%);mask-image:radial-gradient(circle, #000 58%, transparent 70%);filter:drop-shadow(0 0 18px {brd}66)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=200' style='width:225px;height:225px;object-fit:contain;background:transparent;display:block;margin:0 auto;-webkit-mask-image:radial-gradient(circle at 46% 52%, #000 52%, transparent 65%);mask-image:radial-gradient(circle at 46% 52%, #000 52%, transparent 65%);filter:drop-shadow(0 0 18px {brd}66)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -492,7 +492,7 @@ def _svg_diamond(cx, cy, sc=1.0, ruby=False):
 
 def _royal_shield_html(lv, pts, rank_pos=1):
     pts = max(0, int(pts or 0))
-    lv = _calc_level(lv, pts)
+    lv = 200 if pts >= 4000000 else min(199, max(1, int((pts / 4000000) * 199) + 1))
     if pts >= 4000000:
         idx, title = 8, "👑 قمة ش • المستوى 200 👑"
         pct, sub = 100, "الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش (4,000,000) 💎"
@@ -573,7 +573,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=200' style='width:225px;height:225px;object-fit:contain;background:transparent;display:block;margin:0 auto;-webkit-mask-image:radial-gradient(circle, #000 58%, transparent 70%);mask-image:radial-gradient(circle, #000 58%, transparent 70%);filter:drop-shadow(0 0 18px {brd}66)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=200' style='width:225px;height:225px;object-fit:contain;background:transparent;display:block;margin:0 auto;-webkit-mask-image:radial-gradient(circle at 46% 52%, #000 52%, transparent 65%);mask-image:radial-gradient(circle at 46% 52%, #000 52%, transparent 65%);filter:drop-shadow(0 0 18px {brd}66)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -695,7 +695,7 @@ def _build_svg_shield(tier):
 
 def _royal_shield_html(lv, pts, rank_pos=1):
     pts = max(0, int(pts or 0))
-    lv = _calc_level(lv, pts)
+    lv = 200 if pts >= 4000000 else min(199, max(1, int((pts / 4000000) * 199) + 1))
     if pts >= 4000000:
         idx, title = 8, "👑 قمة ش • المستوى 200 👑"
         pct, sub = 100, "الحد الأقصى 👑 • أعلى رتبة ملكية في منصة ش (4,000,000) 💎"
@@ -776,7 +776,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=200' style='width:225px;height:225px;object-fit:contain;background:transparent;display:block;margin:0 auto;-webkit-mask-image:radial-gradient(circle, #000 58%, transparent 70%);mask-image:radial-gradient(circle, #000 58%, transparent 70%);filter:drop-shadow(0 0 18px {brd}66)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=200' style='width:225px;height:225px;object-fit:contain;background:transparent;display:block;margin:0 auto;-webkit-mask-image:radial-gradient(circle at 46% 52%, #000 52%, transparent 65%);mask-image:radial-gradient(circle at 46% 52%, #000 52%, transparent 65%);filter:drop-shadow(0 0 18px {brd}66)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -1239,7 +1239,7 @@ def s_view_profile_page(qp):
         cols2 = [x[1] for x in c2.execute("PRAGMA table_info(users)").fetchall()]
         pcol2 = "points" if "points" in cols2 else ("wahaj" if "wahaj" in cols2 else ("balance" if "balance" in cols2 else "0"))
         rk_pos = _user_rank_pos(c2, tp, pcol2)
-    lv = _calc_level(lv, pts)
+    lv = 200 if pts >= 4000000 else min(199, max(1, int((pts / 4000000) * 199) + 1))
     rk = f"👑 قمة ش • المستوى {lv}" if lv >= 200 else (f"♦️ عميد ش • المستوى {lv}" if lv >= 100 else (f"💎 نخبة ش • المستوى {lv}" if lv >= 60 else f"⭐ نجم ش • المستوى {lv}"))
     shield_block = _royal_shield_html(lv, pts, rk_pos)
     fr_btn = "✓ صديق معتمد" if fr_st == "accepted" else ("⏳ بانتظار القبول" if fr_st == "pending" else "أضف كصديق ➕")
