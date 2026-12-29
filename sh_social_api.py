@@ -323,19 +323,19 @@ def _royal_shield_html(lv, pts, rank_pos=1):
     <style>
       @keyframes shPulse {{ 0%,100%{{transform:scale(1);filter:drop-shadow(0 0 12px {brd}55)}} 50%{{transform:scale(1.03);filter:drop-shadow(0 0 22px {brd}aa)}} }}
       @keyframes shGlow {{ 0%,100%{{filter:drop-shadow(0 0 14px #38bdf877)}} 50%{{filter:drop-shadow(0 0 28px #38bdf8ee)}} }}
-      @keyframes shSway {{ 0%,100%{{transform:rotate(-6deg)}} 50%{{transform:rotate(6deg)}} }}
-      @keyframes shHalf {{ 0%,100%{{transform:rotate(-25deg)}} 50%{{transform:rotate(25deg)}} }}
-      @keyframes shSpin360 {{ 0%,100%{{transform:rotate(-8deg) scale(1);filter:drop-shadow(0 0 16px #f59e0b88)}} 50%{{transform:rotate(8deg) scale(1.04);filter:drop-shadow(0 0 30px #ef4444dd)}} }}
+      @keyframes shSway {{ 0%,100%{{}} 50%{{}} }}
+      @keyframes shHalf {{ 0%,100%{{}} 50%{{}} }}
+      @keyframes shSpin360 {{ 0%,100%{{ scale(1);filter:drop-shadow(0 0 16px #f59e0b88)}} 50%{{ scale(1.04);filter:drop-shadow(0 0 30px #ef4444dd)}} }}
       @keyframes shKing {{ 0%,100%{{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 18px #ffd70099)}} 50%{{transform:scale(1.05) rotate(3deg);filter:drop-shadow(0 0 34px #ef4444dd)}} }}
-      .sh-anim-pulse {{ animation: shPulse 3.2s ease-in-out infinite; }}
-      .sh-anim-glow {{ animation: shGlow 2.4s ease-in-out infinite; }}
-      .sh-anim-sway {{ animation: shSway 3.6s ease-in-out infinite; }}
-      .sh-anim-half {{ animation: shHalf 4.8s ease-in-out infinite; }}
-      .sh-anim-spin360 {{ animation: shSpin360 11s linear infinite; }}
-      .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
+      .sh-anim-pulse {{  }}
+      .sh-anim-glow {{  }}
+      .sh-anim-sway {{  }}
+      .sh-anim-half {{  }}
+      .sh-anim-spin360 {{  }}
+      .sh-anim-king {{  }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2027' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2029' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -353,14 +353,14 @@ def _royal_shield_html(lv, pts, rank_pos=1):
           <button onclick='document.getElementById("shRanksGuideModal").style.display="none"' style='background:none;border:1px solid #ffd700;color:#ffd700;border-radius:8px;padding:3px 10px;font-weight:900'>✕</button>
         </div>
         <div style='display:grid;gap:8px;font-size:12px'>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #d9770666'><img src='/static/ranks/r1.png?v=2027' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fcd34d'>1. 👑 بداية ش (برونزي)</b><div style='color:#cbd5e1'>المستويات 1 — 6 (البرونزي)</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #cbd5e166'><img src='/static/ranks/r2.png?v=2027' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#f8fafc'>2. ✨ فضي ش (فضي لؤلؤي)</b><div style='color:#cbd5e1'>المستويات 7 — 14 (الفضي اللؤلؤي)</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #38bdf866'><img src='/static/ranks/r3.png?v=2027' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#7dd3fc'>3. 💎 نجم ش (الماسة الأولى)</b><div style='color:#cbd5e1'>المستويات 15 — 29 (الماسة الأولى)</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #eab30866'><img src='/static/ranks/r4.png?v=2027' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fef08a'>4. ✨ متألق ش (ماستان)</b><div style='color:#cbd5e1'>المستويات 30 — 54 (ماستان)</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #ffd70066'><img src='/static/ranks/r5.png?v=2027' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fde047'>5. 🏆 نخبة ش (3 ماسات)</b><div style='color:#cbd5e1'>المستويات 55 — 89 (3 ماسات)</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #fbbf2466'><img src='/static/ranks/r6.png?v=2027' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fde68a'>6. 🔥 زعيم ش (4 ماسات)</b><div style='color:#cbd5e1'>المستويات 90 — 139 (4 ماسات)</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #f59e0b66'><img src='/static/ranks/r7.png?v=2027' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fca5a5'>7. ♦️ عميد ش (الياقوتة الحمراء)</b><div style='color:#cbd5e1'>المستويات 140 — 199 (الياقوتة الحمراء)</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,215,0,.12);padding:8px;border-radius:12px;border:1.5px solid #ffd700'><img src='/static/ranks/r8.png?v=2027' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#ffd700'>8. 👑 قمة ش • المستوى 200</b><div style='color:#fef08a'>المستوى 200 (القمة الملكية الحمراء)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #d9770666'><img src='/static/ranks/r1.png?v=2029' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fcd34d'>1. 👑 بداية ش (برونزي)</b><div style='color:#cbd5e1'>المستويات 1 — 6 (البرونزي)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #cbd5e166'><img src='/static/ranks/r2.png?v=2029' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#f8fafc'>2. ✨ فضي ش (فضي لؤلؤي)</b><div style='color:#cbd5e1'>المستويات 7 — 14 (الفضي اللؤلؤي)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #38bdf866'><img src='/static/ranks/r3.png?v=2029' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#7dd3fc'>3. 💎 نجم ش (الماسة الأولى)</b><div style='color:#cbd5e1'>المستويات 15 — 29 (الماسة الأولى)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #eab30866'><img src='/static/ranks/r4.png?v=2029' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fef08a'>4. ✨ متألق ش (ماستان)</b><div style='color:#cbd5e1'>المستويات 30 — 54 (ماستان)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #ffd70066'><img src='/static/ranks/r5.png?v=2029' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fde047'>5. 🏆 نخبة ش (3 ماسات)</b><div style='color:#cbd5e1'>المستويات 55 — 89 (3 ماسات)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #fbbf2466'><img src='/static/ranks/r6.png?v=2029' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fde68a'>6. 🔥 زعيم ش (4 ماسات)</b><div style='color:#cbd5e1'>المستويات 90 — 139 (4 ماسات)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #f59e0b66'><img src='/static/ranks/r7.png?v=2029' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fca5a5'>7. ♦️ عميد ش (الياقوتة الحمراء)</b><div style='color:#cbd5e1'>المستويات 140 — 199 (الياقوتة الحمراء)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,215,0,.12);padding:8px;border-radius:12px;border:1.5px solid #ffd700'><img src='/static/ranks/r8.png?v=2029' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#ffd700'>8. 👑 قمة ش • المستوى 200</b><div style='color:#fef08a'>المستوى 200 (القمة الملكية الحمراء)</div></div></div>
         </div>
       </div>
     </div>
@@ -468,19 +468,19 @@ def _royal_shield_html(lv, pts, rank_pos=1):
     <style>
       @keyframes shPulse {{ 0%,100%{{transform:scale(1);filter:drop-shadow(0 0 12px {brd}55)}} 50%{{transform:scale(1.03);filter:drop-shadow(0 0 22px {brd}aa)}} }}
       @keyframes shGlow {{ 0%,100%{{filter:drop-shadow(0 0 14px #38bdf877)}} 50%{{filter:drop-shadow(0 0 28px #38bdf8ee)}} }}
-      @keyframes shSway {{ 0%,100%{{transform:rotate(-6deg)}} 50%{{transform:rotate(6deg)}} }}
-      @keyframes shHalf {{ 0%,100%{{transform:rotate(-25deg)}} 50%{{transform:rotate(25deg)}} }}
-      @keyframes shSpin360 {{ 0%,100%{{transform:rotate(-8deg) scale(1);filter:drop-shadow(0 0 16px #f59e0b88)}} 50%{{transform:rotate(8deg) scale(1.04);filter:drop-shadow(0 0 30px #ef4444dd)}} }}
+      @keyframes shSway {{ 0%,100%{{}} 50%{{}} }}
+      @keyframes shHalf {{ 0%,100%{{}} 50%{{}} }}
+      @keyframes shSpin360 {{ 0%,100%{{ scale(1);filter:drop-shadow(0 0 16px #f59e0b88)}} 50%{{ scale(1.04);filter:drop-shadow(0 0 30px #ef4444dd)}} }}
       @keyframes shKing {{ 0%,100%{{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 18px #ffd70099)}} 50%{{transform:scale(1.05) rotate(3deg);filter:drop-shadow(0 0 34px #ef4444dd)}} }}
-      .sh-anim-pulse {{ animation: shPulse 3.2s ease-in-out infinite; }}
-      .sh-anim-glow {{ animation: shGlow 2.4s ease-in-out infinite; }}
-      .sh-anim-sway {{ animation: shSway 3.6s ease-in-out infinite; }}
-      .sh-anim-half {{ animation: shHalf 4.8s ease-in-out infinite; }}
-      .sh-anim-spin360 {{ animation: shSpin360 11s linear infinite; }}
-      .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
+      .sh-anim-pulse {{  }}
+      .sh-anim-glow {{  }}
+      .sh-anim-sway {{  }}
+      .sh-anim-half {{  }}
+      .sh-anim-spin360 {{  }}
+      .sh-anim-king {{  }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2027' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2029' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -605,19 +605,19 @@ def _royal_shield_html(lv, pts, rank_pos=1):
     <style>
       @keyframes shPulse {{ 0%,100%{{transform:scale(1);filter:drop-shadow(0 0 12px {brd}55)}} 50%{{transform:scale(1.03);filter:drop-shadow(0 0 22px {brd}aa)}} }}
       @keyframes shGlow {{ 0%,100%{{filter:drop-shadow(0 0 14px #38bdf877)}} 50%{{filter:drop-shadow(0 0 28px #38bdf8ee)}} }}
-      @keyframes shSway {{ 0%,100%{{transform:rotate(-6deg)}} 50%{{transform:rotate(6deg)}} }}
-      @keyframes shHalf {{ 0%,100%{{transform:rotate(-25deg)}} 50%{{transform:rotate(25deg)}} }}
-      @keyframes shSpin360 {{ 0%,100%{{transform:rotate(-8deg) scale(1);filter:drop-shadow(0 0 16px #f59e0b88)}} 50%{{transform:rotate(8deg) scale(1.04);filter:drop-shadow(0 0 30px #ef4444dd)}} }}
+      @keyframes shSway {{ 0%,100%{{}} 50%{{}} }}
+      @keyframes shHalf {{ 0%,100%{{}} 50%{{}} }}
+      @keyframes shSpin360 {{ 0%,100%{{ scale(1);filter:drop-shadow(0 0 16px #f59e0b88)}} 50%{{ scale(1.04);filter:drop-shadow(0 0 30px #ef4444dd)}} }}
       @keyframes shKing {{ 0%,100%{{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 18px #ffd70099)}} 50%{{transform:scale(1.05) rotate(3deg);filter:drop-shadow(0 0 34px #ef4444dd)}} }}
-      .sh-anim-pulse {{ animation: shPulse 3.2s ease-in-out infinite; }}
-      .sh-anim-glow {{ animation: shGlow 2.4s ease-in-out infinite; }}
-      .sh-anim-sway {{ animation: shSway 3.6s ease-in-out infinite; }}
-      .sh-anim-half {{ animation: shHalf 4.8s ease-in-out infinite; }}
-      .sh-anim-spin360 {{ animation: shSpin360 11s linear infinite; }}
-      .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
+      .sh-anim-pulse {{  }}
+      .sh-anim-glow {{  }}
+      .sh-anim-sway {{  }}
+      .sh-anim-half {{  }}
+      .sh-anim-spin360 {{  }}
+      .sh-anim-king {{  }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2027' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2029' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -808,19 +808,19 @@ def _royal_shield_html(lv, pts, rank_pos=1):
     <style>
       @keyframes shPulse {{ 0%,100%{{transform:scale(1);filter:drop-shadow(0 0 12px {brd}55)}} 50%{{transform:scale(1.03);filter:drop-shadow(0 0 22px {brd}aa)}} }}
       @keyframes shGlow {{ 0%,100%{{filter:drop-shadow(0 0 14px #38bdf877)}} 50%{{filter:drop-shadow(0 0 28px #38bdf8ee)}} }}
-      @keyframes shSway {{ 0%,100%{{transform:rotate(-6deg)}} 50%{{transform:rotate(6deg)}} }}
-      @keyframes shHalf {{ 0%,100%{{transform:rotate(-25deg)}} 50%{{transform:rotate(25deg)}} }}
-      @keyframes shSpin360 {{ 0%,100%{{transform:rotate(-8deg) scale(1);filter:drop-shadow(0 0 16px #f59e0b88)}} 50%{{transform:rotate(8deg) scale(1.04);filter:drop-shadow(0 0 30px #ef4444dd)}} }}
+      @keyframes shSway {{ 0%,100%{{}} 50%{{}} }}
+      @keyframes shHalf {{ 0%,100%{{}} 50%{{}} }}
+      @keyframes shSpin360 {{ 0%,100%{{ scale(1);filter:drop-shadow(0 0 16px #f59e0b88)}} 50%{{ scale(1.04);filter:drop-shadow(0 0 30px #ef4444dd)}} }}
       @keyframes shKing {{ 0%,100%{{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 18px #ffd70099)}} 50%{{transform:scale(1.05) rotate(3deg);filter:drop-shadow(0 0 34px #ef4444dd)}} }}
-      .sh-anim-pulse {{ animation: shPulse 3.2s ease-in-out infinite; }}
-      .sh-anim-glow {{ animation: shGlow 2.4s ease-in-out infinite; }}
-      .sh-anim-sway {{ animation: shSway 3.6s ease-in-out infinite; }}
-      .sh-anim-half {{ animation: shHalf 4.8s ease-in-out infinite; }}
-      .sh-anim-spin360 {{ animation: shSpin360 11s linear infinite; }}
-      .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
+      .sh-anim-pulse {{  }}
+      .sh-anim-glow {{  }}
+      .sh-anim-sway {{  }}
+      .sh-anim-half {{  }}
+      .sh-anim-spin360 {{  }}
+      .sh-anim-king {{  }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2027' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2029' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -1303,8 +1303,7 @@ def s_view_profile_page(qp):
         <div onclick='blkUser()' style='cursor:pointer;padding:15px 6px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center;color:#fca5a5'><span>🚫 حظر / فك حظر العضو</span><span>‹</span></div>
       </div>"""
     return f"""<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>{nk}</title>
-    <style>@keyframes shSpin{{0%{{transform:rotate(0deg)}}100%{{transform:rotate(360deg)}}}}@keyframes shGlow{{0%,100%{{box-shadow:0 0 10px rgba(255,215,0,.35)}}50%{{box-shadow:0 0 22px rgba(255,215,0,.85)}}}}.sh-ring{{position:relative;width:186px;height:186px;margin:14px auto;background:transparent}}.sh-orb-fast{{animation:shSpin 14s linear infinite}}.sh-orb-slow{{animation:shSpin 32s linear infinite}}.sh-orb-still{{}}.sh-rk{{display:inline-block;padding:6px 18px;border-radius:999px;border:1.5px solid #ffd700;background:rgba(255,215,0,.1);color:#ffe875;font-weight:900;font-size:13px;animation:shGlow 2.2s infinite}}</style></head>
-    <body style='margin:0;background:linear-gradient(180deg,#1a0633,#0d031c);color:#fff;font-family:sans-serif;min-height:100vh'>
+    <style>@keyframes shSpin{{0%{{}}100%{{}}}}@keyframes shGlow{{0%,100%{{box-shadow:0 0 10px rgba(255,215,0,.35)}}50%{{box-shadow:0 0 22px rgba(255,215,0,.85)}}}}.sh-ring{{position:relative;width:186px;height:186px;margin:14px auto;background:transparent}}.sh-orb-fast{{padding:6px 18px;border-radius:999px;border:1.5px solid #ffd700;background:rgba(255,215,0,.1);color:#ffe875;font-weight:900;font-size:13px;'margin:0;background:linear-gradient(180deg,#1a0633,#0d031c);color:#fff;font-family:sans-serif;min-height:100vh'>
     <div style='max-width:480px;margin:0 auto;padding:14px'>
       <div style='display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid rgba(255,215,0,.18)'>
         <div style='display:flex;align-items:center;gap:8px'><button onclick='location.href="/dashboard"' style='background:none;border:none;color:#ffd700;font-size:22px;font-weight:900;cursor:pointer'>→</button><b style='color:#ffd700;font-size:14px'>رمز PIN</b></div>
