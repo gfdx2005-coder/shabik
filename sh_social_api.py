@@ -1238,7 +1238,6 @@ def s_badge_count():
         m_cnt = c.execute("SELECT COUNT(*) FROM sh_private_msgs WHERE to_pin=? AND is_read=0", (mp,)).fetchone()[0]
     return jsonify({"ok": True, "total": int(v_cnt + r_cnt + m_cnt), "visitors": int(v_cnt), "requests": int(r_cnt), "msgs": int(m_cnt)})
 
-@social_bp.route("/profile/<qp>")
 def _fetch_real_member(pin):
     pin = str(pin or "").strip()
     info = {"name": f"عضو #{pin}", "pts": 0, "lv": 1, "avatar": ""}
@@ -1276,6 +1275,7 @@ def _fetch_real_member(pin):
         info["lv"] = max(1, min(200, info["pts"] // 20000 + 1))
     return info
 
+@social_bp.route("/profile/<qp>")
 def s_view_profile_page(*args, **kwargs):
     pin = str(kwargs.get("qp") or kwargs.get("pin") or (args[0] if args else "") or request.args.get("qp") or request.args.get("pin") or "").strip()
     u = _fetch_real_member(pin)
