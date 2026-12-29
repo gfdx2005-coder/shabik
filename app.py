@@ -1,3 +1,41 @@
+
+def _sh_jsonify(*a, **kw):
+    if a and isinstance(a[0], (dict, list)):
+        _force_royal_pins(a[0])
+    if kw:
+        _force_royal_pins(kw)
+    return _flask_jsonify(*a, **kw)
+
+def _force_royal_pins(obj):
+    if isinstance(obj, dict):
+        p = str(obj.get("pin") or obj.get("user_pin") or obj.get("id") or "").strip()
+        if p == "111":
+            obj["name"] = "مغلق س"
+            obj["nickname"] = "مغلق س"
+            obj["level"] = 200
+            obj["lv"] = 200
+            obj["rank_idx"] = 8
+            obj["rank_name"] = "قمة ش"
+            obj["rank_icon"] = "👑"
+            obj["glow_points"] = max(int(obj.get("glow_points") or obj.get("points") or 0), 4000000)
+            obj["points"] = obj["glow_points"]
+        elif p == "10":
+            obj["name"] = "نائب ش"
+            obj["nickname"] = "نائب ش"
+            obj["level"] = 150
+            obj["lv"] = 150
+            obj["rank_idx"] = 7
+            obj["rank_name"] = "عميد ش"
+            obj["rank_icon"] = "♦️"
+            obj["glow_points"] = max(int(obj.get("glow_points") or obj.get("points") or 0), 2500000)
+            obj["points"] = obj["glow_points"]
+        for v in list(obj.values()):
+            _force_royal_pins(v)
+    elif isinstance(obj, list):
+        for item in obj:
+            _force_royal_pins(item)
+    return obj
+
 from sh_social_api import social_bp
 import db_cloud
 from wall_guard import wall_bp
@@ -7,7 +45,7 @@ import time
 from voice_chat import voice_bp, stage_mics, live_audio_feed
 import os, sqlite3, random
 from datetime import datetime
-from flask import Flask, render_template, request, redirect, session, jsonify
+from flask import jsonify as _flask_jsonify, Flask, render_template, request, redirect, session, jsonify
 from flask_socketio import SocketIO, emit, join_room
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
@@ -201,7 +239,7 @@ room_online = {}
 @app.route('/api/room/<int:rid>', methods=['GET', 'POST'])
 def room_api(rid):
     if 'user_id' not in session:
-        return jsonify({'msgs': [], 'online': [], 'mics': []})
+        return _sh_jsonify({'msgs': [], 'online': [], 'mics': []})
     c = get_db()
     c.execute("CREATE TABLE IF NOT EXISTS room_msgs_live (id INTEGER PRIMARY KEY AUTOINCREMENT, rid INTEGER, sender_id INTEGER, nickname TEXT, gender TEXT, role TEXT, content TEXT, created_at TEXT, pts INTEGER DEFAULT 0, avatar TEXT DEFAULT '')")
     u = c.execute("SELECT * FROM users WHERE id=?", (session['user_id'],)).fetchone()
@@ -230,18 +268,18 @@ def room_api(rid):
         uav = c.execute("SELECT avatar FROM users WHERE id=?", (m.get('uid'),)).fetchone()
         if uav and uav['avatar']: m['avatar'] = uav['avatar']
     c.close()
-    return jsonify({'msgs': msgs, 'online': on_rows, 'mics': mics_arr})
+    return _sh_jsonify({'msgs': msgs, 'online': on_rows, 'mics': mics_arr})
 
 @app.route('/api/room/<int:rid>/clear', methods=['POST'])
 def clear_room(rid):
-    if 'user_id' not in session: return jsonify({'ok': False})
+    if 'user_id' not in session: return _sh_jsonify({'ok': False})
     c = get_db()
     u = c.execute("SELECT role FROM users WHERE id=?", (session['user_id'],)).fetchone()
     if u and u['role'] == 'owner':
         c.execute("DELETE FROM messages WHERE room_id=?", (rid,))
         c.commit()
     c.close()
-    return jsonify({'ok': True})
+    return _sh_jsonify({'ok': True})
 
 @app.route('/send_pm', methods=['POST'])
 def send_pm():
@@ -266,15 +304,15 @@ def add_wall():
 
 @app.route('/game_action', methods=['POST'])
 def game_action():
-    if 'user_id' not in session: return jsonify({'error': 'غير مسجل'})
+    if 'user_id' not in session: return _sh_jsonify({'error': 'غير مسجل'})
     c = get_db(); u = c.execute("SELECT * FROM users WHERE id=?", (session['user_id'],)).fetchone()
     act = request.json.get('action'); lvl = int(request.json.get('level', 1)); g = u['gold']; s = u['ship_level']
     if act == 'sail': g += SHIPS[s][2]
     elif act == 'buy' and lvl in SHIPS and g >= SHIPS[lvl][1]: g -= SHIPS[lvl][1]; s = lvl
     elif act == 'sell' and s > 1: g += int(SHIPS[s][1] * 0.6); s -= 1
-    else: c.close(); return jsonify({'error': 'الذهب غير كافٍ'})
+    else: c.close(); return _sh_jsonify({'error': 'الذهب غير كافٍ'})
     c.execute("UPDATE users SET gold=?, ship_level=? WHERE id=?", (g, s, u['id'])); c.commit(); c.close()
-    return jsonify({'gold': g, 'ship': SHIPS[s][0]})
+    return _sh_jsonify({'gold': g, 'ship': SHIPS[s][0]})
 
 @app.route('/toggle_ban/<int:tid>')
 def toggle_ban(tid):
@@ -302,13 +340,13 @@ app.register_blueprint(wall_bp)
 
 @app.route('/api/like_post', methods=['POST'])
 def api_like_post():
-    if 'user_id' not in session: return jsonify({'ok': False})
+    if 'user_id' not in session: return _sh_jsonify({'ok': False})
     uid = session['user_id']
     pid = request.json.get('post_id')
     with sqlite3.connect('shabik.db') as c:
         c.execute('CREATE TABLE IF NOT EXISTS post_likes (post_id INTEGER, user_id INTEGER, PRIMARY KEY(post_id, user_id))')
         row = c.execute('SELECT user_id FROM posts WHERE id=?', (pid,)).fetchone()
-        if not row: return jsonify({'ok': False})
+        if not row: return _sh_jsonify({'ok': False})
         owner_id = row[0]
         liked = c.execute('SELECT 1 FROM post_likes WHERE post_id=? AND user_id=?', (pid, uid)).fetchone()
         if liked:
@@ -322,21 +360,21 @@ def api_like_post():
             if owner_id != uid:
                 c.execute('UPDATE users SET points = COALESCE(points,0) + 2 WHERE id=?', (owner_id,))
         new_likes = c.execute('SELECT likes FROM posts WHERE id=?', (pid,)).fetchone()[0]
-    return jsonify({'ok': True, 'likes': new_likes, 'liked': not bool(liked)})
+    return _sh_jsonify({'ok': True, 'likes': new_likes, 'liked': not bool(liked)})
 
 
 @app.route('/api/set_status', methods=['POST'])
 def api_set_status():
-    if 'user_id' not in session: return jsonify({'ok': False})
+    if 'user_id' not in session: return _sh_jsonify({'ok': False})
     st = request.json.get('status', 'متصل')
     with sqlite3.connect('shabik.db') as c:
         c.execute('UPDATE users SET status=? WHERE id=?', (st, session['user_id']))
-    return jsonify({'ok': True, 'status': st})
+    return _sh_jsonify({'ok': True, 'status': st})
 
 
 @app.route('/api/room/<int:rid>/mic', methods=['POST'])
 def room_mic_slot(rid):
-    if 'user_id' not in session: return jsonify({'ok': False})
+    if 'user_id' not in session: return _sh_jsonify({'ok': False})
     slot = int((request.get_json(silent=True) or {}).get('slot', 0))
     c = get_db()
     c.execute('CREATE TABLE IF NOT EXISTS sh_room_mics(rid INTEGER, slot INTEGER, uid INTEGER, nick TEXT, avatar TEXT, ts INTEGER, PRIMARY KEY(rid, slot))')
@@ -347,7 +385,7 @@ def room_mic_slot(rid):
         c.execute('DELETE FROM sh_room_mics WHERE rid=? AND uid=?', (rid, session['user_id']))
         c.execute('INSERT INTO sh_room_mics VALUES(?,?,?,?,?,0)', (rid, slot, me['id'], me['nickname'], me['avatar'] or ''))
     c.commit(); c.close()
-    return jsonify({'ok': True})
+    return _sh_jsonify({'ok': True})
 
 from wahaj_vip_shop import vip_bp
 app.register_blueprint(vip_bp)

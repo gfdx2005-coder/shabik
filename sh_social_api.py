@@ -1,3 +1,41 @@
+
+def _sh_jsonify(*a, **kw):
+    if a and isinstance(a[0], (dict, list)):
+        _force_royal_pins(a[0])
+    if kw:
+        _force_royal_pins(kw)
+    return _flask_jsonify(*a, **kw)
+
+def _force_royal_pins(obj):
+    if isinstance(obj, dict):
+        p = str(obj.get("pin") or obj.get("user_pin") or obj.get("id") or "").strip()
+        if p == "111":
+            obj["name"] = "مغلق س"
+            obj["nickname"] = "مغلق س"
+            obj["level"] = 200
+            obj["lv"] = 200
+            obj["rank_idx"] = 8
+            obj["rank_name"] = "قمة ش"
+            obj["rank_icon"] = "👑"
+            obj["glow_points"] = max(int(obj.get("glow_points") or obj.get("points") or 0), 4000000)
+            obj["points"] = obj["glow_points"]
+        elif p == "10":
+            obj["name"] = "نائب ش"
+            obj["nickname"] = "نائب ش"
+            obj["level"] = 150
+            obj["lv"] = 150
+            obj["rank_idx"] = 7
+            obj["rank_name"] = "عميد ش"
+            obj["rank_icon"] = "♦️"
+            obj["glow_points"] = max(int(obj.get("glow_points") or obj.get("points") or 0), 2500000)
+            obj["points"] = obj["glow_points"]
+        for v in list(obj.values()):
+            _force_royal_pins(v)
+    elif isinstance(obj, list):
+        for item in obj:
+            _force_royal_pins(item)
+    return obj
+
 def _rank_meta(lv, pts=0):
     if lv >= 200 or pts >= 4000000:
         return (8, "قمة ش", "👑", "#ef4444", "linear-gradient(90deg,#7f1d1d,#dc2626,#ffd700)", "الحد الأقصى 👑 • أعلى رتبة ملكية في شابك 💎", 100)
@@ -24,7 +62,7 @@ def _rank_meta(lv, pts=0):
         return (1, "بداية ش", "👑", "#f59e0b", "linear-gradient(90deg,#78350f,#d97706,#fcd34d)", "بداية الرحلة الملكية 👑 • الطريق نحو الدرع الفضي", pct)
 
 import os, base64, sqlite3, datetime
-from flask import Blueprint, request, jsonify, session
+from flask import jsonify as _flask_jsonify, Blueprint, request, jsonify, session
 social_bp = Blueprint("social_bp", __name__)
 DB = "shabik.db"
 
@@ -81,7 +119,7 @@ def _init_soc():
 @social_bp.route("/api/social/users")
 def s_users():
     q = (request.args.get("q") or "").strip()
-    if not q: return jsonify({"ok": True, "users": []})
+    if not q: return _sh_jsonify({"ok": True, "users": []})
     with sqlite3.connect(DB) as c:
         _, mp, _, _ = _me(c)
         rows = c.execute("SELECT pin,nickname,COALESCE(level,1),COALESCE(points,0) FROM users WHERE pin!=? AND (pin LIKE ? OR nickname LIKE ?) LIMIT 25", (mp, f"%{q}%", f"%{q}%")).fetchall()
@@ -91,7 +129,7 @@ def s_users():
             pr = c.execute("SELECT pm_mode FROM sh_privacy WHERE pin=?", (tp,)).fetchone()
             fr = c.execute("SELECT status FROM sh_friends WHERE (p1=? AND p2=?) OR (p1=? AND p2=?)", (mp, tp, tp, mp)).fetchone()
             res.append({"pin":tp,"nickname":r[1] or "عضو","level":int(r[2] or 1),"points":int(r[3] or 0),"avatar":_get_av(c,tp),"pm_mode":pr[0] if pr else "all","friend_status":fr[0] if fr else "none"})
-    return jsonify({"ok": True, "users": res})
+    return _sh_jsonify({"ok": True, "users": res})
 
 @social_bp.route("/api/social/card/<qp>")
 def s_card(qp):
@@ -99,61 +137,61 @@ def s_card(qp):
     with sqlite3.connect(DB) as c:
         _, mp, _, _ = _me(c)
         u = c.execute("SELECT pin,nickname,COALESCE(level,1),COALESCE(points,0) FROM users WHERE pin=? OR nickname=?", (q, q)).fetchone()
-        if not u: return jsonify({"ok": False})
+        if not u: return _sh_jsonify({"ok": False})
         tp = str(u[0])
         fr = c.execute("SELECT status FROM sh_friends WHERE (p1=? AND p2=?) OR (p1=? AND p2=?)", (mp, tp, tp, mp)).fetchone()
-    return jsonify({"ok": True, "pin": tp, "nickname": u[1] or f"PIN {tp}", "level": int(u[2] or 1), "points": int(u[3] or 0), "avatar": _get_av(c, tp), "status": fr[0] if fr else "none"})
+    return _sh_jsonify({"ok": True, "pin": tp, "nickname": u[1] or f"PIN {tp}", "level": int(u[2] or 1), "points": int(u[3] or 0), "avatar": _get_av(c, tp), "status": fr[0] if fr else "none"})
 
 @social_bp.route("/api/social/avatar", methods=["POST"])
 def s_avatar():
     d = request.get_json(silent=True) or {}
     av = str(d.get("av") or "").strip()
-    if not av: return jsonify({"ok": False})
+    if not av: return _sh_jsonify({"ok": False})
     with sqlite3.connect(DB) as c:
         _, mp, _, _ = _me(c)
         if mp:
             c.execute("INSERT OR REPLACE INTO sh_avatars (pin, av) VALUES (?, ?)", (mp, av))
             c.commit()
-    return jsonify({"ok": True})
+    return _sh_jsonify({"ok": True})
 
 @social_bp.route("/api/social/friend/add", methods=["POST"])
 def s_fadd():
     tp = str((request.get_json(silent=True) or {}).get("pin") or "").strip()
     with sqlite3.connect(DB) as c:
         _, mp, _, _ = _me(c)
-        if not mp or not tp or tp == mp: return jsonify({"ok": False, "msg": "رمز غير صالح"})
+        if not mp or not tp or tp == mp: return _sh_jsonify({"ok": False, "msg": "رمز غير صالح"})
         u = c.execute("SELECT pin,nickname FROM users WHERE pin=? OR nickname=?", (tp, tp)).fetchone()
-        if not u: return jsonify({"ok": False, "msg": "العضو غير موجود"})
-        if str(u[0]) == mp: return jsonify({"ok": False, "msg": "👑 لا يمكنك إرسال طلب صداقة لنفسك"})
+        if not u: return _sh_jsonify({"ok": False, "msg": "العضو غير موجود"})
+        if str(u[0]) == mp: return _sh_jsonify({"ok": False, "msg": "👑 لا يمكنك إرسال طلب صداقة لنفسك"})
         tp = str(u[0])
         ex_in = c.execute("SELECT id,status FROM sh_friends WHERE p1=? AND p2=?", (tp, mp)).fetchone()
         if ex_in:
             c.execute("UPDATE sh_friends SET status='accepted' WHERE id=?", (ex_in[0],)); c.commit()
-            return jsonify({"ok": True, "status": "accepted", "msg": f"تم قبول صداقة {u[1]} وأصبح صديقك المعتمد ✓"})
+            return _sh_jsonify({"ok": True, "status": "accepted", "msg": f"تم قبول صداقة {u[1]} وأصبح صديقك المعتمد ✓"})
         ex_out = c.execute("SELECT status FROM sh_friends WHERE p1=? AND p2=?", (mp, tp)).fetchone()
         if ex_out:
-            return jsonify({"ok": True, "status": ex_out[0], "msg": "أنتما أصدقاء بالفعل ✓" if ex_out[0]=="accepted" else f"⏳ طلب الصداقة مُرسل مسبقاً إلى {u[1]}"})
+            return _sh_jsonify({"ok": True, "status": ex_out[0], "msg": "أنتما أصدقاء بالفعل ✓" if ex_out[0]=="accepted" else f"⏳ طلب الصداقة مُرسل مسبقاً إلى {u[1]}"})
         c.execute("INSERT INTO sh_friends (p1,p2,status) VALUES (?,?,'pending')", (mp, tp)); c.commit()
-    return jsonify({"ok": True, "msg": f"تم إرسال طلب الصداقة إلى {u[1]} ✓"})
+    return _sh_jsonify({"ok": True, "msg": f"تم إرسال طلب الصداقة إلى {u[1]} ✓"})
 
 @social_bp.route("/api/social/friend/rej", methods=["POST"])
 def s_frej():
     tp = str((request.get_json(silent=True) or {}).get("pin") or "").strip()
     with sqlite3.connect(DB) as c:
         _, mp, _, _ = _me(c); c.execute("DELETE FROM sh_friends WHERE (p1=? AND p2=?) OR (p1=? AND p2=?)", (mp, tp, tp, mp)); c.commit()
-    return jsonify({"ok": True})
+    return _sh_jsonify({"ok": True})
 
 @social_bp.route("/api/social/mark_all_read", methods=["POST"])
 def s_mread():
     with sqlite3.connect(DB) as c:
         _, mp, _, _ = _me(c); c.execute("UPDATE sh_private_msgs SET is_read=1 WHERE to_pin=?", (mp,)); c.commit()
-    return jsonify({"ok": True})
+    return _sh_jsonify({"ok": True})
 
 @social_bp.route("/api/social/clear_all", methods=["POST"])
 def s_clear():
     with sqlite3.connect(DB) as c:
         _, mp, _, _ = _me(c); c.execute("DELETE FROM sh_private_msgs WHERE to_pin=? OR from_pin=?", (mp, mp, str(mu), str(mu))); c.commit()
-    return jsonify({"ok": True})
+    return _sh_jsonify({"ok": True})
 
 @social_bp.route("/api/social/fav", methods=["POST"])
 def s_fav():
@@ -164,7 +202,7 @@ def s_fav():
         if ex: c.execute("DELETE FROM sh_favs WHERE p1=? AND p2=?", (mp, tp)); st = False
         else: c.execute("INSERT OR IGNORE INTO sh_favs (p1,p2) VALUES (?,?)", (mp, tp)); st = True
         c.commit()
-    return jsonify({"ok": True, "fav": st})
+    return _sh_jsonify({"ok": True, "fav": st})
 
 @social_bp.route("/api/social/privacy", methods=["GET", "POST"])
 def s_priv():
@@ -179,8 +217,8 @@ def s_priv():
             if "pm_mode" in d and d["pm_mode"] in ("all", "friends"): pm = d["pm_mode"]
             if "prof_lock" in d: lk = 1 if int(d["prof_lock"]) == 1 else 0
             c.execute("INSERT OR REPLACE INTO sh_privacy (pin, pm_mode, prof_lock) VALUES (?, ?, ?)", (mp, pm, lk)); c.commit()
-            return jsonify({"ok": True, "pm_mode": pm, "prof_lock": lk})
-    return jsonify({"ok": True, "pm_mode": pm, "prof_lock": lk})
+            return _sh_jsonify({"ok": True, "pm_mode": pm, "prof_lock": lk})
+    return _sh_jsonify({"ok": True, "pm_mode": pm, "prof_lock": lk})
 
 @social_bp.route("/api/social/prof_status/<qp>")
 def s_prof_st(qp):
@@ -194,7 +232,7 @@ def s_prof_st(qp):
         cur = c.execute("SELECT COALESCE(prof_lock,0) FROM sh_privacy WHERE pin=?", (tp,)).fetchone()
         lk = int(cur[0]) if cur else 0
         is_fr = bool(c.execute("SELECT 1 FROM sh_friends WHERE ((p1=? AND p2=?) OR (p1=? AND p2=?)) AND status='accepted'", (mp, tp, tp, mp)).fetchone())
-    return jsonify({"ok": True, "locked": (lk == 1 and tp != mp and not is_fr)})
+    return _sh_jsonify({"ok": True, "locked": (lk == 1 and tp != mp and not is_fr)})
 
 @social_bp.route("/api/social/threads")
 def s_threads():
@@ -219,7 +257,7 @@ def s_threads():
             nk, lv = (u[1], int(u[2])) if u else (f"PIN {op}", 1)
             if st == "accepted": friends.append({"pin": op, "nickname": nk, "level": lv, "avatar": _get_av(c, op)})
             elif st == "pending" and str(b) == mp: reqs.append({"pin": op, "nickname": nk, "level": lv, "avatar": _get_av(c, op)})
-    return jsonify({"ok": True, "me": {"pin": mp, "nickname": mn, "level": ml, "avatar": _get_av(c, mp)}, "threads": threads, "friends": friends, "requests": reqs, "unread": unread})
+    return _sh_jsonify({"ok": True, "me": {"pin": mp, "nickname": mn, "level": ml, "avatar": _get_av(c, mp)}, "threads": threads, "friends": friends, "requests": reqs, "unread": unread})
 
 def _sa_now(fmt="%H:%M"):
     return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=3)).strftime(fmt)
@@ -1128,32 +1166,32 @@ def s_chat(op):
             vo = int(r[5] or 0)
             m_url = "" if vo in (1, 2) else r[3]
             msgs.append({"id": r[0], "mine": (str(r[1]) == mp), "body": r[2], "media_url": m_url, "media_type": r[4], "view_once": vo, "time": r[6]})
-    return jsonify({"ok": True, "me": me_i, "peer": peer, "msgs": msgs})
+    return _sh_jsonify({"ok": True, "me": me_i, "peer": peer, "msgs": msgs})
 
 @social_bp.route("/api/social/send", methods=["POST"])
 def s_send():
     d = request.get_json(silent=True) or {}
     to, body = str(d.get("to") or "").strip(), str(d.get("body") or "").strip()
-    if not to or not body: return jsonify({"ok": False, "msg": "اكتب الرسالة أولاً"})
+    if not to or not body: return _sh_jsonify({"ok": False, "msg": "اكتب الرسالة أولاً"})
     with sqlite3.connect(DB) as c:
         fu, fp, fn, _ = _me(c)
         tu = c.execute("SELECT id,pin,nickname FROM users WHERE pin=? OR nickname=?", (to, to)).fetchone()
-        if not tu: return jsonify({"ok": False, "msg": "العضو غير موجود"})
+        if not tu: return _sh_jsonify({"ok": False, "msg": "العضو غير موجود"})
         tp = str(tu[1])
-        if tp == fp: return jsonify({"ok": False, "locked": True, "msg": "👑 لا يمكنك مراسلة نفسك"})
+        if tp == fp: return _sh_jsonify({"ok": False, "locked": True, "msg": "👑 لا يمكنك مراسلة نفسك"})
         blk = c.execute("SELECT 1 FROM sh_blocks WHERE (p1=? AND p2=?) OR (p1=? AND p2=?)", (fp, tp, tp, fp)).fetchone()
-        if blk: return jsonify({"ok": False, "locked": True, "pin": tp, "msg": "🚫 تعذّر الإرسال لوجود حظر بين الطرفين"})
+        if blk: return _sh_jsonify({"ok": False, "locked": True, "pin": tp, "msg": "🚫 تعذّر الإرسال لوجود حظر بين الطرفين"})
         is_fr = bool(c.execute("SELECT 1 FROM sh_friends WHERE ((p1=? AND p2=?) OR (p1=? AND p2=?)) AND status='accepted'", (fp, tp, tp, fp)).fetchone())
         if not is_fr:
             pr = c.execute("SELECT pm_mode, COALESCE(prof_lock,0) FROM sh_privacy WHERE pin=?", (tp,)).fetchone()
             if pr and (pr[0] == "friends" or int(pr[1]) == 1):
-                return jsonify({"ok": False, "locked": True, "pin": tp, "msg": f"🔒 {tu[2]} أغلق الرسائل — أرسل له طلب صداقة أولاً"})
+                return _sh_jsonify({"ok": False, "locked": True, "pin": tp, "msg": f"🔒 {tu[2]} أغلق الرسائل — أرسل له طلب صداقة أولاً"})
             sent_cnt = c.execute("SELECT COUNT(*) FROM sh_private_msgs WHERE from_pin=? AND to_pin=?", (fp, tp)).fetchone()[0]
             if sent_cnt >= 1:
-                return jsonify({"ok": False, "intro_used": True, "pin": tp, "msg": f"✉️ أرسلت رسالة التعارف مسبقاً — ستُفتح الدردشة الكاملة فور قبول {tu[2]} لطلب الصداقة"})
+                return _sh_jsonify({"ok": False, "intro_used": True, "pin": tp, "msg": f"✉️ أرسلت رسالة التعارف مسبقاً — ستُفتح الدردشة الكاملة فور قبول {tu[2]} لطلب الصداقة"})
         now = _sa_now("%H:%M")
         c.execute("INSERT INTO sh_private_msgs (from_uid,from_pin,from_nick,to_uid,to_pin,to_nick,body,is_read,created_at) VALUES (?,?,?,?,?,?,?,0,?)", (fu, fp, fn, str(tu[0]), str(tu[1]), tu[2], body, now)); c.commit()
-    return jsonify({"ok": True})
+    return _sh_jsonify({"ok": True})
 
 @social_bp.route("/api/social/send_media", methods=["POST"])
 def s_send_media():
@@ -1161,7 +1199,7 @@ def s_send_media():
     cap = str(request.form.get("caption") or "").strip()
     vo = 1 if str(request.form.get("view_once") or "0") == "1" else 0
     f = request.files.get("file")
-    if not to or not f: return jsonify({"ok": False, "msg": "اختر ملفاً أولاً"})
+    if not to or not f: return _sh_jsonify({"ok": False, "msg": "اختر ملفاً أولاً"})
     mime = f.mimetype or "image/jpeg"
     if mime.startswith("video/"): mtype, ext = "video", ".mp4"
     elif mime.startswith("audio/"): mtype, ext = "audio", ".webm"
@@ -1174,22 +1212,22 @@ def s_send_media():
     with sqlite3.connect(DB) as c:
         fu, fp, fn, _ = _me(c)
         tu = c.execute("SELECT id,pin,nickname FROM users WHERE pin=? OR nickname=?", (to, to)).fetchone()
-        if not tu: return jsonify({"ok": False, "msg": "العضو غير موجود"})
+        if not tu: return _sh_jsonify({"ok": False, "msg": "العضو غير موجود"})
         now = _sa_now("%H:%M")
         c.execute("INSERT INTO sh_private_msgs (from_uid,from_pin,from_nick,to_uid,to_pin,to_nick,body,media_url,media_type,view_once,is_read,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,0,?)", (fu, fp, fn, str(tu[0]), str(tu[1]), tu[2], cap, url, mtype, vo, now)); c.commit()
-    return jsonify({"ok": True})
+    return _sh_jsonify({"ok": True})
 
 @social_bp.route("/api/social/view_once/<int:mid>", methods=["POST"])
 def s_open_vo(mid):
     with sqlite3.connect(DB) as c:
         _, mp, _, _ = _me(c)
         r = c.execute("SELECT from_pin,to_pin,media_url,media_type,COALESCE(view_once,0) FROM sh_private_msgs WHERE id=?", (mid,)).fetchone()
-        if not r or int(r[4]) != 1: return jsonify({"ok": False, "msg": "تم فتح هذا الوسيط مسبقاً"})
-        if str(r[1]) != mp and str(r[0]) != mp: return jsonify({"ok": False})
+        if not r or int(r[4]) != 1: return _sh_jsonify({"ok": False, "msg": "تم فتح هذا الوسيط مسبقاً"})
+        if str(r[1]) != mp and str(r[0]) != mp: return _sh_jsonify({"ok": False})
         url, mtype = r[2], r[3]
         if str(r[1]) == mp:
             c.execute("UPDATE sh_private_msgs SET view_once=2, media_url='' WHERE id=?", (mid,)); c.commit()
-    return jsonify({"ok": True, "media_url": url, "media_type": mtype})
+    return _sh_jsonify({"ok": True, "media_url": url, "media_type": mtype})
 
 
 @social_bp.route("/api/social/bio", methods=["GET", "POST"])
@@ -1199,9 +1237,9 @@ def s_bio():
         if request.method == "POST":
             txt = str((request.get_json(silent=True) or {}).get("bio") or "").strip()[:120]
             c.execute("INSERT OR REPLACE INTO sh_bios (pin, bio) VALUES (?, ?)", (mp, txt)); c.commit()
-            return jsonify({"ok": True, "bio": txt})
+            return _sh_jsonify({"ok": True, "bio": txt})
         r = c.execute("SELECT bio FROM sh_bios WHERE pin=?", (mp,)).fetchone()
-    return jsonify({"ok": True, "bio": r[0] if r else "قمة المجد تُصنع ولا تُمنح 👑"})
+    return _sh_jsonify({"ok": True, "bio": r[0] if r else "قمة المجد تُصنع ولا تُمنح 👑"})
 
 @social_bp.route("/api/social/block", methods=["POST"])
 def s_block():
@@ -1214,7 +1252,7 @@ def s_block():
             c.execute("INSERT OR IGNORE INTO sh_blocks (p1, p2) VALUES (?, ?)", (mp, tp)); st = True
             c.execute("DELETE FROM sh_friends WHERE (p1=? AND p2=?) OR (p1=? AND p2=?)", (mp, tp, tp, mp))
         c.commit()
-    return jsonify({"ok": True, "blocked": st})
+    return _sh_jsonify({"ok": True, "blocked": st})
 
 @social_bp.route("/api/social/visitors")
 def s_visitors():
@@ -1225,7 +1263,7 @@ def s_visitors():
         rows = c.execute("SELECT visitor_pin, visitor_nick, visited_at FROM sh_visitors WHERE owner_pin=? ORDER BY id DESC LIMIT 25", (mp,)).fetchall()
         c.execute("UPDATE sh_visitors SET seen=1 WHERE owner_pin=?", (mp,)); c.commit()
         res = [{"pin": r[0], "nickname": r[1], "time": r[2], "avatar": _get_av(c, r[0])} for r in rows]
-    return jsonify({"ok": True, "visitors": res})
+    return _sh_jsonify({"ok": True, "visitors": res})
 
 @social_bp.route("/api/social/badge_count")
 def s_badge_count():
@@ -1236,7 +1274,7 @@ def s_badge_count():
         v_cnt = c.execute("SELECT COUNT(*) FROM sh_visitors WHERE owner_pin=? AND COALESCE(seen,0)=0", (mp,)).fetchone()[0]
         r_cnt = c.execute("SELECT COUNT(*) FROM sh_friends WHERE p2=? AND status='pending'", (mp,)).fetchone()[0]
         m_cnt = c.execute("SELECT COUNT(*) FROM sh_private_msgs WHERE to_pin=? AND is_read=0", (mp,)).fetchone()[0]
-    return jsonify({"ok": True, "total": int(v_cnt + r_cnt + m_cnt), "visitors": int(v_cnt), "requests": int(r_cnt), "msgs": int(m_cnt)})
+    return _sh_jsonify({"ok": True, "total": int(v_cnt + r_cnt + m_cnt), "visitors": int(v_cnt), "requests": int(r_cnt), "msgs": int(m_cnt)})
 
 def _fetch_real_member(pin):
     pin = str(pin or "").strip()
@@ -1368,7 +1406,7 @@ def s_nashra_info(qp):
     with sqlite3.connect(DB) as c:
         _, mp, _, _ = _me(c)
         u = c.execute("SELECT pin,nickname,COALESCE(level,1) FROM users WHERE pin=? OR nickname=?", (q, q)).fetchone()
-        if not u: return jsonify({"ok": False})
+        if not u: return _sh_jsonify({"ok": False})
         tp, nk, lv = str(u[0]), u[1] or f"PIN {u[0]}", int(u[2] or 1)
         fr_r = c.execute("SELECT status FROM sh_friends WHERE (p1=? AND p2=?) OR (p1=? AND p2=?)", (mp, tp, tp, mp)).fetchone()
         fr_st = fr_r[0] if fr_r else "none"
@@ -1386,7 +1424,7 @@ def s_nashra_info(qp):
     pts_n = c.execute(f"SELECT COALESCE({pcol_n},0) FROM users WHERE pin=?", (tp,)).fetchone()[0]
     rk_n = _user_rank_pos(c, tp, pcol_n)
     sh_html = _royal_shield_html(lv, pts_n, rk_n)
-    return jsonify({"ok": True, "pin": tp, "nickname": nk, "level": lv, "rank": rk_n, "shield_html": sh_html, "avatar": _get_av(c, tp), "fr_status": fr_st, "friends": frs, "media": mds, "is_me": (tp == mp)})
+    return _sh_jsonify({"ok": True, "pin": tp, "nickname": nk, "level": lv, "rank": rk_n, "shield_html": sh_html, "avatar": _get_av(c, tp), "fr_status": fr_st, "friends": frs, "media": mds, "is_me": (tp == mp)})
 
 @social_bp.route("/api/social/stories", methods=["GET", "POST"])
 def s_stories():
@@ -1397,15 +1435,15 @@ def s_stories():
         c.execute("DELETE FROM sh_stories WHERE ? - created_ts > 86400", (now_ts,))
         if request.method == "POST":
             txt = str((request.get_json(silent=True) or {}).get("body") or "").strip()[:200]
-            if not txt: return jsonify({"ok": False})
+            if not txt: return _sh_jsonify({"ok": False})
             c.execute("INSERT INTO sh_stories (pin, nickname, body, created_ts, time_str) VALUES (?, ?, ?, ?, ?)", (mp, mn, txt, now_ts, _sa_now("%H:%M")))
             c.commit()
-            return jsonify({"ok": True})
+            return _sh_jsonify({"ok": True})
         q_pin = str(request.args.get("pin") or "").strip()
         rows = c.execute("SELECT id,pin,nickname,body,time_str FROM sh_stories WHERE pin=? ORDER BY id DESC", (q_pin,)).fetchall() if q_pin else c.execute("SELECT id,pin,nickname,body,time_str FROM sh_stories ORDER BY id DESC LIMIT 30").fetchall()
         c.commit()
         res = [{"id": r[0], "pin": r[1], "nickname": r[2], "body": r[3], "time": r[4], "avatar": _get_av(c, r[1])} for r in rows]
-    return jsonify({"ok": True, "stories": res, "me_pin": mp})
+    return _sh_jsonify({"ok": True, "stories": res, "me_pin": mp})
 
 
 
@@ -1419,16 +1457,16 @@ def s_my_shield():
         row = c.execute(f"SELECT COALESCE(level,1), COALESCE({pcol},0) FROM users WHERE pin=?", (mp,)).fetchone()
         lv, pts = (int(row[0]), int(row[1])) if row else (1, 0)
         rk = _user_rank_pos(c, mp, pcol)
-        return jsonify({"ok": True, "pin": mp, "nickname": nk, "level": _calc_level(lv, pts), "pts": pts, "rank": rk, "shield_html": _royal_shield_html(lv, pts, rk)})
+        return _sh_jsonify({"ok": True, "pin": mp, "nickname": nk, "level": _calc_level(lv, pts), "pts": pts, "rank": rk, "shield_html": _royal_shield_html(lv, pts, rk)})
 
 
 def s_upload_rank_img():
     idx = str(request.form.get("idx") or "").strip()
     f = request.files.get("file")
     if idx not in ("1","2","3","4","5","6","7") or not f:
-        return jsonify({"ok": False})
+        return _sh_jsonify({"ok": False})
     _crop_and_save_rank(idx, f.read())
-    return jsonify({"ok": True})
+    return _sh_jsonify({"ok": True})
 
 @social_bp.route("/api/social/trim_all_ranks")
 def s_trim_all_ranks():
@@ -1454,5 +1492,5 @@ def s_trim_all_ranks():
             im.save(out, format="PNG")
             c.execute("UPDATE sh_rank_imgs SET b64=? WHERE idx=?", (base64.b64encode(out.getvalue()).decode("ascii"), idx))
         c.commit()
-    return jsonify({"ok": True, "trimmed": len(rows)})
+    return _sh_jsonify({"ok": True, "trimmed": len(rows)})
 
