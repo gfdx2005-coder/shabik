@@ -333,18 +333,10 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-half {{  }}
       .sh-anim-spin360 {{  }}
       .sh-anim-king {{  }}
-      @keyframes shPulse1 {{ 0%,100%{{filter:drop-shadow(0 0 8px rgba(56,189,248,.6));}} 50%{{filter:drop-shadow(0 0 20px rgba(125,211,252,1)) brightness(1.18);}} }}
-  @keyframes shPulse2 {{ 0%,100%{{filter:drop-shadow(0 0 10px rgba(56,189,248,.7));}} 50%{{filter:drop-shadow(0 0 24px rgba(255,215,0,.95)) brightness(1.22);}} }}
-  @keyframes shSway3 {{ 0%,100%{{transform:rotate(-2.2deg);}} 50%{{transform:rotate(2.2deg) brightness(1.18);}} }}
-  @keyframes shSway4 {{ 0%,100%{{transform:rotate(-2.8deg) scale(1);}} 50%{{transform:rotate(2.8deg) scale(1.03) brightness(1.24);}} }}
-  @keyframes shRuby7 {{ 0%,100%{{transform:rotate(-3.2deg) scale(1);filter:drop-shadow(0 0 16px rgba(239,68,68,.85));}} 50%{{transform:rotate(3.2deg) scale(1.045);filter:drop-shadow(0 0 34px rgba(248,113,113,1)) brightness(1.26);}} }}
-  @keyframes shSummit8 {{ 0%,100%{{transform:rotate(-3.5deg) scale(1.01);filter:drop-shadow(0 0 22px rgba(220,38,38,.95));}} 50%{{transform:rotate(3.5deg) scale(1.06);filter:drop-shadow(0 0 42px rgba(239,68,68,1)) drop-shadow(0 0 26px rgba(255,215,0,1)) brightness(1.3);}} }}
-  .sh-anim-r3 {{ animation: shPulse1 2.4s ease-in-out infinite; }}
-  .sh-anim-r4 {{ animation: shPulse2 2.2s ease-in-out infinite; }}
-  .sh-anim-r5 {{ animation: shSway3 3.2s ease-in-out infinite; }}
-  .sh-anim-r6 {{ animation: shSway4 2.8s ease-in-out infinite; }}
-  .sh-anim-r7 {{ animation: shRuby7 2.5s ease-in-out infinite; }}
-  .sh-anim-r8 {{ animation: shSummit8 2.2s ease-in-out infinite; }}
+      @keyframes shGentleFloat {{ 0%, 100% {{ transform: translateY(0px); }} 50% {{ transform: translateY(-3px); }} }}
+  @keyframes shGoldSweep {{ 0% {{ left: -75%; opacity: 0; }} 20% {{ opacity: 0.75; }} 55% {{ left: 125%; opacity: 0.75; }} 100% {{ left: 125%; opacity: 0; }} }}
+  .sh-shield-stage {{ position: relative; display: inline-flex; align-items: center; justify-content: center; animation: shGentleFloat 4.2s ease-in-out infinite; filter: drop-shadow(0 8px 22px rgba(0,0,0,0.55)); overflow: hidden; border-radius: 50%; }}
+  .sh-shield-stage.sh-tier-hi::after {{ content: ""; position: absolute; top: 10%; left: -75%; width: 38%; height: 80%; background: linear-gradient(105deg, rgba(255,215,0,0) 0%, rgba(255,235,140,0.28) 50%, rgba(255,215,0,0) 100%); transform: skewX(-22deg); pointer-events: none; animation: shGoldSweep 4.5s ease-in-out infinite; }}
 </style>
     <div style='text-align:center;padding:4px 0 10px'>
       <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2040' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
@@ -1355,7 +1347,7 @@ def s_view_profile_page(*args, **kwargs):
     <div class="crown-frame">{av_html}</div>
   </div>
   <div class="shield-box">
-    <img class="sh-anim-r{idx}" src="/static/ranks/r{idx}.png?v=2050" alt="{rname}"><br>
+    <span class="sh-shield-stage {'sh-tier-hi' if idx >= 3 else ''}"><img src="/static/ranks/r{idx}.png?v=2065" alt="{rname}"></span><br>
     <div class="rank-banner">{rico} {rname} • المستوى {lv} {rico}</div>
     <div class="prog-wrap"><div class="prog-fill"></div></div>
     <div class="prog-txt">{rmsg}</div>
