@@ -1302,7 +1302,56 @@ def s_view_profile_page(qp):
         <div id='boxBd' style='display:none;background:rgba(255,255,255,.04);border-radius:12px;padding:12px 15px;margin:6px 0;font-size:13px;line-height:1.9'><div>👑 <b>الرتبة:</b> {rk}</div><div>✦ <b>رصيد وَهَج ش:</b> {pts:,}</div><div>📅 <b>تاريخ الانضمام:</b> {dt}</div></div>
         <div onclick='blkUser()' style='cursor:pointer;padding:15px 6px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center;color:#fca5a5'><span>🚫 حظر / فك حظر العضو</span><span>‹</span></div>
       </div>"""
-    return f"""<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>{nk}</title>
+    return f"""<style id="sh-royal-visit-style">
+html, body {
+  background: radial-gradient(circle at 50% 28%, #1a2744 0%, #0f172a 55%, #0b1120 100%) !important;
+  color: #f8fafc !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.sh-visit-wrap, .container, .card, .box, .panel, .list-group-item,
+[style*="background:#fff"], [style*="background:#ffffff"], [style*="background: #fff"], [style*="background: #ffffff"],
+[style*="background:#f8fafc"], [style*="background:#f1f5f9"], [style*="background-color:#fff"] {
+  background: rgba(20, 30, 51, 0.92) !important;
+  color: #f8fafc !important;
+  border-color: rgba(255, 215, 0, 0.25) !important;
+}
+[style*="color:#0f172a"], [style*="color:#1e293b"], [style*="color:#334155"], [style*="color:#475569"], [style*="color:#000"], [style*="color: #000"] {
+  color: #f1f5f9 !important;
+}
+.sh-crown-avatar {
+  position: relative;
+  width: 96px;
+  height: 112px;
+  border: 2px solid #d4af37;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #16213a, #0c1324);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.28), inset 0 0 10px rgba(212, 175, 55, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e2e8f0;
+  font-weight: 800;
+  font-size: 13px;
+  overflow: hidden;
+}
+.sh-crown-avatar::before {
+  content: "👑";
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 18px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+}
+.sh-crown-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+</style>
+<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>{nk}</title>
     <style>@keyframes shSpin{{0%{{}}100%{{}}}}@keyframes shGlow{{0%,100%{{box-shadow:0 0 10px rgba(255,215,0,.35)}}50%{{box-shadow:0 0 22px rgba(255,215,0,.85)}}}}.sh-ring{{position:relative;width:186px;height:186px;margin:14px auto;background:transparent}}.sh-orb-fast{{padding:6px 18px;border-radius:999px;border:1.5px solid #ffd700;background:rgba(255,215,0,.1);color:#ffe875;font-weight:900;font-size:13px;'margin:0;background:linear-gradient(180deg,#1a0633,#0d031c);color:#fff;font-family:sans-serif;min-height:100vh'>
     <div style='max-width:480px;margin:0 auto;padding:14px'>
       <div style='display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid rgba(255,215,0,.18)'>
