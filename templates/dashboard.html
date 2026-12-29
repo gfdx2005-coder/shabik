@@ -104,7 +104,7 @@ function toggleLikePost(pid, el) {
   p, span, label, small, div {
     border-color: rgba(255, 215, 0, 0.16);
   }
-  [style*="color:#0f172a"], [style*="color:#1e293b"], [style*="color:#334155"], [style*="color:#475569"], [style*="color:#000"], [style*="color: #000"] {
+  [style*="color:#190d30"], [style*="color:#1e293b"], [style*="color:#334155"], [style*="color:#475569"], [style*="color:#000"], [style*="color: #000"] {
     color: #e2e8f0 !important;
   }
   .bottom-nav, nav, header, .top-bar {
@@ -1722,7 +1722,7 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
     if(!card){
       card = document.createElement("div");
       card.id = "shProfileShieldCard";
-      card.style.cssText = "margin:8px 0 10px;padding:12px;border-radius:18px;background:#0f172a;border:1.5px solid #ffd700;box-shadow:0 6px 24px rgba(0,0,0,.45);text-align:center";
+      card.style.cssText = "margin:8px 0 10px;padding:12px;border-radius:18px;background:#190d30;border:1.5px solid #ffd700;box-shadow:0 6px 24px rgba(0,0,0,.45);text-align:center";
       btnRow.parentElement.insertBefore(card, btnRow);
     }
     if(card.dataset.loading) return;
@@ -1813,6 +1813,75 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
   setTimeout(polishRoyalProfile, 120);
   setTimeout(polishRoyalProfile, 650);
   setInterval(polishRoyalProfile, 1800);
+})();
+</script>
+
+
+<style id="sh-crown-spin-style">
+  @keyframes shRoyalDiscSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  .sh-royal-assembly {
+    position: relative;
+    width: 245px;
+    height: 245px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sh-royal-disc {
+    width: 235px;
+    height: 235px;
+    object-fit: contain;
+    margin-top: 22px;
+    animation: shRoyalDiscSpin 18s linear infinite;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.55));
+  }
+  .sh-royal-crown-fixed {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 245px;
+    height: 245px;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 5;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+  }
+</style>
+
+<script id="sh-crown-spin-js">
+(function(){
+  function applyCrownAndSpin(){
+    document.querySelectorAll("img[src*='/static/ranks/r8.png']").forEach(function(img){
+      if(img.parentElement && img.parentElement.classList.contains("sh-royal-assembly")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "sh-royal-assembly";
+      var disc = document.createElement("img");
+      disc.src = "/static/ranks/r8_disc.png?v=2100";
+      disc.className = "sh-royal-disc";
+      var crown = document.createElement("img");
+      crown.src = "/static/ranks/r8_crown.png?v=2100";
+      crown.className = "sh-royal-crown-fixed";
+      wrap.appendChild(crown);
+      wrap.appendChild(disc);
+      img.parentNode.insertBefore(wrap, img);
+      img.style.display = "none";
+    });
+    // ضبط المسافة العلوية لاسم مغلق س ليظهر كاملا تحت الشريط العلوي
+    document.querySelectorAll("*").forEach(function(el){
+      if(el.children.length === 0 && el.textContent.trim() === "مغلق س"){
+        var p = el.parentElement;
+        if(p && p.offsetTop < 75){ p.style.marginTop = "12px"; }
+      }
+    });
+  }
+  setTimeout(applyCrownAndSpin, 120);
+  setTimeout(applyCrownAndSpin, 600);
+  setInterval(applyCrownAndSpin, 1500);
 })();
 </script>
 
