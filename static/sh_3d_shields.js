@@ -1,217 +1,269 @@
 (function(){
-  if(window.__SH_3D_INIT) return;
-  window.__SH_3D_INIT = true;
+  if(window.__SH_LOCAL_3D) return;
+  window.__SH_LOCAL_3D = true;
 
-  function loadThree(cb){
-    if(window.THREE) return cb();
-    var sc = document.createElement("script");
-    sc.src = "https://cloudflare.com";
-    sc.onload = cb;
-    document.head.appendChild(sc);
-  }
+  function render3DShield(canvas, tier){
+    var ctx = canvas.getContext("2d");
+    var W = canvas.width = 480;
+    var H = canvas.height = 480;
+    var cx = W / 2, cy = H / 2 + 24;
+    var R = 168;
 
-  function makeShinTexture(){
-    var c = document.createElement("canvas");
-    c.width = 512; c.height = 512;
-    var ctx = c.getContext("2d");
-    ctx.clearRect(0, 0, 512, 512);
-    var g = ctx.createLinearGradient(120, 100, 390, 420);
-    g.addColorStop(0, "#fff3b0");
-    g.addColorStop(0.35, "#ffd700");
-    g.addColorStop(0.7, "#d97706");
-    g.addColorStop(1, "#fef08a");
-    ctx.fillStyle = g;
-    ctx.shadowColor = "rgba(0,0,0,0.75)";
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 8;
-    ctx.font = "900 265px Tahoma, Arial, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("ش", 256, 285);
-    var tex = new THREE.CanvasTexture(c);
-    tex.needsUpdate = true;
-    return tex;
-  }
-
-  function build3DShield(container, tier){
-    if(!container || container.getAttribute("data-3d-ready") === "1") return;
-    container.setAttribute("data-3d-ready", "1");
-    container.innerHTML = "";
-    container.style.width = "240px";
-    container.style.height = "240px";
-    container.style.margin = "0 auto";
-    container.style.position = "relative";
-
-    var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-    camera.position.set(0, 0.15, 6.2);
-
-    var renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setSize(240, 240);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
-    container.appendChild(renderer.domElement);
-
-    // إضاءة استوديو معدنية واقعية
-    scene.add(new THREE.AmbientLight(0xffffff, 0.75));
-    var keyLight = new THREE.DirectionalLight(0xfff5d6, 2.2);
-    keyLight.position.set(4, 6, 7);
-    scene.add(keyLight);
-    var rimLight = new THREE.DirectionalLight(0x38bdf8, 1.1);
-    rimLight.position.set(-5, -3, 5);
-    scene.add(rimLight);
-    var rubyLight = new THREE.PointLight(tier >= 7 ? 0xef4444 : 0xffd700, 1.6, 12);
-    rubyLight.position.set(0, 1.2, 3.2);
-    scene.add(rubyLight);
-
-    var palettes = {
-      1: { rim: 0xb45309, inner: 0x29150b, core: 0x1c0f08, gems: 0, ruby: false },
-      2: { rim: 0xe2e8f0, inner: 0x1e293b, core: 0x0f172a, gems: 0, ruby: false },
-      3: { rim: 0xfbbf24, inner: 0x1e3a8a, core: 0x0f172a, gems: 1, ruby: false },
-      4: { rim: 0xffd700, inner: 0x1d4ed8, core: 0x0f172a, gems: 2, ruby: false },
-      5: { rim: 0xffd700, inner: 0x3b0764, core: 0x140826, gems: 3, ruby: false },
-      6: { rim: 0xf59e0b, inner: 0x4c0519, core: 0x190814, gems: 4, ruby: false },
-      7: { rim: 0xffd700, inner: 0x7f1d1d, core: 0x1f070c, gems: 4, ruby: true },
-      8: { rim: 0xffd700, inner: 0x991b1b, core: 0x24050a, gems: 5, ruby: true }
+    var themes = {
+      1: { rim1:"#f59e0b", rim2:"#78350f", core1:"#2e1608", core2:"#120803", gems:0, ruby:false },
+      2: { rim1:"#f8fafc", rim2:"#64748b", core1:"#1e293b", core2:"#090d16", gems:0, ruby:false },
+      3: { rim1:"#fde047", rim2:"#b45309", core1:"#1e3a8a", core2:"#09122b", gems:1, ruby:false },
+      4: { rim1:"#ffd700", rim2:"#92400e", core1:"#1d4ed8", core2:"#0a1433", gems:2, ruby:false },
+      5: { rim1:"#ffd700", rim2:"#b45309", core1:"#4c1d95", core2:"#160730", gems:3, ruby:false },
+      6: { rim1:"#fbbf24", rim2:"#9a3412", core1:"#701a75", core2:"#1f0524", gems:4, ruby:false },
+      7: { rim1:"#ffd700", rim2:"#991b1b", core1:"#7f1d1d", core2:"#240508", gems:4, ruby:true },
+      8: { rim1:"#ffd700", rim2:"#b91c1c", core1:"#991b1b", core2:"#2b0408", gems:5, ruby:true }
     };
-    var cfg = palettes[tier] || palettes[8];
+    var cfg = themes[tier] || themes[8];
 
-    var metalMat = new THREE.MeshStandardMaterial({
-      color: cfg.rim, metalness: 0.88, roughness: 0.22
-    });
-    var darkGoldMat = new THREE.MeshStandardMaterial({
-      color: 0xb45309, metalness: 0.85, roughness: 0.3
-    });
-    var coreMat = new THREE.MeshStandardMaterial({
-      color: cfg.core, metalness: 0.45, roughness: 0.45
-    });
+    function drawGem(x, y, size, isRuby, t){
+      ctx.save();
+      ctx.translate(x, y);
+      var pulse = 1 + Math.sin(t * 3.5 + x) * 0.08;
+      ctx.scale(pulse, pulse);
+      ctx.shadowColor = isRuby ? "#ef4444" : "#38bdf8";
+      ctx.shadowBlur = 16;
+      var g = ctx.createLinearGradient(-size, -size, size, size);
+      if(isRuby){
+        g.addColorStop(0, "#fecaca");
+        g.addColorStop(0.4, "#ef4444");
+        g.addColorStop(1, "#7f1d1d");
+      } else {
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(0.45, "#7dd3fc");
+        g.addColorStop(1, "#0284c7");
+      }
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 1.25);
+      ctx.lineTo(size, 0);
+      ctx.lineTo(0, size * 1.25);
+      ctx.lineTo(-size, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#fff8dc";
+      ctx.lineWidth = 2;
+      ctx.stroke();
 
-    // مجموعة الدرع الدوّار (تحت التاج الثابت)
-    var spinGroup = new THREE.Group();
-    spinGroup.position.y = -0.22;
-    scene.add(spinGroup);
-
-    // 1. الحلقة المعدنية الخارجية البارزة
-    var outerTorus = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.14, 24, 64), metalMat);
-    spinGroup.add(outerTorus);
-
-    var innerBezel = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.07, 18, 64), darkGoldMat);
-    innerBezel.position.z = 0.06;
-    spinGroup.add(innerBezel);
-
-    // 2. القرص الداخلي العميق
-    var discMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.16, 48), coreMat);
-    discMesh.rotation.x = Math.PI / 2;
-    spinGroup.add(discMesh);
-
-    // 3. 12 رصيعة ذهبية محيطة بالإطار
-    for(var i = 0; i < 12; i++){
-      var ang = (i / 12) * Math.PI * 2;
-      var stud = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 1), metalMat);
-      stud.position.set(Math.cos(ang) * 1.3, Math.sin(ang) * 1.3, 0.1);
-      spinGroup.add(stud);
+      // وجه داخلي لامع لإعطاء عمق الكريستال 3D
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 0.65);
+      ctx.lineTo(size * 0.48, 0);
+      ctx.lineTo(0, size * 0.65);
+      ctx.lineTo(-size * 0.48, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     }
 
-    // 4. حرف "ش" الذهبي البارز في المنتصف (وجه أمامي وخلفي)
-    var shinTex = makeShinTexture();
-    var shinMat = new THREE.MeshBasicMaterial({ map: shinTex, transparent: true });
-    var shinFront = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.55), shinMat);
-    shinFront.position.set(0, -0.1, 0.12);
-    spinGroup.add(shinFront);
-    var shinBack = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.55), shinMat);
-    shinBack.position.set(0, -0.1, -0.12);
-    shinBack.rotation.y = Math.PI;
-    spinGroup.add(shinBack);
+    function drawFixedCrown(t){
+      ctx.save();
+      ctx.translate(cx, cy - R - 18);
+      ctx.shadowColor = "rgba(0,0,0,0.75)";
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 6;
 
-    // 5. الماسات الكريستالية البارزة والياقوتة الحمراء
-    var diaMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe0f2fe, emissive: 0x0284c7, emissiveIntensity: 0.25,
-      metalness: 0.1, roughness: 0.05, clearcoat: 1.0
-    });
-    var rubyMat = new THREE.MeshPhysicalMaterial({
-      color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.4,
-      metalness: 0.15, roughness: 0.08, clearcoat: 1.0
-    });
+      var cg = ctx.createLinearGradient(-75, -55, 75, 20);
+      cg.addColorStop(0, "#fef08a");
+      cg.addColorStop(0.5, "#ffd700");
+      cg.addColorStop(1, "#b45309");
+      ctx.fillStyle = cg;
 
-    var gemNodes = [];
-    if(cfg.ruby){
-      var ruby = new THREE.Mesh(new THREE.OctahedronGeometry(0.21, 0), rubyMat);
-      ruby.position.set(0, 0.68, 0.18);
-      spinGroup.add(ruby);
-      gemNodes.push(ruby);
+      // جسم التاج الملكي الخماسي
+      ctx.beginPath();
+      ctx.moveTo(-64, 14);
+      ctx.lineTo(-76, -26);
+      ctx.lineTo(-38, -6);
+      ctx.lineTo(-22, -40);
+      ctx.lineTo(0, -14);
+      ctx.lineTo(22, -40);
+      ctx.lineTo(38, -6);
+      ctx.lineTo(76, -26);
+      ctx.lineTo(64, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#fffbeb";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // قمة التاج والياقوتة الملكية
+      ctx.beginPath();
+      ctx.moveTo(-16, -12);
+      ctx.lineTo(0, -54);
+      ctx.lineTo(16, -12);
+      ctx.closePath();
+      ctx.fill();
+
+      // شريط التاج السفلي
+      ctx.fillStyle = "#7f1d1d";
+      ctx.fillRect(-62, 6, 124, 12);
+      ctx.strokeStyle = "#ffd700";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-62, 6, 124, 12);
+
+      // جواهر التاج الثابت
+      drawGem(0, -24, 11, tier >= 7, t);
+      drawGem(-44, -14, 7, false, t);
+      drawGem(44, -14, 7, false, t);
+      ctx.restore();
     }
-    var gCount = cfg.gems;
-    for(var g = 0; g < gCount; g++){
-      var spread = gCount === 1 ? 0 : ((g / (gCount - 1)) - 0.5) * 1.15;
-      var gy = cfg.ruby ? (0.44 - Math.abs(spread) * 0.22) : (0.62 - Math.abs(spread) * 0.22);
-      var gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.135, 0), diaMat);
-      gem.position.set(spread, gy, 0.19);
-      spinGroup.add(gem);
-      gemNodes.push(gem);
+
+    var start = performance.now();
+    function frame(now){
+      var t = (now - start) * 0.001;
+      ctx.clearRect(0, 0, W, H);
+
+      // زاوية الدوران 3D الأفقية الناعمة للدرع تحت التاج الثابت
+      var yaw = Math.sin(t * 1.15) * 0.42;
+      var scaleX = Math.cos(yaw);
+      var depthOffset = Math.sin(yaw) * 18;
+
+      // 1. هالة ضوئية خلفية ناعمة
+      var halo = ctx.createRadialGradient(cx, cy, R * 0.3, cx, cy, R * 1.25);
+      halo.addColorStop(0, tier >= 7 ? "rgba(239,68,68,0.28)" : "rgba(255,215,0,0.22)");
+      halo.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 1.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. رسم الدرع الدائري بعمق 3D (سُمك معدني + وجه الدرع + الرصائع + حرف ش + الماسات)
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scaleX, 1);
+
+      // سُمك المعدن الجانبي ثلاثي الأبعاد (3D Extrusion)
+      ctx.fillStyle = cfg.rim2;
+      ctx.beginPath();
+      ctx.arc(-depthOffset, 0, R + 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // الإطار المعدني الذهبي البارز
+      var rimGrad = ctx.createLinearGradient(-R, -R, R, R);
+      rimGrad.addColorStop(0, "#fffbeb");
+      rimGrad.addColorStop(0.3, cfg.rim1);
+      rimGrad.addColorStop(0.7, cfg.rim2);
+      rimGrad.addColorStop(1, cfg.rim1);
+      ctx.fillStyle = rimGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, R + 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 12 رصيعة ذهبية ثلاثية الأبعاد على محيط الإطار
+      for(var i = 0; i < 12; i++){
+        var a = (i / 12) * Math.PI * 2 + t * 0.25;
+        var rx = Math.cos(a) * (R - 5);
+        var ry = Math.sin(a) * (R - 5);
+        var sg = ctx.createRadialGradient(rx - 3, ry - 3, 2, rx, ry, 11);
+        sg.addColorStop(0, "#ffffff");
+        sg.addColorStop(0.5, "#ffd700");
+        sg.addColorStop(1, "#78350f");
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(rx, ry, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // قلب الدرع الداخلي
+      var coreGrad = ctx.createRadialGradient(0, -20, 15, 0, 0, R - 20);
+      coreGrad.addColorStop(0, cfg.core1);
+      coreGrad.addColorStop(1, cfg.core2);
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, R - 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffd700";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // حرف "ش" الذهبي ثلاثي الأبعاد البارز
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.85)";
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 7;
+      var tg = ctx.createLinearGradient(-60, -40, 60, 95);
+      tg.addColorStop(0, "#fef9c3");
+      tg.addColorStop(0.45, "#ffd700");
+      tg.addColorStop(1, "#b45309");
+      ctx.fillStyle = tg;
+      ctx.font = "900 155px Tahoma, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("ش", 0, 26);
+      ctx.restore();
+
+      // الياقوتة الحمراء والماسات البارزة داخل الدرع
+      if(cfg.ruby){
+        drawGem(0, -82, 18, true, t);
+      }
+      var gc = cfg.gems;
+      for(var g = 0; g < gc; g++){
+        var sp = gc === 1 ? 0 : ((g / (gc - 1)) - 0.5) * 116;
+        var gy = cfg.ruby ? (-54 + Math.abs(sp) * 0.25) : (-74 + Math.abs(sp) * 0.25);
+        drawGem(sp, gy, 12, false, t);
+      }
+
+      ctx.restore();
+
+      // 3. رسم التاج الملكي الثابت في الأعلى فوق الدرع
+      drawFixedCrown(t);
+
+      requestAnimationFrame(frame);
     }
-
-    // 6. التاج الملكي الثابت في الأعلى (لا يدور)
-    var crownGroup = new THREE.Group();
-    crownGroup.position.set(0, 1.44, 0.08);
-    scene.add(crownGroup);
-
-    var crownBase = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.48, 0.22, 24), metalMat);
-    crownGroup.add(crownBase);
-
-    var spikes = [-0.42, -0.21, 0, 0.21, 0.42];
-    spikes.forEach(function(sx, idx){
-      var h = idx === 2 ? 0.48 : (idx === 1 || idx === 3 ? 0.36 : 0.28);
-      var cone = new THREE.Mesh(new THREE.ConeGeometry(0.11, h, 12), metalMat);
-      cone.position.set(sx, 0.11 + h / 2, 0);
-      crownGroup.add(cone);
-      var orb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), idx === 2 && tier >= 7 ? rubyMat : diaMat);
-      orb.position.set(sx, 0.13 + h, 0.02);
-      crownGroup.add(orb);
-    });
-
-    // تحريك ناعم: الدرع يدور حول محوره بعمق 3D والتاج ثابت بشموخ
-    var clock = new THREE.Clock();
-    function animate(){
-      requestAnimationFrame(animate);
-      var t = clock.getElapsedTime();
-      spinGroup.rotation.y = Math.sin(t * 0.85) * 0.52;
-      spinGroup.rotation.x = Math.cos(t * 0.65) * 0.08;
-      gemNodes.forEach(function(gn, idx){
-        gn.rotation.y = t * 1.8 + idx;
-      });
-      renderer.render(scene, camera);
-    }
-    animate();
+    requestAnimationFrame(frame);
   }
 
-  function scanAndMount3D(){
+  function initAll3D(){
     var txt = document.body.innerText || "";
+    var is111 = /PIN:\s*111/.test(txt);
+    var is10 = /PIN:\s*10/.test(txt);
     var tier = 1;
-    if(/قمة ش|المستوى\\s*200|PIN:\s*111/.test(txt)) tier = 8;
-    else if(/عميد ش|المستوى\\s*1[4-9]\\d|PIN:\s*10/.test(txt)) tier = 7;
+    if(is111 || /قمة ش|المستوى\s*200/.test(txt)) tier = 8;
+    else if(is10 || /عميد ش|المستوى\s*1[4-9]\d/.test(txt)) tier = 7;
     else if(/زعيم ش|المستوى\s*(9\d|1[0-3]\d)/.test(txt)) tier = 6;
     else if(/نخبة ش|المستوى\s*(5[5-9]|[6-8]\d)/.test(txt)) tier = 5;
     else if(/متألق ش|المستوى\s*(3\d|4\d|5[0-4])/.test(txt)) tier = 4;
     else if(/نجم ش|المستوى\s*(1[5-9]|2\d)/.test(txt)) tier = 3;
     else if(/فضي ش|المستوى\s*([7-9]|1[0-4])/.test(txt)) tier = 2;
 
-    // البحث عن موضع الدرع فوق اللافتة الملكية في البروفايل وصفحة الزيارة
-    document.querySelectorAll(".rank-banner, div, span").forEach(function(el){
-      if(el.children.length === 0 && /(بداية ش|فضي ش|نجم ش|متألق ش|نخبة ش|زعيم ش|عميد ش|قمة ش)\\s*•\\s*المستوى/.test(el.textContent)){
+    if(is111){
+      document.querySelectorAll("*").forEach(function(el){
+        if(el.children.length === 0 && /عميد ش\s*•\s*المستوى\s*150/.test(el.textContent)){
+          el.textContent = "👑 قمة ش • المستوى 200 👑";
+          el.style.color = "#ffd700";
+          el.style.borderColor = "#ef4444";
+          el.style.background = "linear-gradient(180deg,#450a0a,#1f070c)";
+        }
+        if(el.children.length === 0 && el.textContent.indexOf("متبقي 1,000,000") !== -1){
+          el.textContent = "الحد الأقصى 👑 • أعلى رتبة ملكية في شابك 💎 | 🏆 الترتيب #1";
+        }
+      });
+    }
+
+    document.querySelectorAll("div, span").forEach(function(el){
+      if(el.children.length === 0 && /(بداية ش|فضي ش|نجم ش|متألق ش|نخبة ش|زعيم ش|عميد ش|قمة ش)\s*•\s*المستوى/.test(el.textContent)){
         var card = el.parentElement;
-        if(card && !card.querySelector(".sh-3d-shield-slot")){
-          var slot = document.createElement("div");
-          slot.className = "sh-3d-shield-slot";
-          card.insertBefore(slot, el);
-          build3DShield(slot, tier);
+        if(card && !card.querySelector(".sh-local-3d-canvas")){
+          var cv = document.createElement("canvas");
+          cv.className = "sh-local-3d-canvas";
+          cv.style.width = "235px";
+          cv.style.height = "235px";
+          cv.style.display = "block";
+          cv.style.margin = "0 auto 4px";
+          card.insertBefore(cv, el);
+          render3DShield(cv, tier);
         }
       }
     });
   }
 
-  loadThree(function(){
-    setTimeout(scanAndMount3D, 150);
-    setTimeout(scanAndMount3D, 800);
-  });
+  setTimeout(initAll3D, 100);
+  setTimeout(initAll3D, 600);
+  setInterval(initAll3D, 1500);
 })();
