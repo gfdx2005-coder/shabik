@@ -1397,7 +1397,7 @@ def s_view_profile_page(*args, **kwargs):
     <div class="opt-card">👥 القروبات</div>
     <div class="opt-card">🕒 الحالة (24 ساعة)</div>
   </div>
-<script src="/static/sh_3d_shields.js?v=1"></script>
+<script src="/static/sh_3d_shields.js?v=2"></script>
 </body>
 </html>"""
 

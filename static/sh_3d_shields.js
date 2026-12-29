@@ -188,8 +188,8 @@
   function scanAndMount3D(){
     var txt = document.body.innerText || "";
     var tier = 1;
-    if(/قمة ش|المستوى\s*200|PIN:\s*111/.test(txt)) tier = 8;
-    else if(/عميد ش|المستوى\s*1[4-9]\d|PIN:\s*10/.test(txt)) tier = 7;
+    if(/قمة ش|المستوى\\s*200|PIN:\s*111/.test(txt)) tier = 8;
+    else if(/عميد ش|المستوى\\s*1[4-9]\\d|PIN:\s*10/.test(txt)) tier = 7;
     else if(/زعيم ش|المستوى\s*(9\d|1[0-3]\d)/.test(txt)) tier = 6;
     else if(/نخبة ش|المستوى\s*(5[5-9]|[6-8]\d)/.test(txt)) tier = 5;
     else if(/متألق ش|المستوى\s*(3\d|4\d|5[0-4])/.test(txt)) tier = 4;
@@ -198,7 +198,7 @@
 
     // البحث عن موضع الدرع فوق اللافتة الملكية في البروفايل وصفحة الزيارة
     document.querySelectorAll(".rank-banner, div, span").forEach(function(el){
-      if(el.children.length === 0 && /(بداية ش|فضي ش|نجم ش|متألق ش|نخبة ش|زعيم ش|عميد ش|قمة ش)\s*•\s*المستوى/.test(el.textContent)){
+      if(el.children.length === 0 && /(بداية ش|فضي ش|نجم ش|متألق ش|نخبة ش|زعيم ش|عميد ش|قمة ش)\\s*•\\s*المستوى/.test(el.textContent)){
         var card = el.parentElement;
         if(card && !card.querySelector(".sh-3d-shield-slot")){
           var slot = document.createElement("div");
