@@ -1337,11 +1337,11 @@ def s_view_profile_page(*args, **kwargs):
   * {{ box-sizing: border-box; }}
   body {{
     margin: 0; padding: 14px; min-height: 100vh;
-    background: radial-gradient(circle at 50% 25%, #1a2744 0%, #0f172a 55%, #090e1a 100%);
+    background: radial-gradient(circle at 50% 25%, #2a174d 0%, #190d30 55%, #0e061c 100%);
     color: #f8fafc; font-family: system-ui, -apple-system, sans-serif;
   }}
   .top-bar {{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }}
-  .pill {{ background:rgba(30,41,59,0.9); border:1px solid rgba(212,175,55,0.35); color:#e2e8f0; padding:6px 14px; border-radius:20px; font-size:13px; text-decoration:none; }}
+  .pill {{ background:rgba(42, 23, 77, 0.9); border:1px solid rgba(212,175,55,0.35); color:#e2e8f0; padding:6px 14px; border-radius:20px; font-size:13px; text-decoration:none; }}
   .head-row {{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }}
   .crown-frame {{
     position:relative; width:92px; height:108px; border:2px solid #d4af37; border-radius:10px;
@@ -1356,14 +1356,14 @@ def s_view_profile_page(*args, **kwargs):
     background:linear-gradient(180deg,#2a161d,#160d18); border:1.5px solid #d4af37; color:#ffd700;
     box-shadow:0 6px 20px rgba(0,0,0,0.45); margin-top:-6px;
   }}
-  .prog-wrap {{ direction:ltr; text-align:left; width:92%; max-width:420px; height:11px; margin:14px auto 8px; background:#1e293b; border-radius:99px; border:1px solid rgba(212,175,55,0.4); overflow:hidden; }}
+  .prog-wrap {{ direction:ltr; text-align:left; width:92%; max-width:420px; height:11px; margin:14px auto 8px; background:#241342; border-radius:99px; border:1px solid rgba(212,175,55,0.4); overflow:hidden; }}
   .prog-fill {{ height:100%; width:{rpct}%; background:{rgrad}; }}
   .prog-txt {{ font-size:13px; color:#e2e8f0; margin-bottom:16px; }}
   .btn-row {{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }}
   .btn-gold {{ background:linear-gradient(180deg,#f59e0b,#d97706); color:#0f172a; font-weight:900; padding:12px; border-radius:12px; text-align:center; text-decoration:none; border:none; font-size:15px; }}
-  .btn-dark {{ background:rgba(30,41,59,0.9); color:#f8fafc; font-weight:800; padding:12px; border-radius:12px; text-align:center; text-decoration:none; border:1.5px solid #d4af37; font-size:15px; }}
+  .btn-dark {{ background:rgba(42, 23, 77, 0.9); color:#f8fafc; font-weight:800; padding:12px; border-radius:12px; text-align:center; text-decoration:none; border:1.5px solid #d4af37; font-size:15px; }}
   .grid-opts {{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }}
-  .opt-card {{ background:rgba(22,33,58,0.92); border:1px solid rgba(212,175,55,0.25); border-radius:12px; padding:13px; text-align:center; font-weight:800; color:#f1f5f9; font-size:14px; }}
+  .opt-card {{ background:rgba(34, 18, 64, 0.92); border:1px solid rgba(212,175,55,0.25); border-radius:12px; padding:13px; text-align:center; font-weight:800; color:#f1f5f9; font-size:14px; }}
 </style>
 </head>
 <body>
