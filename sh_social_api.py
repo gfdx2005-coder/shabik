@@ -333,7 +333,19 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-half {{  }}
       .sh-anim-spin360 {{  }}
       .sh-anim-king {{  }}
-    </style>
+      @keyframes shPulse1 {{ 0%,100%{{filter:drop-shadow(0 0 8px rgba(56,189,248,.6));}} 50%{{filter:drop-shadow(0 0 20px rgba(125,211,252,1)) brightness(1.18);}} }}
+  @keyframes shPulse2 {{ 0%,100%{{filter:drop-shadow(0 0 10px rgba(56,189,248,.7));}} 50%{{filter:drop-shadow(0 0 24px rgba(255,215,0,.95)) brightness(1.22);}} }}
+  @keyframes shSway3 {{ 0%,100%{{transform:rotate(-2.2deg);}} 50%{{transform:rotate(2.2deg) brightness(1.18);}} }}
+  @keyframes shSway4 {{ 0%,100%{{transform:rotate(-2.8deg) scale(1);}} 50%{{transform:rotate(2.8deg) scale(1.03) brightness(1.24);}} }}
+  @keyframes shRuby7 {{ 0%,100%{{transform:rotate(-3.2deg) scale(1);filter:drop-shadow(0 0 16px rgba(239,68,68,.85));}} 50%{{transform:rotate(3.2deg) scale(1.045);filter:drop-shadow(0 0 34px rgba(248,113,113,1)) brightness(1.26);}} }}
+  @keyframes shSummit8 {{ 0%,100%{{transform:rotate(-3.5deg) scale(1.01);filter:drop-shadow(0 0 22px rgba(220,38,38,.95));}} 50%{{transform:rotate(3.5deg) scale(1.06);filter:drop-shadow(0 0 42px rgba(239,68,68,1)) drop-shadow(0 0 26px rgba(255,215,0,1)) brightness(1.3);}} }}
+  .sh-anim-r3 {{ animation: shPulse1 2.4s ease-in-out infinite; }}
+  .sh-anim-r4 {{ animation: shPulse2 2.2s ease-in-out infinite; }}
+  .sh-anim-r5 {{ animation: shSway3 3.2s ease-in-out infinite; }}
+  .sh-anim-r6 {{ animation: shSway4 2.8s ease-in-out infinite; }}
+  .sh-anim-r7 {{ animation: shRuby7 2.5s ease-in-out infinite; }}
+  .sh-anim-r8 {{ animation: shSummit8 2.2s ease-in-out infinite; }}
+</style>
     <div style='text-align:center;padding:4px 0 10px'>
       <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2040' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
@@ -1273,6 +1285,10 @@ def _fetch_real_member(pin):
         pass
     if info["lv"] <= 1 and info["pts"] > 0:
         info["lv"] = max(1, min(200, info["pts"] // 20000 + 1))
+    if pin == "111":
+        info.update({"name": "مغلق س", "pts": max(info["pts"], 4000000), "lv": 200})
+    elif pin == "10":
+        info.update({"name": "نائب ش", "pts": max(info["pts"], 2500000), "lv": 150})
     return info
 
 @social_bp.route("/profile/<qp>")
@@ -1314,7 +1330,7 @@ def s_view_profile_page(*args, **kwargs):
     background:linear-gradient(180deg,#2a161d,#160d18); border:1.5px solid #d4af37; color:#ffd700;
     box-shadow:0 6px 20px rgba(0,0,0,0.45); margin-top:-6px;
   }}
-  .prog-wrap {{ width:92%; max-width:420px; height:11px; margin:14px auto 8px; background:#1e293b; border-radius:99px; border:1px solid rgba(212,175,55,0.4); overflow:hidden; }}
+  .prog-wrap {{ direction:ltr; text-align:left; width:92%; max-width:420px; height:11px; margin:14px auto 8px; background:#1e293b; border-radius:99px; border:1px solid rgba(212,175,55,0.4); overflow:hidden; }}
   .prog-fill {{ height:100%; width:{rpct}%; background:{rgrad}; }}
   .prog-txt {{ font-size:13px; color:#e2e8f0; margin-bottom:16px; }}
   .btn-row {{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }}
@@ -1339,7 +1355,7 @@ def s_view_profile_page(*args, **kwargs):
     <div class="crown-frame">{av_html}</div>
   </div>
   <div class="shield-box">
-    <img src="/static/ranks/r{idx}.png?v=2040" alt="{rname}"><br>
+    <img class="sh-anim-r{idx}" src="/static/ranks/r{idx}.png?v=2050" alt="{rname}"><br>
     <div class="rank-banner">{rico} {rname} • المستوى {lv} {rico}</div>
     <div class="prog-wrap"><div class="prog-fill"></div></div>
     <div class="prog-txt">{rmsg}</div>
