@@ -1,3 +1,28 @@
+def _rank_meta(lv, pts=0):
+    if lv >= 200 or pts >= 4000000:
+        return (8, "قمة ش", "👑", "#ef4444", "linear-gradient(90deg,#7f1d1d,#dc2626,#ffd700)", "الحد الأقصى 👑 • أعلى رتبة ملكية في شابك 💎", 100)
+    elif lv >= 140:
+        pct = min(99, max(5, int(((lv - 140) / 60) * 100)))
+        return (7, "عميد ش", "♦️", "#f87171", "linear-gradient(90deg,#991b1b,#ef4444,#fbbf24)", "تم فتح الماسة الحمراء الملكية ♦️ • الطريق نحو قمة ش 👑", pct)
+    elif lv >= 90:
+        pct = min(99, max(5, int(((lv - 90) / 50) * 100)))
+        return (6, "زعيم ش", "🔥", "#fbbf24", "linear-gradient(90deg,#b45309,#f59e0b,#fde047)", "تم فتح 4 ماسات 💎 • الطريق نحو الماسة الحمراء الملكية 🔥", pct)
+    elif lv >= 55:
+        pct = min(99, max(5, int(((lv - 55) / 35) * 100)))
+        return (5, "نخبة ش", "🏆", "#ffd700", "linear-gradient(90deg,#ca8a04,#eab308,#fef08a)", "تم فتح 3 ماسات 💎 • الطريق نحو 4 ماسات 🔥", pct)
+    elif lv >= 30:
+        pct = min(99, max(5, int(((lv - 30) / 25) * 100)))
+        return (4, "متألق ش", "✨", "#38bdf8", "linear-gradient(90deg,#0284c7,#38bdf8,#ffd700)", "تم فتح ماستان 💎💎 • الطريق نحو 3 ماسات 🏆", pct)
+    elif lv >= 15:
+        pct = min(99, max(5, int(((lv - 15) / 15) * 100)))
+        return (3, "نجم ش", "💎", "#7dd3fc", "linear-gradient(90deg,#0369a1,#38bdf8,#bae6fd)", "تم فتح الماسة الأولى 💎 • الطريق نحو الماستان ✨", pct)
+    elif lv >= 7:
+        pct = min(99, max(5, int(((lv - 7) / 8) * 100)))
+        return (2, "فضي ش", "✨", "#e2e8f0", "linear-gradient(90deg,#64748b,#cbd5e1,#f8fafc)", "تم فتح الدرع الفضي ✨ • الطريق نحو الماسة الأولى 💎", pct)
+    else:
+        pct = min(99, max(8, int((lv / 7) * 100)))
+        return (1, "بداية ش", "👑", "#f59e0b", "linear-gradient(90deg,#78350f,#d97706,#fcd34d)", "بداية الرحلة الملكية 👑 • الطريق نحو الدرع الفضي", pct)
+
 import os, base64, sqlite3, datetime
 from flask import Blueprint, request, jsonify, session
 social_bp = Blueprint("social_bp", __name__)
@@ -310,7 +335,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=1200' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2026' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -328,14 +353,14 @@ def _royal_shield_html(lv, pts, rank_pos=1):
           <button onclick='document.getElementById("shRanksGuideModal").style.display="none"' style='background:none;border:1px solid #ffd700;color:#ffd700;border-radius:8px;padding:3px 10px;font-weight:900'>✕</button>
         </div>
         <div style='display:grid;gap:8px;font-size:12px'>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #d9770666'><img src='/static/ranks/r1.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fcd34d'>1. 👑 بداية ش (برونزي)</b><div style='color:#cbd5e1'>0 — 1,499 نقطة وَهَج</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #cbd5e166'><img src='/static/ranks/r2.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#f8fafc'>2. ✨ فضي ش (فضي لؤلؤي)</b><div style='color:#cbd5e1'>1,500 — 9,999 نقطة وَهَج</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #38bdf866'><img src='/static/ranks/r3.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#7dd3fc'>3. 💎 نجم ش (الماسة الأولى)</b><div style='color:#cbd5e1'>10,000 — 49,999 نقطة وَهَج</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #eab30866'><img src='/static/ranks/r4.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fef08a'>4. ✨ متألق ش (ماستان)</b><div style='color:#cbd5e1'>50,000 — 149,999 نقطة وَهَج</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #ffd70066'><img src='/static/ranks/r5.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fde047'>5. 🏆 نخبة ش (3 ماسات)</b><div style='color:#cbd5e1'>150,000 — 399,999 نقطة وَهَج</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #fbbf2466'><img src='/static/ranks/r6.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fde68a'>6. 🔥 زعيم ش (4 ماسات)</b><div style='color:#cbd5e1'>400,000 — 1,499,999 نقطة وَهَج</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #f59e0b66'><img src='/static/ranks/r7.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fca5a5'>7. ♦️ عميد ش (الياقوتة الحمراء)</b><div style='color:#cbd5e1'>1,500,000 — 3,999,999 نقطة وَهَج</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,215,0,.12);padding:8px;border-radius:12px;border:1.5px solid #ffd700'><img src='/static/ranks/r8.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#ffd700'>8. 👑 قمة ش • المستوى 200</b><div style='color:#fef08a'>4,000,000 نقطة وَهَج (القمة الملكية)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #d9770666'><img src='/static/ranks/r1.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fcd34d'>1. 👑 بداية ش (برونزي)</b><div style='color:#cbd5e1'>المستويات 1 — 6 (البرونزي)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #cbd5e166'><img src='/static/ranks/r2.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#f8fafc'>2. ✨ فضي ش (فضي لؤلؤي)</b><div style='color:#cbd5e1'>المستويات 7 — 14 (الفضي اللؤلؤي)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #38bdf866'><img src='/static/ranks/r3.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#7dd3fc'>3. 💎 نجم ش (الماسة الأولى)</b><div style='color:#cbd5e1'>المستويات 15 — 29 (الماسة الأولى)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #eab30866'><img src='/static/ranks/r4.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fef08a'>4. ✨ متألق ش (ماستان)</b><div style='color:#cbd5e1'>المستويات 30 — 54 (ماستان)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #ffd70066'><img src='/static/ranks/r5.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fde047'>5. 🏆 نخبة ش (3 ماسات)</b><div style='color:#cbd5e1'>المستويات 55 — 89 (3 ماسات)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #fbbf2466'><img src='/static/ranks/r6.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fde68a'>6. 🔥 زعيم ش (4 ماسات)</b><div style='color:#cbd5e1'>المستويات 90 — 139 (4 ماسات)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #f59e0b66'><img src='/static/ranks/r7.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fca5a5'>7. ♦️ عميد ش (الياقوتة الحمراء)</b><div style='color:#cbd5e1'>المستويات 140 — 199 (الياقوتة الحمراء)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,215,0,.12);padding:8px;border-radius:12px;border:1.5px solid #ffd700'><img src='/static/ranks/r8.png?v=300' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#ffd700'>8. 👑 قمة ش • المستوى 200</b><div style='color:#fef08a'>المستوى 200 (القمة الملكية الحمراء)</div></div></div>
         </div>
       </div>
     </div>
@@ -455,7 +480,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=1200' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2026' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -592,7 +617,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=1200' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2026' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -795,7 +820,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{ animation: shKing 4s ease-in-out infinite; }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=1200' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2026' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
