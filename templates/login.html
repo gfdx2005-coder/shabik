@@ -17,7 +17,43 @@ form{display:flex;flex-direction:column;gap:12px}
 input,select{width:100%;padding:14px;border-radius:14px;background:#110322;border:1.5px solid rgba(255,215,0,.4);color:#fff;font-size:15px;text-align:right}
 .sub{width:100%;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,#b88214,#ffe46b,#c98b0e);color:#260f00;font-size:16px;font-weight:900;cursor:pointer}
 .err{width:100%;max-width:430px;background:rgba(220,38,38,.22);border:1px solid #f87171;color:#fecaca;padding:10px;border-radius:14px;text-align:center;font-weight:800;margin-bottom:12px}
-</style></head><body>
+</style>
+<style id="sh-royal-unified-theme">
+  html, body {
+    background: radial-gradient(circle at top, #17233f 0%, #0f172a 55%, #090e1a 100%) !important;
+    color: #f8fafc !important;
+    min-height: 100vh !important;
+  }
+  .card, .box, .panel, .feed-card, .post-card, .chat-card, .room-card, .auction-card, .profile-card, .modal-content, .list-group-item, [style*="background:#fff"], [style*="background:#ffffff"], [style*="background: #fff"], [style*="background: #ffffff"], [style*="background-color:#fff"], [style*="background-color:#ffffff"], [style*="background:#f8fafc"], [style*="background:#f1f5f9"] {
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96)) !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(255, 215, 0, 0.22) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  }
+  input, textarea, select {
+    background: rgba(15, 23, 42, 0.9) !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(255, 215, 0, 0.35) !important;
+  }
+  input::placeholder, textarea::placeholder {
+    color: #94a3b8 !important;
+  }
+  h1, h2, h3, h4, .title, .username {
+    color: #ffd700 !important;
+  }
+  p, span, label, small, div {
+    border-color: rgba(255, 215, 0, 0.16);
+  }
+  [style*="color:#0f172a"], [style*="color:#1e293b"], [style*="color:#334155"], [style*="color:#475569"], [style*="color:#000"], [style*="color: #000"] {
+    color: #e2e8f0 !important;
+  }
+  .bottom-nav, nav, header, .top-bar {
+    background: rgba(11, 18, 33, 0.96) !important;
+    border-color: rgba(255, 215, 0, 0.25) !important;
+  }
+</style>
+
+</head><body>
 {% if error %}<div class="err">{{ error }}</div>{% endif %}
 <div class="royal-poster-card">
   <canvas id="royalShPoster" width="900" height="1060"></canvas>
