@@ -335,7 +335,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{  }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2031' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2040' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -353,14 +353,14 @@ def _royal_shield_html(lv, pts, rank_pos=1):
           <button onclick='document.getElementById("shRanksGuideModal").style.display="none"' style='background:none;border:1px solid #ffd700;color:#ffd700;border-radius:8px;padding:3px 10px;font-weight:900'>✕</button>
         </div>
         <div style='display:grid;gap:8px;font-size:12px'>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #d9770666'><img src='/static/ranks/r1.png?v=2031' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fcd34d'>1. 👑 بداية ش (برونزي)</b><div style='color:#cbd5e1'>المستويات 1 — 6 (البرونزي)</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #cbd5e166'><img src='/static/ranks/r2.png?v=2031' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#f8fafc'>2. ✨ فضي ش (فضي لؤلؤي)</b><div style='color:#cbd5e1'>المستويات 7 — 14 (الفضي اللؤلؤي)</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #38bdf866'><img src='/static/ranks/r3.png?v=2031' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#7dd3fc'>3. 💎 نجم ش (الماسة الأولى)</b><div style='color:#cbd5e1'>المستويات 15 — 29 (الماسة الأولى)</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #eab30866'><img src='/static/ranks/r4.png?v=2031' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fef08a'>4. ✨ متألق ش (ماستان)</b><div style='color:#cbd5e1'>المستويات 30 — 54 (ماستان)</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #ffd70066'><img src='/static/ranks/r5.png?v=2031' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fde047'>5. 🏆 نخبة ش (3 ماسات)</b><div style='color:#cbd5e1'>المستويات 55 — 89 (3 ماسات)</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #fbbf2466'><img src='/static/ranks/r6.png?v=2031' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fde68a'>6. 🔥 زعيم ش (4 ماسات)</b><div style='color:#cbd5e1'>المستويات 90 — 139 (4 ماسات)</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #f59e0b66'><img src='/static/ranks/r7.png?v=2031' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fca5a5'>7. ♦️ عميد ش (الياقوتة الحمراء)</b><div style='color:#cbd5e1'>المستويات 140 — 199 (الياقوتة الحمراء)</div></div></div>
-          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,215,0,.12);padding:8px;border-radius:12px;border:1.5px solid #ffd700'><img src='/static/ranks/r8.png?v=2031' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#ffd700'>8. 👑 قمة ش • المستوى 200</b><div style='color:#fef08a'>المستوى 200 (القمة الملكية الحمراء)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #d9770666'><img src='/static/ranks/r1.png?v=2040' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fcd34d'>1. 👑 بداية ش (برونزي)</b><div style='color:#cbd5e1'>المستويات 1 — 6 (البرونزي)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #cbd5e166'><img src='/static/ranks/r2.png?v=2040' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#f8fafc'>2. ✨ فضي ش (فضي لؤلؤي)</b><div style='color:#cbd5e1'>المستويات 7 — 14 (الفضي اللؤلؤي)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #38bdf866'><img src='/static/ranks/r3.png?v=2040' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#7dd3fc'>3. 💎 نجم ش (الماسة الأولى)</b><div style='color:#cbd5e1'>المستويات 15 — 29 (الماسة الأولى)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #eab30866'><img src='/static/ranks/r4.png?v=2040' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fef08a'>4. ✨ متألق ش (ماستان)</b><div style='color:#cbd5e1'>المستويات 30 — 54 (ماستان)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #ffd70066'><img src='/static/ranks/r5.png?v=2040' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fde047'>5. 🏆 نخبة ش (3 ماسات)</b><div style='color:#cbd5e1'>المستويات 55 — 89 (3 ماسات)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #fbbf2466'><img src='/static/ranks/r6.png?v=2040' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fde68a'>6. 🔥 زعيم ش (4 ماسات)</b><div style='color:#cbd5e1'>المستويات 90 — 139 (4 ماسات)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:8px;border-radius:12px;border:1px solid #f59e0b66'><img src='/static/ranks/r7.png?v=2040' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#fca5a5'>7. ♦️ عميد ش (الياقوتة الحمراء)</b><div style='color:#cbd5e1'>المستويات 140 — 199 (الياقوتة الحمراء)</div></div></div>
+          <div style='display:flex;align-items:center;gap:10px;background:rgba(255,215,0,.12);padding:8px;border-radius:12px;border:1.5px solid #ffd700'><img src='/static/ranks/r8.png?v=2040' style='width:46px;height:46px;object-fit:contain'><div><b style='color:#ffd700'>8. 👑 قمة ش • المستوى 200</b><div style='color:#fef08a'>المستوى 200 (القمة الملكية الحمراء)</div></div></div>
         </div>
       </div>
     </div>
@@ -480,7 +480,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{  }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2031' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2040' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -617,7 +617,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{  }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2031' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2040' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -820,7 +820,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-king {{  }}
     </style>
     <div style='text-align:center;padding:4px 0 10px'>
-      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2031' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
+      <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2040' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
         <div style='display:inline-block;padding:8px 28px;border-radius:16px;border:2px solid {brd};background:{pill_bg};color:#ffe875;font-weight:900;font-size:15px;box-shadow:0 0 22px {brd}66,inset 0 0 10px {brd}33'>{title}</div>
       </div>
@@ -1239,13 +1239,50 @@ def s_badge_count():
     return jsonify({"ok": True, "total": int(v_cnt + r_cnt + m_cnt), "visitors": int(v_cnt), "requests": int(r_cnt), "msgs": int(m_cnt)})
 
 @social_bp.route("/profile/<qp>")
+def _fetch_real_member(pin):
+    pin = str(pin or "").strip()
+    info = {"name": f"عضو #{pin}", "pts": 0, "lv": 1, "avatar": ""}
+    try:
+        import sqlite3
+        for db_name in ("shabik.db", "app.db", "social.db", "database.db"):
+            if os.path.exists(db_name):
+                con = sqlite3.connect(db_name)
+                con.row_factory = sqlite3.Row
+                cur = con.cursor()
+                tbls = [r[0] for r in cur.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
+                for t in tbls:
+                    cols = [c[1] for c in cur.execute(f"PRAGMA table_info({t})").fetchall()]
+                    pin_col = next((c for c in cols if c.lower() in ("pin", "user_pin", "id", "uid")), None)
+                    if pin_col:
+                        row = cur.execute(f"SELECT * FROM {t} WHERE CAST({pin_col} AS TEXT)=?", (pin,)).fetchone()
+                        if row:
+                            d = dict(row)
+                            nm = d.get("name") or d.get("username") or d.get("display_name") or d.get("nick")
+                            if nm and str(nm).strip():
+                                info["name"] = str(nm).strip()
+                            for pk in ("glow_points", "wahaj", "points", "score", "xp"):
+                                if d.get(pk) is not None and int(d.get(pk) or 0) > info["pts"]:
+                                    info["pts"] = int(d.get(pk) or 0)
+                            for lk in ("level", "lv", "rank_level"):
+                                if d.get(lk) is not None and int(d.get(lk) or 0) > info["lv"]:
+                                    info["lv"] = int(d.get(lk) or 0)
+                            for ak in ("avatar", "photo", "image", "pic", "profile_pic"):
+                                if d.get(ak) and str(d.get(ak)).strip():
+                                    info["avatar"] = str(d.get(ak)).strip()
+                con.close()
+    except Exception:
+        pass
+    if info["lv"] <= 1 and info["pts"] > 0:
+        info["lv"] = max(1, min(200, info["pts"] // 20000 + 1))
+    return info
+
 def s_view_profile_page(*args, **kwargs):
     pin = str(kwargs.get("qp") or kwargs.get("pin") or (args[0] if args else "") or request.args.get("qp") or request.args.get("pin") or "").strip()
-    u = _get_user_by_pin(pin) if "_get_user_by_pin" in globals() else None
-    name = (u.get("name") if isinstance(u, dict) else None) or f"عضو #{pin}"
-    pts = int((u.get("glow_points") or u.get("points") or 0) if isinstance(u, dict) else 0)
-    lv = int((u.get("level") or max(1, min(200, pts // 20000 + 1))) if isinstance(u, dict) else 1)
-    avatar = (u.get("avatar") or u.get("photo") or "") if isinstance(u, dict) else ""
+    u = _fetch_real_member(pin)
+    name = u["name"]
+    pts = u["pts"]
+    lv = u["lv"]
+    avatar = u["avatar"]
     idx, rname, rico, rcol, rgrad, rmsg, rpct = _rank_meta(lv, pts)
     av_html = f'<img src="{avatar}" style="width:100%;height:100%;object-fit:cover">' if avatar else '<span>بدون صورة</span>'
     return f"""<!DOCTYPE html>
@@ -1302,7 +1339,7 @@ def s_view_profile_page(*args, **kwargs):
     <div class="crown-frame">{av_html}</div>
   </div>
   <div class="shield-box">
-    <img src="/static/ranks/r{idx}.png?v=2035" alt="{rname}"><br>
+    <img src="/static/ranks/r{idx}.png?v=2040" alt="{rname}"><br>
     <div class="rank-banner">{rico} {rname} • المستوى {lv} {rico}</div>
     <div class="prog-wrap"><div class="prog-fill"></div></div>
     <div class="prog-txt">{rmsg}</div>
