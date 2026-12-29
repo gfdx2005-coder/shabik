@@ -1239,143 +1239,87 @@ def s_badge_count():
     return jsonify({"ok": True, "total": int(v_cnt + r_cnt + m_cnt), "visitors": int(v_cnt), "requests": int(r_cnt), "msgs": int(m_cnt)})
 
 @social_bp.route("/profile/<qp>")
-def s_view_profile_page(qp):
-    q = str(qp or "").strip()
-    with sqlite3.connect(DB) as c:
-        _, mp, mn, _ = _me(c)
-        cols = [x[1] for x in c.execute("PRAGMA table_info(users)").fetchall()]
-        pts_col = "points" if "points" in cols else ("wahaj" if "wahaj" in cols else ("balance" if "balance" in cols else "0"))
-        u = c.execute(f"SELECT pin,nickname,COALESCE(level,1),COALESCE({pts_col},0),COALESCE(created_at,'2026') FROM users WHERE pin=? OR nickname=?", (q, q)).fetchone()
-        if not u: return "<h3 style='text-align:center;color:#fff;background:#1a0633;padding:40px'>العضو غير موجود</h3>", 404
-        tp, nk, lv, pts, dt = str(u[0]), u[1] or f"PIN {u[0]}", int(u[2] or 1), int(u[3] or 0), str(u[4] or "2026")[:10]
-        if mp and tp != mp:
-            now_v = _sa_now("%Y-%m-%d %H:%M")
-            c.execute("DELETE FROM sh_visitors WHERE owner_pin=? AND visitor_pin=?", (tp, mp))
-            c.execute("INSERT INTO sh_visitors (owner_pin, visitor_pin, visitor_nick, visited_at, seen) VALUES (?, ?, ?, ?, 0)", (tp, mp, mn, now_v))
-            c.commit()
-        av = _get_av(c, tp)
-        bio_r = c.execute("SELECT bio FROM sh_bios WHERE pin=?", (tp,)).fetchone()
-        bio = bio_r[0] if (bio_r and bio_r[0]) else "عضو في نخبة منصة ش ✨"
-        try: c.execute("ALTER TABLE sh_privacy ADD COLUMN prof_lock INTEGER DEFAULT 0")
-        except Exception: pass
-        cur = c.execute("SELECT COALESCE(prof_lock,0) FROM sh_privacy WHERE pin=?", (tp,)).fetchone()
-        lk = int(cur[0]) if cur else 0
-        fr_row = c.execute("SELECT status FROM sh_friends WHERE (p1=? AND p2=?) OR (p1=? AND p2=?)", (mp, tp, tp, mp)).fetchone()
-        fr_st = fr_row[0] if fr_row else "none"
-        locked = (lk == 1 and tp != mp and fr_st != "accepted")
-        fr_rows = c.execute("SELECT p1,p2 FROM sh_friends WHERE (p1=? OR p2=?) AND status='accepted'", (tp, tp)).fetchall()
-        fr_html = ""
-        fr_cnt = 0
-        for a, b in fr_rows:
-            fr_cnt += 1
-            fp2 = str(b) if str(a) == tp else str(a)
-            u2 = c.execute("SELECT nickname, COALESCE(level,1) FROM users WHERE pin=?", (fp2,)).fetchone()
-            fn2, fl2 = (u2[0], int(u2[1])) if u2 else (f"PIN {fp2}", 1)
-            fr_html += "<div onclick='location.href=\"/profile/" + fp2 + "\"' style='cursor:pointer;padding:11px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between'><b>" + fn2 + "</b><span style='color:#ffd700;font-size:12px'>المستوى " + str(fl2) + " ‹</span></div>"
-        if not fr_html: fr_html = "<div style='padding:14px;color:#cbd5e1;font-size:13px'>لا يوجد أصدقاء معتمدون بعد</div>"
-        try:
-            media_rows = c.execute("SELECT media_url, media_type FROM sh_private_msgs WHERE from_pin=? AND media_url!='' AND COALESCE(view_once,0)=0 ORDER BY id DESC LIMIT 12", (tp,)).fetchall()
-        except Exception:
-            media_rows = []
-        md_cnt = len([m for m in media_rows if m[1] == "image"])
-        md_html = "".join(["<img src='" + m[0] + "' style='width:48%;border-radius:12px;margin:1%;border:1px solid #ffd700'>" for m in media_rows if m[1]=="image"]) or "<div style='padding:14px;color:#cbd5e1;font-size:13px'>لا توجد صور منشورة حالياً</div>"
-    with sqlite3.connect(DB) as c2:
-        cols2 = [x[1] for x in c2.execute("PRAGMA table_info(users)").fetchall()]
-        pcol2 = "points" if "points" in cols2 else ("wahaj" if "wahaj" in cols2 else ("balance" if "balance" in cols2 else "0"))
-        rk_pos = _user_rank_pos(c2, tp, pcol2)
-    lv = 200 if pts >= 4000000 else min(199, max(1, int((pts / 4000000) * 199) + 1))
-    rk = f"👑 قمة ش • المستوى {lv}" if lv >= 200 else (f"♦️ عميد ش • المستوى {lv}" if lv >= 100 else (f"💎 نخبة ش • المستوى {lv}" if lv >= 60 else f"⭐ نجم ش • المستوى {lv}"))
-    shield_block = _royal_shield_html(lv, pts, rk_pos)
-    fr_btn = "✓ صديق معتمد" if fr_st == "accepted" else ("⏳ بانتظار القبول" if fr_st == "pending" else "أضف كصديق ➕")
-    av_inner = f"<img src='{av}' style='width:84px;height:84px;border-radius:14px;object-fit:cover;display:block'>" if av else "<div style='width:84px;height:84px;border-radius:14px;background:radial-gradient(circle,#26143d,#120721);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#ffe875'>بدون صورة</div>"
-    av_crown = "<div style='position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:15px;filter:drop-shadow(0 0 6px #ffd700)'>👑</div>" if lv >= 200 else ""
-    av_sq = f"<div style='position:relative;padding:3px;border-radius:17px;background:linear-gradient(135deg,#fef08a,#d97706,#fef08a);box-shadow:0 0 20px rgba(255,215,0,.45),inset 0 0 8px rgba(255,215,0,.5)'>{av_crown}{av_inner}</div>"
-    act_btns = "<div style='padding:12px;border-radius:14px;border:1.5px solid #ffd700;background:rgba(255,215,0,.1);color:#ffe875;text-align:center;font-weight:900;font-size:14px'>👑 هذا ملفك الشخصي</div>" if (tp == mp) else f"<div style='display:flex;flex-direction:column;gap:10px;margin:6px 0'><button id='btnAdd' onclick='addFr()' style='width:100%;padding:13px;border-radius:14px;border:1.5px solid #ffd700;background:rgba(255,255,255,.05);color:#ffd700;font-weight:900;font-size:15px;cursor:pointer'>{fr_btn}</button><button onclick='location.href=\"/dashboard?chat={tp}&nk={nk}\"' style='width:100%;padding:13px;border-radius:14px;border:none;background:linear-gradient(135deg,#b88214,#ffe46b);color:#260f00;font-weight:900;font-size:15px;cursor:pointer'>إرسال رسالة ✉️</button></div>"
-    body_h = "<div style='margin:18px 0;padding:26px 14px;text-align:center;border:1.5px dashed rgba(255,215,0,.45);border-radius:18px;background:rgba(255,255,255,.03)'><div style='font-size:34px;margin-bottom:8px'>🔒</div><b style='color:#fca5a5;font-size:15px'>هذا الحساب محمي بخصوصية النخبة</b></div>" if locked else f"""
-      <div style='text-align:right;color:#d8b4fe;font-size:13px;font-weight:900;margin:18px 0 10px'>- الخيارات</div>
-      <div style='background:transparent;border-top:1px solid rgba(255,255,255,.08);text-align:right'>
-        <div onclick='togBox("boxFr")' style='cursor:pointer;padding:15px 6px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center'><span>👥 الأصدقاء ({fr_cnt})</span><span style='color:#ffd700;font-weight:900'>‹</span></div>
-        <div id='boxFr' style='display:none;background:rgba(255,255,255,.04);border-radius:12px;padding:6px 12px;margin:6px 0'>{fr_html}</div>
-        <div onclick='togBox("boxMd")' style='cursor:pointer;padding:15px 6px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center'><span>🖼️ صور ومقاطع ({md_cnt})</span><span style='color:#ffd700;font-weight:900'>‹</span></div>
-        <div id='boxMd' style='display:none;background:rgba(255,255,255,.04);border-radius:12px;padding:10px;margin:6px 0;text-align:center'>{md_html}</div>
-        <div onclick='togBox("boxBd")' style='cursor:pointer;padding:15px 6px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center'><span>🎖️ الأوسمة والإنجازات</span><span style='color:#ffd700;font-weight:900'>‹</span></div>
-        <div id='boxBd' style='display:none;background:rgba(255,255,255,.04);border-radius:12px;padding:12px 15px;margin:6px 0;font-size:13px;line-height:1.9'><div>👑 <b>الرتبة:</b> {rk}</div><div>✦ <b>رصيد وَهَج ش:</b> {pts:,}</div><div>📅 <b>تاريخ الانضمام:</b> {dt}</div></div>
-        <div onclick='blkUser()' style='cursor:pointer;padding:15px 6px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center;color:#fca5a5'><span>🚫 حظر / فك حظر العضو</span><span>‹</span></div>
-      </div>"""
-    return f"""<style id="sh-royal-visit-style">
-html, body {
-  background: radial-gradient(circle at 50% 28%, #1a2744 0%, #0f172a 55%, #0b1120 100%) !important;
-  color: #f8fafc !important;
-  font-family: system-ui, -apple-system, sans-serif !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-.sh-visit-wrap, .container, .card, .box, .panel, .list-group-item,
-[style*="background:#fff"], [style*="background:#ffffff"], [style*="background: #fff"], [style*="background: #ffffff"],
-[style*="background:#f8fafc"], [style*="background:#f1f5f9"], [style*="background-color:#fff"] {
-  background: rgba(20, 30, 51, 0.92) !important;
-  color: #f8fafc !important;
-  border-color: rgba(255, 215, 0, 0.25) !important;
-}
-[style*="color:#0f172a"], [style*="color:#1e293b"], [style*="color:#334155"], [style*="color:#475569"], [style*="color:#000"], [style*="color: #000"] {
-  color: #f1f5f9 !important;
-}
-.sh-crown-avatar {
-  position: relative;
-  width: 96px;
-  height: 112px;
-  border: 2px solid #d4af37;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #16213a, #0c1324);
-  box-shadow: 0 0 18px rgba(212, 175, 55, 0.28), inset 0 0 10px rgba(212, 175, 55, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #e2e8f0;
-  font-weight: 800;
-  font-size: 13px;
-  overflow: hidden;
-}
-.sh-crown-avatar::before {
-  content: "👑";
-  position: absolute;
-  top: -15px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 18px;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
-}
-.sh-crown-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+def s_view_profile_page(pin):
+    pin = str(pin or "").strip()
+    u = _get_user_by_pin(pin) if "_get_user_by_pin" in globals() else None
+    name = (u.get("name") if isinstance(u, dict) else None) or f"عضو #{pin}"
+    pts = int((u.get("glow_points") or u.get("points") or 0) if isinstance(u, dict) else 0)
+    lv = int((u.get("level") or max(1, min(200, pts // 20000 + 1))) if isinstance(u, dict) else 1)
+    avatar = (u.get("avatar") or u.get("photo") or "") if isinstance(u, dict) else ""
+    idx, rname, rico, rcol, rgrad, rmsg, rpct = _rank_meta(lv, pts)
+    av_html = f'<img src="{avatar}" style="width:100%;height:100%;object-fit:cover">' if avatar else '<span>بدون صورة</span>'
+    return f"""<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{name} | منصة ش</title>
+<style>
+  * {{ box-sizing: border-box; }}
+  body {{
+    margin: 0; padding: 14px; min-height: 100vh;
+    background: radial-gradient(circle at 50% 25%, #1a2744 0%, #0f172a 55%, #090e1a 100%);
+    color: #f8fafc; font-family: system-ui, -apple-system, sans-serif;
+  }}
+  .top-bar {{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }}
+  .pill {{ background:rgba(30,41,59,0.9); border:1px solid rgba(212,175,55,0.35); color:#e2e8f0; padding:6px 14px; border-radius:20px; font-size:13px; text-decoration:none; }}
+  .head-row {{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }}
+  .crown-frame {{
+    position:relative; width:92px; height:108px; border:2px solid #d4af37; border-radius:10px;
+    background:linear-gradient(180deg,#16213a,#0c1324); box-shadow:0 0 18px rgba(212,175,55,0.3);
+    display:flex; align-items:center; justify-content:center; color:#cbd5e1; font-size:13px; font-weight:800;
+  }}
+  .crown-frame::before {{ content:"👑"; position:absolute; top:-16px; left:50%; transform:translateX(-50%); font-size:18px; }}
+  .shield-box {{ text-align:center; margin:8px 0 14px; }}
+  .shield-box img {{ width:260px; height:260px; object-fit:contain; }}
+  .rank-banner {{
+    display:inline-block; padding:9px 26px; border-radius:14px; font-weight:900; font-size:16px;
+    background:linear-gradient(180deg,#2a161d,#160d18); border:1.5px solid #d4af37; color:#ffd700;
+    box-shadow:0 6px 20px rgba(0,0,0,0.45); margin-top:-6px;
+  }}
+  .prog-wrap {{ width:92%; max-width:420px; height:11px; margin:14px auto 8px; background:#1e293b; border-radius:99px; border:1px solid rgba(212,175,55,0.4); overflow:hidden; }}
+  .prog-fill {{ height:100%; width:{rpct}%; background:{rgrad}; }}
+  .prog-txt {{ font-size:13px; color:#e2e8f0; margin-bottom:16px; }}
+  .btn-row {{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }}
+  .btn-gold {{ background:linear-gradient(180deg,#f59e0b,#d97706); color:#0f172a; font-weight:900; padding:12px; border-radius:12px; text-align:center; text-decoration:none; border:none; font-size:15px; }}
+  .btn-dark {{ background:rgba(30,41,59,0.9); color:#f8fafc; font-weight:800; padding:12px; border-radius:12px; text-align:center; text-decoration:none; border:1.5px solid #d4af37; font-size:15px; }}
+  .grid-opts {{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }}
+  .opt-card {{ background:rgba(22,33,58,0.92); border:1px solid rgba(212,175,55,0.25); border-radius:12px; padding:13px; text-align:center; font-weight:800; color:#f1f5f9; font-size:14px; }}
 </style>
-<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>{nk}</title>
-    <style>@keyframes shSpin{{0%{{}}100%{{}}}}@keyframes shGlow{{0%,100%{{box-shadow:0 0 10px rgba(255,215,0,.35)}}50%{{box-shadow:0 0 22px rgba(255,215,0,.85)}}}}.sh-ring{{position:relative;width:186px;height:186px;margin:14px auto;background:transparent}}.sh-orb-fast{{padding:6px 18px;border-radius:999px;border:1.5px solid #ffd700;background:rgba(255,215,0,.1);color:#ffe875;font-weight:900;font-size:13px;'margin:0;background:linear-gradient(180deg,#1a0633,#0d031c);color:#fff;font-family:sans-serif;min-height:100vh'>
-    <div style='max-width:480px;margin:0 auto;padding:14px'>
-      <div style='display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid rgba(255,215,0,.18)'>
-        <div style='display:flex;align-items:center;gap:8px'><button onclick='location.href="/dashboard"' style='background:none;border:none;color:#ffd700;font-size:22px;font-weight:900;cursor:pointer'>→</button><b style='color:#ffd700;font-size:14px'>رمز PIN</b></div>
-        <b style='color:#60a5fa;font-size:15px'>{tp}</b>
-      </div>
-      <div id='shToast' style='display:none;margin-top:10px;padding:11px;border-radius:12px;background:rgba(255,215,0,.18);border:1px solid #ffd700;color:#ffe875;text-align:center;font-weight:800;font-size:13px'></div>
-      <div style='display:flex;justify-content:space-between;align-items:center;padding:16px 4px 8px'>
-        <div style='text-align:right'>
-          <h2 style='margin:0 0 6px;color:#ffd700;font-size:21px'>{nk}</h2>
-          <div style='color:#ffe875;font-size:13px;font-weight:800'>✦ وَهَج ش: {pts:,}</div>
-          <div style='color:#d8b4fe;font-size:12px;margin-top:5px'>« {bio} »</div>
-        </div>
-        {av_sq}
-      </div>
-      {shield_block}{act_btns}{body_h}
+</head>
+<body>
+  <div class="top-bar">
+    <a href="javascript:history.back()" class="pill">❮ رجوع</a>
+    <strong style="color:#f8fafc;font-size:17px">{name}</strong>
+    <span class="pill">👥 {pin}</span>
+  </div>
+  <div class="head-row">
+    <div style="text-align:right">
+      <div style="font-size:21px;font-weight:900;color:#fff">{name}</div>
+      <div style="color:#ffd700;font-weight:800;margin-top:4px">وَهَج ش: {pts:,}</div>
+      <div style="color:#94a3b8;font-size:12px;margin-top:3px">🔑 رمز PIN: {pin}</div>
     </div>
-    <script>
-      function showT(m){{var t=document.getElementById("shToast");t.innerText=m;t.style.display="block";setTimeout(function(){{t.style.display="none";}},2600);}}
-      function togBox(id){{var e=document.getElementById(id);if(e)e.style.display=e.style.display==="none"?"block":"none";}}
-      function addFr(){{fetch("/api/social/friend/add",{{method:"POST",headers:{{"Content-Type":"application/json"}},body:JSON.stringify({{pin:"{tp}"}})}}).then(r=>r.json()).then(d=>{{showT(d.msg||"");if(d.ok)document.getElementById("btnAdd").innerText=d.status==="accepted"?"✓ صديق معتمد":"⏳ بانتظار القبول";}});}}
-      function blkUser(){{fetch("/api/social/block",{{method:"POST",headers:{{"Content-Type":"application/json"}},body:JSON.stringify({{pin:"{tp}"}})}}).then(r=>r.json()).then(d=>{{showT(d.blocked?"🚫 تم حظر العضو":"✓ تم فك الحظر عن العضو");}});}}
-    </script></body></html>"""
-
+    <div class="crown-frame">{av_html}</div>
+  </div>
+  <div class="shield-box">
+    <img src="/static/ranks/r{idx}.png?v=2035" alt="{rname}"><br>
+    <div class="rank-banner">{rico} {rname} • المستوى {lv} {rico}</div>
+    <div class="prog-wrap"><div class="prog-fill"></div></div>
+    <div class="prog-txt">{rmsg}</div>
+  </div>
+  <div class="btn-row">
+    <a href="/s/chat/{pin}" class="btn-gold">✉️ إرسال رسالة</a>
+    <a href="/s/friend/add/{pin}" class="btn-dark">+ أضف كصديق</a>
+  </div>
+  <div style="color:#cbd5e1;font-weight:800;margin-bottom:8px;font-size:14px">— الخيارات</div>
+  <div class="grid-opts">
+    <div class="opt-card">🖼️ صور ومقاطع (0)</div>
+    <div class="opt-card">👥 الأصدقاء (0)</div>
+    <div class="opt-card">👥 القروبات</div>
+    <div class="opt-card">🕒 الحالة (24 ساعة)</div>
+  </div>
+</body>
+</html>"""
 
 @social_bp.route("/api/social/nashra/<qp>")
 def s_nashra_info(qp):
