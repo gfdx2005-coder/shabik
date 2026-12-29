@@ -1749,40 +1749,7 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
 
 
 
-<style id="sh-royal-animations">
-  .sh-ltr-bar { direction: ltr !important; text-align: left !important; }
-  @keyframes shGentleFloat {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-3px); }
-  }
-  @keyframes shGoldSweep {
-    0% { left: -75%; opacity: 0; }
-    20% { opacity: 0.75; }
-    55% { left: 125%; opacity: 0.75; }
-    100% { left: 125%; opacity: 0; }
-  }
-  .sh-shield-stage {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    animation: shGentleFloat 4.2s ease-in-out infinite;
-    filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.55));
-  }
-  .sh-shield-stage.sh-tier-hi::after {
-    content: "";
-    position: absolute;
-    top: 12%;
-    left: -75%;
-    width: 38%;
-    height: 76%;
-    background: linear-gradient(105deg, rgba(255,215,0,0) 0%, rgba(255,235,140,0.28) 50%, rgba(255,215,0,0) 100%);
-    transform: skewX(-22deg);
-    pointer-events: none;
-    border-radius: 50%;
-    animation: shGoldSweep 4.5s ease-in-out infinite;
-  }
-</style>
+
 
 <script id="sh-royal-rank-hook">
 (function(){
@@ -1804,10 +1771,7 @@ setInterval(decFeed,900);document.addEventListener("DOMContentLoaded",function()
         img.style.filter = "none";
         var tier = parseInt(m[1], 10);
         if(!img.parentElement.classList.contains("sh-shield-stage")){
-          var wrap = document.createElement("span");
-          wrap.className = "sh-shield-stage" + (tier >= 3 ? " sh-tier-hi" : "");
-          img.parentNode.insertBefore(wrap, img);
-          wrap.appendChild(img);
+          
         } else if(tier >= 3){
           img.parentElement.classList.add("sh-tier-hi");
         }

@@ -333,11 +333,7 @@ def _royal_shield_html(lv, pts, rank_pos=1):
       .sh-anim-half {{  }}
       .sh-anim-spin360 {{  }}
       .sh-anim-king {{  }}
-      @keyframes shGentleFloat {{ 0%, 100% {{ transform: translateY(0px); }} 50% {{ transform: translateY(-3px); }} }}
-  @keyframes shGoldSweep {{ 0% {{ left: -75%; opacity: 0; }} 20% {{ opacity: 0.75; }} 55% {{ left: 125%; opacity: 0.75; }} 100% {{ left: 125%; opacity: 0; }} }}
-  .sh-shield-stage {{ position: relative; display: inline-flex; align-items: center; justify-content: center; animation: shGentleFloat 4.2s ease-in-out infinite; filter: drop-shadow(0 8px 22px rgba(0,0,0,0.55)); overflow: hidden; border-radius: 50%; }}
-  .sh-shield-stage.sh-tier-hi::after {{ content: ""; position: absolute; top: 10%; left: -75%; width: 38%; height: 80%; background: linear-gradient(105deg, rgba(255,215,0,0) 0%, rgba(255,235,140,0.28) 50%, rgba(255,215,0,0) 100%); transform: skewX(-22deg); pointer-events: none; animation: shGoldSweep 4.5s ease-in-out infinite; }}
-</style>
+    </style>
     <div style='text-align:center;padding:4px 0 10px'>
       <div class='{anim_cls}' style='display:inline-block;background:transparent'><img src='/static/ranks/r{idx}.png?v=2040' style='width:260px;height:260px;object-fit:contain;background:transparent;display:block;margin:0 auto;filter:drop-shadow(0 0 18px {brd}77)'></div>
       <div style='margin-top:2px'>
@@ -1347,7 +1343,7 @@ def s_view_profile_page(*args, **kwargs):
     <div class="crown-frame">{av_html}</div>
   </div>
   <div class="shield-box">
-    <span class="sh-shield-stage {'sh-tier-hi' if idx >= 3 else ''}"><img src="/static/ranks/r{idx}.png?v=2065" alt="{rname}"></span><br>
+    <img src="/static/ranks/r{idx}.png?v=2070" alt="{rname}"><br>
     <div class="rank-banner">{rico} {rname} • المستوى {lv} {rico}</div>
     <div class="prog-wrap"><div class="prog-fill"></div></div>
     <div class="prog-txt">{rmsg}</div>
