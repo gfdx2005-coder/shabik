@@ -1239,8 +1239,8 @@ def s_badge_count():
     return jsonify({"ok": True, "total": int(v_cnt + r_cnt + m_cnt), "visitors": int(v_cnt), "requests": int(r_cnt), "msgs": int(m_cnt)})
 
 @social_bp.route("/profile/<qp>")
-def s_view_profile_page(pin):
-    pin = str(pin or "").strip()
+def s_view_profile_page(*args, **kwargs):
+    pin = str(kwargs.get("qp") or kwargs.get("pin") or (args[0] if args else "") or request.args.get("qp") or request.args.get("pin") or "").strip()
     u = _get_user_by_pin(pin) if "_get_user_by_pin" in globals() else None
     name = (u.get("name") if isinstance(u, dict) else None) or f"عضو #{pin}"
     pts = int((u.get("glow_points") or u.get("points") or 0) if isinstance(u, dict) else 0)
